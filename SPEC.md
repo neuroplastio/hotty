@@ -409,8 +409,11 @@ change during a session: `cellcss` with the terminal's font (§5.3),
 of them where a multiplexer answers for several terminals and the one whose
 keys reach the program changes (§2). The host then sends `caps` (§9) with
 every field that changed since the program last heard them. A zoom, or a
-display with another pixel density, changes `scale` alone and sends
-nothing: a document reads one device pixel from `--hotty-px` (§8).
+display with another pixel density, changes `scale`, which a document
+reads from `--hotty-px` (§8), and sends nothing for it. A cell is a whole
+number of device pixels, so its size in CSS pixels can come out a little
+different at the new scale: the host then sends `caps` with the new
+`cellcss` (§5.3).
 
 ## 5. Surfaces
 
@@ -672,7 +675,10 @@ ESC ] 7279 ; a=place:s=<name>:c=<cols>[:r=<rows>|auto][:x=<col>][:y=<row>][:w=<c
     root font keep their size in CSS pixels, and the document keeps its
     layout, as a page in a frame does under a browser's zoom. The host
     draws it again at the new scale, with `--hotty-px` at its new value
-    (§8), and the program hears nothing.
+    (§8), and the program hears nothing, unless the cell, a whole number
+    of device pixels, rounds to another size in CSS pixels: then the host
+    sends `caps` with the new `cellcss`, and a program that sizes anything
+    by it (`data-steps`, say) follows.
   - **The terminal's font**, a new family or size in its settings,
     changes a cell's size in CSS pixels. The host lays the document out
     again, with no involvement from the program, and sends `caps` with the
