@@ -24,7 +24,7 @@ All official SDKs speak hotty 0.10 and 0.9 and pass the SDK [conformance vectors
 For full-screen interactive apps, start with [**hotty-surf**](https://github.com/neuroplastio/hotty-surf). It pairs `templ` templates with its `surfui/*` component packages, `surfmd` Markdown rendering, scoped hotty keymaps, automatic DOM diffing, and built-in `surftui` character-cell fallback. Its `Drag`, `Gesture` and `Wheel` handlers take fingers, pinches and the wheel, and `surfui/canvas` is a view that pans and zooms the app's own drawing:
 
 ```sh
-go get neuroplast.io/hotty-surf@latest
+go get neuroplast.io/hotty-surf@v0.9.0
 ```
 
 For lower-level protocol access or lightweight CLI commands, [**hotty-go**](https://github.com/neuroplastio/hotty-go) (`v0.10.0`) provides:
