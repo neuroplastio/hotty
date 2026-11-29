@@ -3211,13 +3211,26 @@ the text of §11.
   version's, and a word an earlier version did not have is not read in its
   session. What a surface's CSS matches of the device, its media features
   (§8), is the device's in every session.
+- **A multiplexer that passes hotty through** answers each pane's program
+  in the highest version the program and the terminal both speak, so a
+  pane's session can be older than the multiplexer's own with the
+  terminal. It passes the terminal's events on as they come: an older
+  program ignores the kinds and fields it does not know. It translates
+  nothing, but for two things a program would act on:
+  - it sends the `pointer` event (§9) only to a program whose session has
+    it;
+  - for a program whose session has no `finger` (§9.1), it drops a drag
+    whose `finger` is above 0, so that the program hears one drag at a
+    time. Its first finger's drag goes on to its lift, where the older
+    version would have ended it at the second finger.
 - **A field keeps its type,** from 0.2 on: a version that needs another type
   for it adds a field under a new name, as 0.3's `cellcss` took the place
   of 0.2's `cell`. A reader then never meets a field it knows with a type
   it does not.
 - A host **MUST** ignore control keys it does not know. An unknown action or
-  delta op is `EINVAL`. A program **MUST** ignore event kinds (§9),
-  capability fields and features (§4) it does not know.
+  delta op is `EINVAL`. A program **MUST** ignore event kinds and fields of
+  an event's detail (§9), capability fields and features (§4) it does not
+  know.
 - `host` and `version` (§4) only name an implementation. A program **MAY**
   use them to avoid a known bug of some of its versions, and falls back as
   if the bug were there when either is absent. What a capability field
