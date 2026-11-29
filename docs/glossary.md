@@ -2,63 +2,32 @@
 group: Reference
 order: 50
 nav: Glossary
-description: the words hotty uses, each with its section of the protocol
+description: Core hotty terminology linked to the protocol and SDK specifications
 ---
 
 # Glossary
 
-Each word below links to the section that defines it, in the
-[protocol](../SPEC.md) or the [SDK design](../SDK.md).
+Each term links to its normative definition in [SPEC.md](../SPEC.md) or [SDK.md](../SDK.md).
 
-- **area**: a rectangle of cells, given as `c`, `r`, `w` and `h`. It is
-  where an element is, in an event ([§9](../SPEC.md#9-events)), or where
-  a finger drags in the cells ([§9.6](../SPEC.md#96-touch-in-the-cells)).
-- **backdrop**: a placement drawn under the cells rather than above
-  them, made with `b=1` on a host that lists the feature `backdrop`
-  ([§5.2](../SPEC.md#52-placement-aplace)).
-- **capability**: a field of the host's answer to the query, such as its
-  version, its cell size or its features
-  ([§4](../SPEC.md#4-detection-and-capabilities)).
-- **cell**: one character's place in the terminal's grid. A placement's
-  size and position are counted in cells ([§5.3](../SPEC.md#53-geometry)).
-- **delta**: a change to a surface's document, a list of ops applied as
-  one ([§6.1](../SPEC.md#61-adelta)).
-- **document**: the HTML a program sends for a surface, with `a=doc`
-  ([§5.1](../SPEC.md#51-documents-adoc)).
-- **event**: what the host reports of the user, written to the program's
-  input as `a=ev` ([§9](../SPEC.md#9-events)).
-- **feature**: something optional a host has, listed in its capabilities:
-  `passthrough`, `hover`, `count`, `menu` or `backdrop`
-  ([§4](../SPEC.md#4-detection-and-capabilities)).
-- **host**: what draws a program's surfaces: usually the terminal itself,
-  sometimes a polyfill or a multiplexer ([§2](../SPEC.md#2-conventions)).
-- **keymap**: the keys an element binds to actions: its own `data-keys`,
-  over the `data-keys-inner` of the elements around it, and with nothing
-  focused the body's ([§10.2](../SPEC.md#102-keys)).
-- **morph**: changing an element into new HTML while keeping what the user
-  was doing in it ([§6.2](../SPEC.md#62-morph)).
-- **op**: one change in a delta, such as `text`, `attr` or `morph`, on an
-  element found by its id ([§6.1](../SPEC.md#61-adelta)).
-- **placement**: the rectangle of cells that shows a surface, made with
-  `a=place` ([§5.2](../SPEC.md#52-placement-aplace)).
-- **prefix**: a key bound to `prefix`, which sends the program itself and
-  every key after it, until the program gives them back with `a=focus` or
-  `a=blur`, the surface loses the keyboard, or the user focuses an element
-  of it with a press ([§10.5](../SPEC.md#105-key-sequences)).
-- **program**: the process whose output the terminal shows; it holds the
-  state and decides what each event means ([§2](../SPEC.md#2-conventions)).
-- **rendition**: one of the three ways a program shows itself: surfaces,
-  cells or plain data ([SDK design §2.5](../SDK.md#25-three-renditions)).
-- **resource**: named bytes with a MIME type, such as an image, sent with
-  `a=res` and referred to as `cid:<id>`
-  ([§7.1](../SPEC.md#71-in-band-resources)).
-- **rev**: a control's count of the user's changes, which `input` and
-  `change` carry and an `a=field` is made against
-  ([§6.4](../SPEC.md#64-afield)).
-- **surface**: a named HTML document, and at most one placement showing
-  it ([§5](../SPEC.md#5-surfaces)).
-- **window**: the part of a surface that its placement shows, chosen with
-  `x`, `y`, `w` and `h` ([§5.2](../SPEC.md#52-placement-aplace)).
+- **area**: A cell rectangle (`c`, `r`, `w`, `h`) reporting an element's bounds in an event ([§9](../SPEC.md#9-events)) or a touch-drag region ([§9.6](../SPEC.md#96-touch-in-the-cells)).
+- **backdrop**: A placement rendered behind terminal cells instead of above them (`b=1`), supported when the host advertises `backdrop` ([§5.2](../SPEC.md#52-placement-aplace)).
+- **capability**: A key-value field in the host's startup query response, such as protocol version, cell dimensions, or supported features ([§4](../SPEC.md#4-detection-and-capabilities)).
+- **cell**: One character slot in the terminal grid. Placement coordinates and sizes are measured in cells ([§5.3](../SPEC.md#53-geometry)).
+- **delta**: A batched list of DOM ops applied atomically to a surface ([§6.1](../SPEC.md#61-adelta)).
+- **document**: The HTML markup stored for a surface via `a=doc` ([§5.1](../SPEC.md#51-documents-adoc)).
+- **event**: User interaction reported by the host on `stdin` via `a=ev` ([§9](../SPEC.md#9-events)).
+- **feature**: An optional host capability advertised during handshake: `passthrough`, `hover`, `count`, `menu`, or `backdrop` ([§4](../SPEC.md#4-detection-and-capabilities)).
+- **host**: The terminal, addon, multiplexer, or proxy responsible for rendering surfaces ([§2](../SPEC.md#2-conventions)).
+- **keymap**: Key bindings declared on an element (`data-keys`) or inherited from ancestors (`data-keys-inner`), falling back to `<body>` when nothing is focused ([§10.2](../SPEC.md#102-keys)).
+- **morph**: Replacing an element's subtree with updated HTML while preserving focus, selection, and scroll state ([§6.2](../SPEC.md#62-morph)).
+- **op**: A single mutation inside a delta (`text`, `attr`, `var`, `morph`, etc.) targeting an element by `id` ([§6.1](../SPEC.md#61-adelta)).
+- **placement**: A visible rectangle of cells displaying a surface, created with `a=place` ([§5.2](../SPEC.md#52-placement-aplace)).
+- **prefix**: A bound key that forwards itself and subsequent keystrokes directly to the program until released via `a=focus`, `a=blur`, focus loss, or a pointer press ([§10.5](../SPEC.md#105-key-sequences)).
+- **program**: The terminal application emitting surfaces and handling events ([§2](../SPEC.md#2-conventions)).
+- **rendition**: One of the three output modes an SDK supports: HTML surfaces, character cells, or plain data ([SDK.md §2.5](../SDK.md#25-three-renditions)).
+- **resource**: Binary payload with a MIME type (such as an image or SVG) transmitted in-band via `a=res` and referenced as `cid:<id>` ([§7.1](../SPEC.md#71-in-band-resources)).
+- **rev**: Monotonic edit counter on a form control, included in `input`/`change` events and checked by `a=field` updates ([§6.4](../SPEC.md#64-afield)).
+- **surface**: A named HTML document and at most one active placement displaying it ([§5](../SPEC.md#5-surfaces)).
+- **window**: The visible sub-region of a surface selected by `x`, `y`, `w`, `h` on `a=place` ([§5.2](../SPEC.md#52-placement-aplace)).
 
-[How hotty works](concepts/how-it-works.md) shows most of these in one
-round trip.
+See [How hotty works](concepts/how-it-works.md) to trace these pieces through a single round trip.

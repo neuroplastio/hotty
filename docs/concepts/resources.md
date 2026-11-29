@@ -2,147 +2,144 @@
 group: Concepts
 order: 70
 nav: Images and the network
-description: images, fonts and stylesheets sent in-band, and the network where both sides allow it
+description: "Loading images, fonts, and stylesheets in-band via cid: resources or over the network under dual-consent policy"
 ---
 
 # Images and the network
 
-A surface loads what your program sends it, and from the network only what
-both the host and the document allow ([§7](../../SPEC.md#7-resources)). An
-image, a font or a stylesheet travels in the program's output as a
-**resource**, beside the documents that use it. The network stays off
-until the host's user, or the page that embeds the host, grants some of it.
+A surface can load assets sent in-band by your program, and can fetch from the
+network only when both the host and the document explicitly allow it
+([§7](../../SPEC.md#7-resources)). Images, fonts, and stylesheets travel
+alongside your documents over stdout as **resources**. Network access stays
+disabled unless the terminal user (or embedding web page) grants permission.
 
 ## Resources
 
-A resource is bytes with a name and a MIME type, which the host keeps for
-the session ([§7.1](../../SPEC.md#71-in-band-resources)). A program sends
-one with `a=res`, and a document refers to it as `cid:` and its name, as
-HTML e-mail refers to its attachments:
+A resource is a named binary payload with a MIME type stored by the host for
+the duration of the session ([§7.1](../../SPEC.md#71-in-band-resources)). Send
+a resource with `a=res`, then reference it in HTML or CSS using `cid:<id>`
+(similar to MIME attachments in HTML email):
 
 ```text
 program → ESC ] 7279 ; a=res:id=logo:type=image/png ; <the PNG's bytes> ST
 program → ESC ] 7279 ; a=doc:s=about ; <img src="cid:logo"> <h1>Deploys</h1> ST
 ```
 
-(Payloads are shown decoded here; on the wire they are base64.)
+(Payloads are shown decoded here; on the wire they are base64-encoded.)
 
-A session's resources are its own (stated in 0.8): no other program's
-document resolves your `cid:kit.css`, even where it sends one of the same
-name, and none can replace, delete or learn of yours. A multiplexer keeps
-its panes' resources apart in the same way.
+Resources are scoped to the session (clarified in 0.8): another program's
+document cannot resolve, overwrite, delete, or detect your `cid:kit.css`, even
+if it defines a resource with the same name. Multiplexers isolate resources
+across panes in the same way.
 
-A `cid:` reference works wherever a document names something to load:
+`cid:` URLs work anywhere a document references an external asset:
 
-- in the attributes `src`, `srcset` and `poster`, SVG's `href`, and the
-  `href` of a `<link rel=stylesheet>`;
-- in CSS `url()` and `@import`, whether in a `style` attribute, a
-  `<style>` element or a stylesheet that is itself a resource.
+- HTML attributes: `src`, `srcset`, `poster`, SVG `href`, and `<link rel=stylesheet href=...>`;
+- CSS `url()` and `@import`, whether inside a `style` attribute, a `<style>`
+  block, or another `cid:` stylesheet.
 
-One resource serves every surface that refers to it. A stylesheet sent
-once can dress all of a program's surfaces, and a font sent once can set
-all their headings.
+A single resource can be shared across multiple surfaces. Send a shared
+stylesheet or font once, and reference it from every surface your program
+creates.
 
-- **Order doesn't matter.** A reference to a resource that hasn't arrived
-  yet resolves when it does. A placement with `f=1` hears if that changed
-  the document's height
+- **Order-independent:** referencing a `cid:` resource before it arrives is
+  valid; the host resolves it once `a=res` arrives. Placements with `f=1` emit
+  `fit` if loading the resource changes the document height
   ([Surfaces](surfaces.md#when-the-content-changes-height)).
-- **Sending it again replaces it,** and every surface that refers to it is
-  drawn again. A chart drawn as an image updates this way.
-- **`a=del:id=<id>`** deletes it. References to it then fail, as if it had
-  never come.
+- **Live replacement:** sending `a=res` again with the same `id` replaces the
+  resource and repaints every surface referencing it—useful for updating
+  rendered charts or plots in place.
+- **Deletion:** `a=del:id=<id>` removes the resource; subsequent references
+  fail as if it never existed.
 
-A host keeps resources within a quota, which it reports as
-`limits.resources`, and refuses one past it with `EQUOTA`. A resource is
-one message, so the largest message a host takes, `limits.message`, is
-also its largest resource. A host that limits messages should take at
-least 1 MiB ([§13](../../SPEC.md#13-limits)).
+Hosts enforce a total resource quota reported as `limits.resources` and reject
+excess uploads with `EQUOTA`. Because each resource is transmitted in a single
+message, `limits.message` also caps the maximum size of an individual resource.
+Hosts that enforce message limits should accept at least 1 MiB
+([§13](../../SPEC.md#13-limits)).
 
-A small image needs no resource. A host loads `data:` URLs too
-([§12](../../SPEC.md#12-security)), and an inline `<svg>` is part of the
-document.
+For small assets, you do not need `a=res`: hosts also support `data:` URLs
+([§12](../../SPEC.md#12-security)) and inline `<svg>`.
 
-**The program's values stand.** A host may rewrite a reference in order to
-load it, to a `blob:` URL, say. Morphs and events still see the attribute
-as the program wrote it: `src="cid:logo"`.
+**Original attributes are preserved:** even if a host internally rewrites
+`cid:` references (for example, to `blob:` URLs) to render them, morphs and
+events always see the original attribute value (`src="cid:logo"`).
 
 ## Why in-band
 
-Everything a surface needs comes in the program's output, so a program
-behaves the same locally, over SSH and inside a container
-([§1](../../SPEC.md#1-introduction)). The host never reads the program's
-files, which over SSH are on another machine. A resource takes the path
-the document took.
+Sending assets in-band over the terminal stream guarantees that programs work
+identically locally, over SSH, and inside containers
+([§1](../../SPEC.md#1-introduction)). The host never accesses the program's
+filesystem, which may live on a remote machine.
 
-It also keeps a surface safe to show. Markup can come from anywhere, a
-file someone `cat`s included, and every fetch tells a server who looked,
-and from where ([Appendix B](../../SPEC.md#appendix-b-rationale)). So the
-network is the user's to grant, not the document's to take.
+In-band delivery is also a security boundary. Terminal output can originate
+from untrusted sources—including a file someone `cat`s—and any outbound network
+request leaks viewer identity and IP address to a remote server
+([Appendix B](../../SPEC.md#appendix-b-rationale)). Requiring user consent for
+network access prevents untrusted markup from phoning home.
 
 ## The network
 
-The **network policy** decides what a surface may fetch
-([§7.2](../../SPEC.md#72-the-network)). It has two halves, and a URL is
-fetched only when both allow it:
+A two-sided **network policy** governs outbound fetches from a surface
+([§7.2](../../SPEC.md#72-the-network)). A URL is fetched only if both halves
+permit it:
 
-- **The host's half** is set by its user, or by the page that embeds the
-  host. It is empty unless they grant something, and a terminal should
-  start with it empty.
-- **The document's half** is what the document asks for. A document that
-  asks for nothing fetches nothing.
+- **Host policy:** configured by the user or the embedding web page. Terminals
+  should default to an empty policy (no network access).
+- **Document policy:** declared by the document itself. A document that
+  declares no policy cannot fetch anything, even if the host permits it.
 
-So the host grants and the document asks. A document can only get less
-than the host allows, and a host's grant fetches nothing for a document
-that doesn't ask.
+Because the effective policy is the intersection of both halves, a document can
+only narrow what the host allows, and a host grant never triggers fetches for
+documents that did not request them.
 
-Each half lists **sources** for each **directive**, as a Content Security
-Policy does:
+Both halves list allowed **sources** per **directive**, following Content
+Security Policy (CSP) syntax:
 
 | directive | covers |
 | --- | --- |
-| `img-src` | images: `<img>`, `srcset`, `<picture>`, `poster`, images in SVG and in CSS |
+| `img-src` | images: `<img>`, `srcset`, `<picture>`, `poster`, SVG images, and CSS images |
 | `media-src` | `<audio>` and `<video>` |
 | `font-src` | `@font-face` |
 | `style-src` | stylesheets: `<link rel=stylesheet>` and `@import` |
 
-A source is an origin, such as `https://example.com` or
-`http://localhost:8080`, or `https:`, which matches every HTTPS origin. A
-document asks in a `<meta>` element, in CSP's syntax:
+A source is either a specific origin (such as `https://example.com` or
+`http://localhost:8080`) or `https:` to match any HTTPS origin. Documents
+declare their half using a `<meta>` tag:
 
 ```html
 <meta name="hotty-network" content="img-src https://example.com; font-src https:">
 ```
 
-The host reports its half in its capabilities, as `net`
-([§4](../../SPEC.md#4-detection-and-capabilities)). Your program can read
-it before it relies on a fetch, and send an image in-band where the host
-grants nothing:
+The host advertises its half under `net` in its capability response
+([§4](../../SPEC.md#4-detection-and-capabilities)). Check `net` before relying
+on remote URLs, and fall back to in-band `a=res` uploads when the host does not
+grant the required origin:
 
 ```text
 host → ESC ] 7279 ; a=ok:n=1:re=q ; {"v": "0.9", …, "net": {"img-src": ["https://example.com"]}} ST
 ```
 
-A host should fetch without a referrer and without credentials, such as
-cookies. A reference the policy doesn't allow fails as a missing resource
-does. What is fetched arrives after the document is laid out, so a
-program that sizes a surface by its content places it with `f=1`.
+Hosts should fetch without sending a `Referer` header or credentials (such as
+cookies). Disallowed URLs fail silently like missing resources. Because remote
+fetches complete asynchronously after initial layout, content-sized surfaces
+should be placed with `f=1` to receive `fit` updates once assets load.
 
-Some things are never fetched, whatever the policy: prefetch and
-preconnect hints, and nested documents in `<iframe>`, `<object>` or
+Certain requests are blocked unconditionally regardless of policy: prefetch and
+preconnect hints, and nested documents such as `<iframe>`, `<object>`, and
 `<embed>` ([Security](security.md)).
 
 ## The base URL
 
-A document's relative references resolve against its base URL
-([§7.3](../../SPEC.md#73-the-base-url)). That is the `href` of its first
-`<base>` element, when that is an absolute `http` or `https` URL.
-Otherwise it is `https://hotty.invalid/`, an address that leads nowhere.
+Relative URLs in a document resolve against its base URL
+([§7.3](../../SPEC.md#73-the-base-url)): the `href` of the first `<base>`
+element if it is an absolute `http` or `https` URL, or `https://hotty.invalid/`
+otherwise.
 
-The base URL grants nothing by itself. A relative image still needs the
-network policy, and a relative link still opens nothing. Here a post
-fetches its cover from its own site, on a host that grants that origin,
-and the user clicks a link
-([Appendix A](../../SPEC.md#appendix-a-examples)):
+Setting `<base>` does not grant any permissions. Relative image fetches still
+require network policy approval, and relative links never navigate. In this
+example, a blog post fetches its cover image from an allowed origin and handles
+a link click ([Appendix A](../../SPEC.md#appendix-a-examples)):
 
 ```text
 program → ESC ] 7279 ; a=doc:s=post ; <base href="https://example.com/blog/"> <meta name="hotty-network" content="img-src https://example.com"> <img src="cover.png"> <a href="../about">About</a> ST
@@ -150,14 +147,14 @@ program → ESC ] 7279 ; a=doc:s=post ; <base href="https://example.com/blog/"> 
 host    → ESC ] 7279 ; a=ev:s=post:e=click ; {"area": …, "href": "../about", "url": "https://example.com/about"} ST
 ```
 
-A link's `click` carries `href` as the document has it, and `url`, the
-`href` resolved against the base. `url` is left out when it would fall
-under `https://hotty.invalid/`, so without a base, a relative link has only
-its `href`. The program decides what the click means: another page of its
-own, or a link for its platform to open ([Input](input.md#links)).
+A link `click` event includes both the raw `href` and the resolved `url`. If
+the resolved URL falls under `https://hotty.invalid/` (because no valid
+`<base>` was provided), `url` is omitted and only `href` is sent. Your program
+decides how to handle the click—for example, navigating internally or opening
+the URL via the OS ([Input](input.md#links)).
 
-- **A link with `target="_blank"`** is a hyperlink. It belongs to the
-  terminal, and opens at its `url` as an OSC 8 hyperlink opens. A link
-  with no `url` is not one.
-- **A form's empty `action`** resolves too, and goes nowhere: submitting
-  it is an event, and nothing else.
+- **`target="_blank"` links** are terminal hyperlinks: the host opens `url`
+  using the same gesture and rules as an OSC 8 hyperlink. Links without a
+  resolved `url` are not treated as hyperlinks.
+- **Form `action` attributes** also resolve against the base URL, but have no
+  network effect—submitting a form only emits a `submit` event.

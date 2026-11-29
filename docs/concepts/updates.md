@@ -2,42 +2,42 @@
 group: Concepts
 order: 30
 nav: Updates
-description: changing a surface by element id, at the cost of what changed
+description: Updating a surface incrementally by element id using deltas
 ---
 
 # Updates
 
-A program changes a surface with a **delta**: a list of operations on its
-document, each finding its element by `id` ([§6](../../SPEC.md#6-deltas)).
-The host applies them to the document it keeps, so a change costs what it
-changes, however large the document is.
+A program updates an existing surface by sending a **delta**: a list of
+operations targeting elements by `id` ([§6](../../SPEC.md#6-deltas)). The
+host applies these operations directly to its stored document, so wire
+overhead scales with what changed rather than the total document size.
 
 ```text
 program → ESC ] 7279 ; a=doc:s=dash ; <style>.bar { width: calc(var(--p) * 1%) }</style> <div id=cpu class=bar style="--p: 0"></div> <span id=clock></span> ST
 program → ESC ] 7279 ; a=delta:s=dash:q=2 ; {"ops": [{"op": "var", "t": "cpu", "k": "p", "v": "42"}, {"op": "text", "t": "clock", "v": "12:00:01"}]} ST
 ```
 
-(Payloads are shown decoded here, and the delta's msgpack as JSON. On the
-wire they are base64.)
+(Payloads are shown decoded here, with the msgpack delta rendered as JSON.
+On the wire they are base64-encoded.)
 
-The bar is 42% wide now, and the clock reads 12:00:01. The document's CSS
-does the drawing, and the delta only sets the numbers it reads.
+The bar width updates to 42% and the clock text becomes `12:00:01`. CSS
+handles the visual presentation while the delta transmits only the updated
+values.
 
 ## A delta
 
-A delta is one message: `a=delta`, the surface's name, and its ops in
-msgpack ([§6.1](../../SPEC.md#61-adelta)). Each op is a map of up to four
-strings:
+A delta is a single message with action `a=delta`, a surface name `s`, and a
+msgpack payload listing its operations ([§6.1](../../SPEC.md#61-adelta)).
+Each operation is a map with up to four string fields:
 
-- `op`, what it does;
-- `t`, its target: the id of an element;
-- `k`, a name: the attribute for `attr` and `unattr`, the custom property
-  for `var`;
-- `v`, its value: HTML, text, or a value to set.
+- `op`: the operation name
+- `t`: target element `id`
+- `k`: property or attribute name (for `attr`, `unattr`, and `var`)
+- `v`: value to apply (HTML, text, or property value)
 
-The host applies the ops in order, as one unit, and shows none of the
-states between them. So the changes of one frame to one surface go in one
-delta.
+The host applies all operations in a delta sequentially as a single atomic
+update, never rendering intermediate states. Batch all changes for one
+surface in a given frame into one delta.
 
 ## The ops
 
@@ -56,98 +56,102 @@ delta.
 | `reveal` | scrolls it into view: its top with `start`, its bottom with `end`, or as little as it takes |
 | `scroll` | scrolls from it (no target: the root) as a key bound to the scroll action `v` would, one of the host's steps (new in 0.8) |
 
-`text` and `var` are the ops a dashboard sends every frame, and a host
-should make them cheap. Most of what changes often fits one of them. A
-number is text, and a bar's width or a colour can be a custom property
-that the document's CSS reads.
+`text` and `var` are the primary high-frequency operations for live
+dashboards, and hosts are expected to optimize them. Most frequent updates
+map cleanly to one of the two: counters and labels use `text`, while bar
+widths, progress indicators, and dynamic colors can be driven by CSS custom
+properties via `var`.
 
-HTML in `v` is parsed where it will go, as a child of the element it
-joins. So a `<tr>` added to a table body, or an `<li>` to a list, parses
-as it would in place.
+HTML fragments in `v` are parsed in the context of their destination parent.
+Appending a `<tr>` to a `<tbody>` or an `<li>` to a `<ul>` parses as
+expected.
 
-`append` and `prepend` don't add an element twice. An element of `v` whose
-id is already a child of the target is morphed where it is. So a log can
-send its last line again as it changes.
+`append` and `prepend` deduplicate by `id`: if a node in `v` has an `id`
+that already exists as a direct child of the target, that child is morphed
+in place rather than duplicated. This allows streaming views like logs to
+update their last line by re-appending it.
 
-`reveal` changes no node. It scrolls each box that holds the target until
-the target is in view, and only in a document that scrolls
-([Surfaces](surfaces.md#scrolling-inside-a-document)). It moves neither
-focus nor the keyboard.
+`reveal` does not modify the DOM. In a scrollable document
+([Surfaces](surfaces.md#scrolling-inside-a-document)), it scrolls all
+enclosing scroll containers until the target is visible without changing
+focus or keyboard ownership.
 
-`scroll` changes no node either. It is for a program that keeps the
-keyboard and its own keymap, such as a reader's `j` and `k`: each op moves
-one step of the host's, the step the action's key takes
-([§10.2](../../SPEC.md#scrolling-keys)), from the nearest element that
-scrolls around the target. A count is as many ops in one delta. Where
-nothing can move, it does nothing, and the program hears where things came
-to rest from `view` ([Input](input.md)).
+`scroll` also leaves the DOM unchanged. It is designed for programs that
+retain keyboard focus and implement their own keybindings (such as `j`/`k`
+navigation): each operation scrolls the nearest scrollable ancestor of the
+target by one host scroll step matching the action in `v`
+([§10.2](../../SPEC.md#scrolling-keys)). To scroll multiple steps, emit
+multiple `scroll` ops in one delta. If nothing can scroll in that direction,
+the op is a no-op; the program tracks the resulting position via `view`
+events ([Input](input.md)).
 
 ## Why ids
 
-An id makes a delta's effect predictable: it changes that element, and
-nothing else ([Appendix B](../../SPEC.md#appendix-b-rationale)). Your
-program wrote the document, so it knows what each id means. Events name
-elements by id too, so the id is your handle both ways ([Input](input.md)).
+Targeting by `id` makes delta effects explicit and predictable: each
+operation modifies one specific element and nothing else
+([Appendix B](../../SPEC.md#appendix-b-rationale)). Because events also
+identify targets by `id`, the same identifier serves as the handle in both
+directions ([Input](input.md)).
 
-Give ids in ASCII. A delta finds any id as the document has it, but an
-event's control replaces each character outside ASCII with `_`
-([§3.2](../../SPEC.md#32-control)). An element whose id is `café` is
-reported as `caf_`.
+Use ASCII for element IDs. While deltas match any `id` verbatim against the
+document, event control headers replace non-ASCII characters with `_`
+([§3.2](../../SPEC.md#32-control))—for example, `café` is reported as `caf_`.
 
-**A missing target** changes nothing, and the ops after it still apply.
-The host answers `ENOTARGET` with the id, and `i`, the index of the first
-op that failed. A delta that is wrong anywhere else, such as an op the
-table doesn't have, applies nothing and is `EINVAL`.
+**Missing targets** are skipped without aborting subsequent operations in
+the same delta. The host replies with `ENOTARGET`, naming the missing `id`
+and `i` (the index of the first failed op). Any other malformed delta (such
+as an unknown op name) fails atomically with `EINVAL` and applies nothing.
 
-Without `q` or `n`, a host answers a delta only with an error
-([§3.6](../../SPEC.md#36-replies)). Deltas sent every frame usually carry
-`q=2`, which asks for nothing at all, and the SDKs send them that way
+When neither `q` nor `n` is set, the host replies to a delta only on error
+([§3.6](../../SPEC.md#36-replies)). High-frequency frame updates typically
+set `q=2` to suppress all replies, which is the default in the SDKs
 ([SDK design](../../SDK.md#34-commands)).
 
 ## Morph
 
-Morphing turns an element into new HTML while keeping what stays the same
-([§6.2](../../SPEC.md#62-morph)). Elements that match are changed in place,
-not made again, so they keep:
+Morphing reconciles an existing element with new HTML while preserving
+unchanged DOM nodes and local UI state ([§6.2](../../SPEC.md#62-morph)).
+Matched elements are updated in place rather than recreated, retaining:
 
-- focus, and the text the user is typing;
-- their scroll positions;
-- whether a `<details>` is open.
+- Focus and in-progress user text input
+- Scroll positions
+- `<details>` open/closed state
 
-Two elements match when their tags are the same, and so are their ids
-where both have one. Among children, one with an id finds its old self by
-id, wherever it was, and the rest match in order, by kind. What matches is
-changed in place and moved where the new HTML puts it; what doesn't is
-removed or inserted.
+Two elements match when they have the same tag name and—if both specify
+one—the same `id`. Among child nodes, keyed elements (those with an `id`)
+match their previous instance regardless of position; unkeyed nodes match
+in document order by node type. Matched elements are patched in place and
+reordered as needed; unmatched elements are inserted or removed.
 
-**The program's values win, except while the user is editing.** A change
-to `value`, `checked` or `selected` also sets the control's current state,
-unless the control is focused. A focused control keeps the value the user
-is typing. To change a control the user may be changing, the program sends
-`a=field`, which changes it only if the user hasn't since
+**Program values win unless the user is actively editing.** Updating
+`value`, `checked`, or `selected` updates the control's live state unless
+that control currently holds focus. Focused controls preserve the user's
+in-progress input. To update a field that the user might be editing without
+clobbering their changes, use `a=field`, which applies the update only if
+the user has not modified the control since
 ([Input](input.md#changing-what-the-user-is-changing)).
 
-`morph` with no `t` matches each top-level element of `v` to the element
-of the document with the same id. A program that redraws its whole tree
-every frame, in immediate mode, can send all of it this way:
+Calling `morph` without a target `t` matches each top-level element in `v`
+to the document element with the same `id`. Immediate-mode programs that
+re-render their entire view each frame can update the surface this way:
 
 ```text
 program → ESC ] 7279 ; a=delta:s=signup:q=2 ; {"ops": [{"op": "morph", "v": "<form id=form><input id=email name=email> <p id=hint>That address is taken</p></form>"}]} ST
 ```
 
-The hint changes, and the field the user is typing in keeps its text and
-its focus. Ids that aren't in the document are reported together, in one
-`ENOTARGET`, and the rest still apply.
+Here, `#hint` updates while `#email` retains its focus and typed text. Any
+top-level IDs missing from the document are reported together in a single
+`ENOTARGET` error while all matched elements still update.
 
-`replace` is the op that doesn't morph: what it inserts starts fresh. A new
-document, sent with `a=doc`, replaces everything, and starts scrolled to
-the top left.
+Unlike `morph`, `replace` inserts fresh nodes without preserving state.
+Sending a new document with `a=doc` replaces the entire surface and resets
+scroll offsets to the top left.
 
 ## Several commands at once
 
-A delta is one unit already. For a batch of several commands or surfaces,
-bracket it in synchronized output, the terminal's way of showing a batch
-at once
+A single delta is already applied atomically. To apply multiple commands or
+update multiple surfaces in one visual frame, wrap them in terminal
+synchronized output
 ([§6.3](../../SPEC.md#63-order-and-transactions)):
 
 ```text
@@ -157,42 +161,42 @@ program → ESC ] 7279 ; a=doc:s=detail ; <h2>Build 4127</h2>… ST
 program → CSI ? 2026 l
 ```
 
-Here one surface marks the row picked, and another shows its details. The
-host shows no state from inside the batch: it may hold the commands until
-the batch ends, or apply them without drawing. Programs already bracket
-their cells this way to draw a frame without flicker.
+Here, one surface highlights the selected row while another loads its detail
+pane. The host suppresses intermediate frames—either buffering commands
+until `CSI ? 2026 l` or applying them without painting—just as TUIs already
+bracket cell updates to avoid flicker.
 
-- The host applies commands in the order they arrive, and should draw at
-  most once a display frame.
-- Terminals time a batch out. A host that gives up waiting for its end may
-  apply what it holds.
+- The host processes commands in arrival order and should paint at most once
+  per display frame.
+- Terminals enforce a timeout on synchronized output blocks; if a batch
+  times out, the host may flush and apply the buffered commands.
 
 ## What an update costs
 
-A delta costs the bytes of what it changes: its ops in msgpack, then
-base64, in one envelope. The deltas of
-[Appendix A](../../SPEC.md#appendix-a-examples) show the scale, counted on
-the wire, envelope included:
+A delta's wire size is the base64-encoded msgpack of its operations plus one
+OSC envelope. The examples in
+[Appendix A](../../SPEC.md#appendix-a-examples) show typical wire sizes
+including the envelope:
 
 | update | bytes |
 | --- | --- |
 | one `text`: a button reads "Start" | 68 |
 | a `var` and a `text`: a bar and a clock | 104 |
 
-Neither number depends on the size of the document. Until 0.3, each op was
-a message of its own, with its own envelope: a frame of fifteen small
-changes took 755 bytes. As the ops of one delta, they take 184
+Neither size depends on the overall document size. Prior to 0.3, each
+operation required its own message and envelope: 15 small updates took 755
+bytes. Batched into one delta, the same 15 updates take 184 bytes
 ([Appendix B](../../SPEC.md#appendix-b-rationale)).
 
-Sending only what changed is the program's side: a program that redraws
-its tree diffs it against the last one it sent. A cell's new text is then
-a `text` op of 56
-bytes, where morphing a small table's whole tree sends 930
-([SDK design](../../SDK.md#29-updates-cost-what-they-change)). The `morph`
-without a target stays the fallback.
+Minimizing wire traffic is up to the program: a framework that rebuilds its
+view tree diffs it against the previous frame and emits targeted ops.
+Updating a single table cell with `text` takes 56 bytes, compared to 930
+bytes for morphing the entire table
+([SDK design](../../SDK.md#29-updates-cost-what-they-change)). Targetless
+`morph` remains available as a simpler fallback.
 
-A document is the large message, so it goes once, and deltas follow. A
-program may compress it with zlib, marked `o=z`, which more than pays for
-base64's third on markup ([§3.3](../../SPEC.md#33-payload)). A stylesheet
-that several documents share goes once too, as a resource
-([Images and the network](resources.md)).
+Because `a=doc` is the largest message, send it once and follow up with
+deltas. Documents can be zlib-compressed with `o=z`, which more than offsets
+base64's 33% expansion on HTML markup ([§3.3](../../SPEC.md#33-payload)).
+Stylesheets shared across multiple surfaces should be sent once as a
+resource ([Images and the network](resources.md)).

@@ -2,137 +2,135 @@
 group: Concepts
 order: 80
 nav: Security
-description: what a surface cannot do, what the user grants, and what is left to the program
+description: How hotty sandboxes untrusted markup, enforces network consent, and divides security responsibilities
 ---
 
 # Security
 
-A host treats every document as untrusted, so a surface shows only what
-the program sent, and reports only what the user did. The markup comes
-from the program's side of the pty, which may be a remote machine, or a
-file someone `cat`s ([§12](../../SPEC.md#12-security)).
-
-Anything that writes to the terminal can send a document. So the host
-keeps the rules below, whoever sent the markup.
+Hosts treat every hotty document as untrusted. Because documents arrive over
+the pty output stream—which may come from a remote server, an untrusted tool,
+or a file someone runs `cat` on—the host enforces strict sandboxing on all
+markup regardless of source ([§12](../../SPEC.md#12-security)). A surface can
+only display what your program sends and report what the user explicitly does.
 
 ## What a surface cannot do
 
-A surface has no script, no network of its own and nowhere to go. A host
-makes sure that:
+Surfaces have no scripting, no ambient network access, and no navigation. Every
+host must enforce that:
 
-- **no script runs**: no `<script>`, no event-handler attributes, no
-  `javascript:` URLs, and no script inside SVG;
-- **nothing is fetched** but the program's own resources (`cid:`),
-  `data:` URLs, and what the network policy allows, from attributes and
-  CSS alike;
-- **nothing navigates**: links, forms and `<meta http-equiv=refresh>` do
-  nothing but send events;
-- **nothing opens** a window, a dialog or a popup;
-- **the keyboard stays put**: `autofocus` takes nothing, and only the user
-  or the program gives a surface the keyboard;
-- **nothing draws outside the rectangle**, `position: fixed` included;
-- **nothing is read**: not the screen, the clipboard or other surfaces,
-  and nothing of the terminal beyond the host stylesheet
+- **No scripts execute:** `<script>` elements, inline event-handler attributes,
+  `javascript:` URLs, and scripts inside SVG are all blocked.
+- **No unauthorized fetches occur:** both HTML attributes and CSS can load only
+  in-band resources (`cid:`), `data:` URLs, and URLs permitted by the active
+  network policy.
+- **No navigation occurs:** links, form submissions, and
+  `<meta http-equiv=refresh>` never navigate; links and forms only emit events.
+- **No popups or dialogs open:** surfaces cannot open windows, tabs, alerts, or
+  native dialogs.
+- **Focus cannot be stolen:** `autofocus` is ignored; only user interaction or
+  an explicit `a=focus` command gives a surface keyboard focus.
+- **Rendering stays clipped:** nothing can paint outside the surface's placed
+  rectangle, including `position: fixed` elements.
+- **No host state is readable:** surfaces cannot inspect terminal cells, the
+  clipboard, other surfaces, or any terminal state beyond the host stylesheet
   ([§8](../../SPEC.md#8-the-host-stylesheet)).
 
-Prefetch hints and nested documents, such as `<iframe>`, are never
-fetched. A surface also has no cookies and no storage
-([§1](../../SPEC.md#non-goals)). Events carry only the program's own ids
-and what the user entered into its surface.
+Prefetch hints and nested documents (`<iframe>`, `<object>`, `<embed>`) are
+never fetched. Surfaces have no cookies or web storage
+([§1](../../SPEC.md#non-goals)). Events carry only your program's own element
+IDs and explicit user input.
 
 ## Links and forms
 
-A link is an event, and the program decides where it goes
-([Input](input.md#links)). A click sends the link's `href` and its
-resolved `url`, and nothing loads. A form's `submit` sends its fields to
-the program, and nowhere else.
+Clicking a link emits a `click` event containing `href` and the resolved `url`,
+and does not navigate ([Input](input.md#links)). Submitting a form emits a
+`submit` event containing its field values to your program and makes no network
+request.
 
-The one link that opens without the program is a hyperlink, with
-`target="_blank"` ([§9](../../SPEC.md#9-events)). The terminal opens it as
-it opens an OSC 8 hyperlink in the cells, outside the surface. The same
-gesture opens it, and the user's settings apply: the schemes it opens, a
-confirmation, or hyperlinks turned off.
+The only link handled directly by the host is a hyperlink with
+`target="_blank"` ([§9](../../SPEC.md#9-events)). The host treats it identically
+to an OSC 8 hyperlink in terminal cells, applying the same activation gesture,
+allowed URL schemes, confirmation prompts, and user preferences.
 
-So a surface can open no link that its program could not print in the
-cells. `<base href>` only sets the base URL that links resolve against
-([§7.3](../../SPEC.md#73-the-base-url)): it grants nothing.
+As a result, a surface cannot open any link that the program could not already
+emit via OSC 8 in plain terminal output. `<base href>` only controls how
+relative URLs resolve ([§7.3](../../SPEC.md#73-the-base-url)); it grants no
+permissions.
 
 ## The network is the user's to grant
 
-A surface fetches nothing from the network unless the host and the
-document both allow it ([§7.2](../../SPEC.md#72-the-network)). Every
-fetch tells a server that the document is being shown, and where. That is
-the user's decision, so a terminal should start with an empty policy.
+A surface cannot make network requests unless both the host and the document
+explicitly permit them ([§7.2](../../SPEC.md#72-the-network)). Because any
+outbound request leaks that a document was viewed (and from where), terminals
+should start with an empty network policy by default.
 
-The policy has two halves, and a URL is fetched only when both allow it:
+A URL is fetched only when allowed by both halves of the policy:
 
-- **The host's half** is set by the user, or by the page that embeds the
-  host. It lists sources for each directive: `img-src`, `media-src`,
-  `font-src` and `style-src`. A source is an origin, or `https:` for every
-  HTTPS origin.
-- **The document's half** says what it needs, in CSP's syntax. A
-  document with none asks for nothing.
+- **Host policy:** configured by the user or embedding page, listing allowed
+  sources per directive (`img-src`, `media-src`, `font-src`, `style-src`). Each
+  source is an origin or `https:` for any HTTPS origin.
+- **Document policy:** declared by the document using CSP syntax in a `<meta>`
+  tag. Without it, the document requests no network access.
 
 ```text
 host    → ESC ] 7279 ; a=ok:n=1:re=q ; {"v": "0.9", …, "net": {"img-src": ["https://example.com"]}} ST
 program → ESC ] 7279 ; a=doc:s=post ; <meta name="hotty-network" content="img-src https://example.com"> <img src="https://example.com/cover.png"> ST
 ```
 
-The host reports its half as `net` in its capabilities, so a program
-knows what it may ask for. A document never gets more than the host
-allows. A reference the policy refuses fails as a missing resource does.
+The host advertises its policy under `net` in its capability response so
+programs know which origins are permitted. A document can never exceed the
+host's policy, and blocked URLs fail like missing resources.
 
-A host should send no referrer and no credentials with what it fetches.
-[Images and the network](resources.md) says how a document uses what it is
-granted.
+Hosts should omit `Referer` headers and credentials (such as cookies) on all
+fetches. See [Images and the network](resources.md) for details on requesting
+and using network assets.
 
 ## What a host checks
 
-A host should keep these rules with two independent layers, so that when
-one misses, the other still holds ([§12](../../SPEC.md#12-security)):
+Hosts should enforce these restrictions with two independent layers of defense
+in depth ([§12](../../SPEC.md#12-security)):
 
-- a **sanitizer** removes what can run, navigate or load, before the
-  markup reaches a live document;
-- an **engine or policy** cannot fetch beyond the network policy,
-  whatever the sanitizer missed.
+- **Sanitization:** strip executable, navigational, and disallowed elements and
+  attributes before markup enters a live DOM.
+- **Engine/network enforcement:** block disallowed fetches at the rendering
+  engine or network layer regardless of what passes sanitization.
 
-The second layer has to hold on its own. A sanitizer that reads
-attributes misses the requests CSS carries: `url()`, `@import` and
-`@font-face`.
+The second layer is essential because HTML attribute sanitizers alone can miss
+CSS-initiated fetches (`url()`, `@import`, `@font-face`).
 
-A host built on a web engine inherits the policies of the page that
-embeds it, and its documentation says what that page must allow.
-xterm-addon-hotty, for one, draws each surface in a sandboxed iframe
-([Choose a host](../hosts.md#a-browser)).
+Browser-based hosts also inherit the CSP and sandboxing rules of their
+embedding page; consult the host's documentation for required host-page
+headers. For example, `xterm-addon-hotty` renders each surface inside a
+sandboxed iframe ([Choose a host](../hosts.md#a-browser)).
 
-A host also guards the terminal itself
-([§13](../../SPEC.md#13-limits)). It refuses what would pass its limits
-with `EQUOTA`, and drops a message that is too large. It may abandon a
-render that runs past its time budget, with `EBUDGET`, so that no
-document stalls the terminal.
+Hosts also protect terminal stability with resource and time limits
+([§13](../../SPEC.md#13-limits)): rejecting operations that exceed quotas with
+`EQUOTA`, dropping oversized messages, and aborting slow renders with `EBUDGET`
+so a single document cannot freeze the terminal.
 
 ## What a program still does
 
-The host keeps a document from doing harm, but it cannot know what the
-program meant. A few things stay yours:
+Host sandboxing prevents malicious markup from escaping the surface, but it
+cannot validate your application logic. Programs remain responsible for:
 
-- **Escape text you did not write.** A host cannot tell your markup from
-  text you put into it. Unescaped, that text can add a link, a form or a
-  request for the network that you did not mean.
-- **Open links as a terminal would.** A program that opens a link's `url`
-  itself takes on a terminal's job for a hyperlink. It decides which
-  schemes to open, and whether to ask first.
-- **Detach what you leave on the screen.** Events reach whatever reads
-  the terminal's input next, and a shell reads them as typing. Create the
-  documents you leave detached, or detach them before you exit
-  ([§5.5](../../SPEC.md#55-ownership-adetach)).
-- **Leave no answer behind.** Read the replies your commands caused
-  before you exit, and withdraw a query that asked for a late answer
+- **Escaping untrusted text:** the host cannot distinguish your template markup
+  from interpolated user or external data. Always HTML-escape untrusted strings
+  to prevent injected links, forms, or network requests.
+- **Validating URLs before opening them:** if your program opens `url` from a
+  link `click` event via the OS, you take on the terminal's security role—filter
+  allowed URL schemes and prompt the user when appropriate.
+- **Detaching persistent surfaces:** any active surface left on screen after
+  your program exits will write events into the next foreground process (such
+  as the user's shell). Create persistent surfaces detached, or detach them
+  before exiting ([§5.5](../../SPEC.md#55-ownership-adetach)).
+- **Draining pending replies:** read responses to your commands before exiting,
+  and cancel any pending deferred capability query
   ([Degrading](degrading.md#a-late-answer)).
-- **Show a secret only where you would print it.** A surface's text is
-  terminal output. It stays in the scrollback with its line, and a host
-  should search and copy it as it does the cells' text
-  ([§11](../../SPEC.md#11-text)).
+- **Handling sensitive text:** surface content is part of terminal output. It
+  persists in scrollback alongside its anchor line and is searchable and
+  copyable like terminal cells ([§11](../../SPEC.md#11-text)). Only display
+  secrets on a surface where you would also be comfortable printing them.
 
-A detached surface sends no events, and its form controls are disabled.
-Its hyperlinks still open, since they are the terminal's.
+Detached surfaces emit no events and disable their form controls, though
+`target="_blank"` hyperlinks remain clickable because they are handled directly
+by the terminal.

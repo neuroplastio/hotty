@@ -2,126 +2,131 @@
 group: Concepts
 order: 50
 nav: Keyboard and focus
-description: who has the keyboard, which keys a surface keeps, and how the rest reach the program
+description: How keyboard focus works, which keys a surface consumes, and how remaining keys reach your program
 ---
 
 # Keyboard and focus
 
-A surface uses only the keys it needs, and every other key reaches the
-program as ordinary terminal input. So a program's own keymap keeps
-working while one of its surfaces has the keyboard. The program says, in
-the document, which keys it wants back.
+A surface consumes only the keys its focused element needs; all other keys pass
+through to your program as normal terminal input. This lets your program's own
+keybindings continue working while a surface has focus. You can also configure
+in the document which keys a surface handles and which it forwards to your
+program.
 
 ## Who has the keyboard
 
-The terminal has the keyboard until the user clicks something in a
-surface that takes focus, or the program gives it
-([§10.1](../../SPEC.md#101-who-has-the-keyboard)). The program gives it
-with `a=focus`, naming an element with `t`:
+By default, the terminal owns keyboard input. A surface gains keyboard focus
+only when the user clicks a focusable element inside it or your program
+explicitly focuses it with `a=focus`
+([§10.1](../../SPEC.md#101-who-has-the-keyboard)):
 
 ```text
 program → ESC ] 7279 ; a=focus:s=login:t=user ST
 ```
 
-Without `t`, the focused element keeps focus, or else the first element
-that can take it does. These take focus on a click, unless disabled:
+If `t` is omitted, focus stays on the currently focused element in that surface,
+or moves to the first focusable element if none is focused. The following
+elements take focus on click (unless disabled):
 
-- `input`, `select`, `textarea` and `button`;
-- links with an `href`, except hyperlinks, which are the terminal's;
-- the first `summary` of a `details`;
+- `<input>`, `<select>`, `<textarea>`, and `<button>`;
+- links with `href`, except `target="_blank"` hyperlinks (which are handled by
+  the terminal);
+- the first `<summary>` of a `<details>` element;
 - `contenteditable` elements;
-- any element with a `tabindex` of 0 or more.
+- any element with `tabindex >= 0`.
 
-A click on a `label` is a click on its control. A click on anything else
-takes nothing: on a surface with nothing to focus, every key reaches the
-program anyway.
+Clicking a `<label>` focuses its associated control. Clicking a non-focusable
+element does not move focus to the surface—if a surface has no focusable
+elements, all keys always reach your program.
 
-The keyboard goes back to the terminal, and the host sends `blur`, when:
+Keyboard focus returns to the terminal, and the host emits `blur`, when:
 
-- the user clicks the cells, another surface, or an element here that
-  takes no focus;
-- `tab` moves past the last element, or `shift+tab` before the first;
-- the program sends `a=blur`, hides the surface, or places it as a
-  backdrop ([Surfaces](surfaces.md#backdrops)).
+- the user clicks terminal cells, another surface, or a non-focusable area of
+  the current surface;
+- `tab` moves past the last focusable element or `shift+tab` moves before the
+  first;
+- your program sends `a=blur`, hides the surface, or places it as a backdrop
+  ([Surfaces](surfaces.md#backdrops)).
 
-A focused text field commits its value first, so its `change`, if the
-value changed, comes before the `blur`. `escape` is never the surface's, except in a select's
-open list: it reaches the program, which may send `a=blur`.
+If a text field is focused when the surface blurs, the host commits its value
+first, emitting `change` (if modified) before `blur`. `escape` is never consumed
+by a surface except to close an open `<select>` popup; otherwise it passes
+through to your program, which can respond with `a=blur`.
 
-A surface cannot take the keyboard on its own: `autofocus` does nothing
-([Security](security.md)). A detached surface never has it, and detaching
-one that has it gives the keyboard back with no `change` and no `blur`
-([§5.5](../../SPEC.md#55-ownership-adetach)). A backdrop, drawn under the
-cells, never has it either: `a=focus` on one is `EINVAL`
-([§5.2](../../SPEC.md#52-placement-aplace)).
+Surfaces cannot steal focus on their own: `autofocus` is ignored
+([Security](security.md)). Detached surfaces can never hold focus; detaching a
+focused surface returns the keyboard to the terminal without emitting `change`
+or `blur` ([§5.5](../../SPEC.md#55-ownership-adetach)). Backdrops (drawn behind
+terminal cells) also cannot take focus—sending `a=focus` to a backdrop returns
+`EINVAL` ([§5.2](../../SPEC.md#52-placement-aplace)).
 
 ## Following focus
 
-The host tells the program each time the user moves focus, so the
-program knows where the keys come from. A click or a `tab` that focuses an
-element sends `focus`, with the nearest id from that element outward.
-Here the user typed a name and pressed `tab`:
+Whenever the user moves focus (by clicking or pressing `tab`), the host emits a
+`focus` event targeting the nearest element with an `id` walking outward from
+the focused element. For example, if the user types a username and presses
+`tab`:
 
 ```text
 host → ESC ] 7279 ; a=ev:s=login:e=change:t=user ; {"value": "ada"} ST
 host → ESC ] 7279 ; a=ev:s=login:e=focus:t=pass ST
 ```
 
-Focus that the program gives with `a=focus` sends no `focus` back. A
-program that must know the user went to a surface with nothing to focus
-places it with `p=1`, and hears `press` ([Input](input.md#presses)).
+Programmatic focus via `a=focus` does not echo a `focus` event. If you need to
+know when the user clicks a surface that has no focusable elements, enable
+`p=1` on the placement to receive `press` events ([Input](input.md#presses)).
 
 ## The keys a surface uses
 
-While a surface has the keyboard, its focused element takes the keys it
-uses, and the rest reach the program ([§10.2](../../SPEC.md#102-keys)):
+While a surface has focus, its focused element consumes only the keys relevant
+to it, and everything else passes through to your program
+([§10.2](../../SPEC.md#102-keys)):
 
-| focused element | keys it uses |
+| focused element | consumed keys |
 | --- | --- |
-| a text field: an `input` of a text type, a `textarea`, a `contenteditable` | the characters it types, and the keys its keymap binds (below) |
-| an `input` of a date or time type | characters, `space`, `backspace`, `delete`, the arrows, `home`, `end`, `page_up`, `page_down`, `enter` |
-| a `select` | characters, `space`, `arrow_up`, `arrow_down`, `home`, `end`, `page_up`, `page_down`, `enter` |
-| a `button`, a link, a `summary`, a checkbox or a radio button | `space` and `enter` |
+| text fields (`<input>` of text types, `<textarea>`, `contenteditable`) | typed characters and keys bound in the active keymap (see below) |
+| date/time `<input>` | characters, `space`, `backspace`, `delete`, arrow keys, `home`, `end`, `page_up`, `page_down`, `enter` |
+| `<select>` | characters, `space`, `arrow_up`, `arrow_down`, `home`, `end`, `page_up`, `page_down`, `enter` |
+| `<button>`, link, `<summary>`, checkbox, radio button | `space` and `enter` |
 
-Outside a text field, those keys count only on their own or with `shift`.
-`tab` and `shift+tab` move focus. In a document that scrolls, the keys it
-scrolls with scroll it ([Keymaps](#keymaps), below). Every other key
-reaches the program in the keyboard encoding it enabled, as if no surface
-were there.
+Outside text fields, these keys are only consumed unmodified or with `shift`.
+`tab` and `shift+tab` move focus between elements. In a scrollable document,
+scrolling keys scroll the surface ([Keymaps](#keymaps)). Every other key is
+delivered to your program in its active keyboard encoding, just as if no surface
+were present.
 
-**Selects** pick with their keys, as a closed select does in a browser on
-Linux and Windows. Each pick is heard at once: `input` if asked for, then
-`change`.
+**`<select>` controls** support keyboard selection directly (like a closed
+`<select>` in a browser on Linux and Windows). Each selection change immediately
+emits `input` (if requested) followed by `change`.
 
-A host may show no list at all, and then `space` and `enter` do nothing.
-A program that wants a list everywhere draws its own: a button, and a
-surface at a higher `z` placed by the click's `area`.
+Hosts are not required to render a dropdown popup; if a host does not, `space`
+and `enter` do nothing on a `<select>`. If you need a consistent dropdown menu
+across all hosts, build it with a `<button>` and a higher-`z` surface anchored
+to the click's `area`.
 
-**Text fields** edit as a text field in a browser does. The arrows,
-`home`, `end`, `backspace` and `delete` move and delete, `shift` selects,
-and `mod+c`, `mod+v` and `mod+z` copy, paste and undo. `enter` commits an
-`input`, so the program hears its `change`, and then submits its form if
-it is in one. In a `textarea` it types a line break.
+**Text fields** behave like standard browser inputs: arrow keys, `home`, `end`,
+`backspace`, and `delete` move and edit; `shift` extends selection; and
+`mod+c`, `mod+v`, and `mod+z` copy, paste, and undo. Pressing `enter` in an
+`<input>` commits the value (emitting `change`) and submits the enclosing form
+if any; in a `<textarea>`, `enter` inserts a newline.
 
-With nothing selected, `mod+c` has nothing to copy, and the key reaches
-the program: on Linux, `ctrl+c` still interrupts it. Each field keeps its
-own undo history, which a value the program sets clears.
+When nothing is selected, `mod+c` has nothing to copy and passes through to your
+program—so `ctrl+c` still sends an interrupt on Linux. Each field maintains its
+own undo history, which is cleared when the program sets a new value.
 
-**Key releases** are not hotty's. A program that needs them, such as a
-game, enables the kitty keyboard protocol's event types, as it would
-without hotty ([§10.3](../../SPEC.md#103-key-releases)).
+**Key release events** are outside hotty's scope. Programs that need release
+events (such as games) should enable the kitty keyboard protocol's event types
+directly ([§10.3](../../SPEC.md#103-key-releases)).
 
 ## Keymaps
 
-A keymap says which keys an element uses, and which it gives to the
-program. The program writes it as bindings of a key to an action,
-separated by spaces, in two attributes
+Keymaps let you customize which keys an element handles and which it forwards to
+your program. Write space-separated `key=action` bindings in two attributes
 ([keymaps](../../SPEC.md#keymaps)):
-- **`data-keys`** is the element's own, and holds only while it is
-  focused.
-- **`data-keys-inner`** holds while something inside the element is
-  focused, never the element itself. A key meant for both is written in
-  both.
+
+- **`data-keys`** applies only when the element itself is focused.
+- **`data-keys-inner`** applies when a descendant element is focused, not the
+  element itself. To apply a binding to both, set it in both attributes.
 
 ```html
 <main data-keys-inner="ctrl+u=delete-to-line-start mod+k=prefix">
@@ -129,43 +134,44 @@ separated by spaces, in two attributes
 </main>
 ```
 
-- **Own and inner.** The focused element's keymap is the
-  `data-keys-inner` of each element from the root down to its parent,
-  then its own `data-keys`. Each overrides the ones before it key by key.
-  Set your fields' keys once in the `data-keys-inner` of an element that
-  holds them, and give a field that differs its own `data-keys`.
-- **A key the element uses is its own to give.** A field's characters
-  and a button's `space` go to `program` or `prefix` only from that
-  element's own `data-keys`, never from a `data-keys-inner` above it, and
-  so does `default`. A list that gives `j` to the program in its
-  `data-keys-inner` leaves its fields typing `j`.
-- **A text field starts from a default**: the keys every host binds,
-  those of the platform's `mod`, and the host's edit shortcuts
-  ([text fields](../../SPEC.md#text-fields)). They are a browser field's
-  keys, with Cocoa's `ctrl+a`, `ctrl+e` and the like on macOS.
-- **`program`** sends the key to the program, whatever the element would
-  do with it. A REPL that always interrupts binds `ctrl+c=program`.
-- **`prefix`** sends the key, and every key after it (below).
-- **Scroll actions**, such as `scroll-down` and `scroll-page-up`, scroll
-  the surface where its document scrolls.
-- **Ignored:** a binding whose key does not parse, an action the host
-  does not know, `default` in a `data-keys-inner`, and bindings of `tab`,
-  `shift+tab` and `escape`.
+- **Inheritance order:** the effective keymap for a focused element is built by
+  merging `data-keys-inner` from the document root down to the element's parent,
+  followed by the element's own `data-keys`. Later bindings override earlier
+  ones per key. Define shared field shortcuts once on a container's
+  `data-keys-inner`, and override individual fields with `data-keys`.
+- **Element-owned keys:** keys that an element inherently uses (typed characters
+  in a text field, `space` on a button) can only be redirected to `program`,
+  `prefix`, or `default` via that element's own `data-keys`—never by an
+  ancestor's `data-keys-inner`. For example, binding `j=program` in a list's
+  `data-keys-inner` will not stop an `<input>` inside the list from typing `j`.
+- **Text field defaults:** text fields start with a default keymap covering
+  standard editing keys, platform `mod` shortcuts, and host editing shortcuts
+  ([text fields](../../SPEC.md#text-fields))—matching standard browser inputs,
+  including Cocoa bindings like `ctrl+a` and `ctrl+e` on macOS.
+- **`program`** forwards the key to your program even if the element would
+  normally consume it (for example, `ctrl+c=program` in a REPL input).
+- **`prefix`** forwards the key and all subsequent keys to your program until
+  the sequence ends (see below).
+- **Scroll actions** (such as `scroll-down` and `scroll-page-up`) scroll a
+  scrollable surface.
+- **Ignored bindings:** unparseable keys, unknown actions, `default` inside
+  `data-keys-inner`, and any binding on `tab`, `shift+tab`, or `escape` are
+  ignored.
 
-Each reader takes what it has a use for, and a binding it does not take
-is as if it were not there. Outside a text field, a keymap gives only
-`program`, `prefix` and scroll actions, and a selection in the document
-takes `copy` as well. A focused button in a scrolling surface would scroll
-with the arrows, and `data-keys="arrow_up=program arrow_down=program"`
-sends them to the program instead. With no element focused, the keymap
-is the `body`'s, which stands for the whole document: the root's and the
-body's `data-keys-inner`, then the body's own `data-keys`. Write a
-document's keys on its `<body>`.
+Each element only applies actions that are meaningful to it; inapplicable
+bindings are ignored. Outside text fields, only `program`, `prefix`, and scroll
+actions apply (plus `copy` when the document has a text selection). For example,
+a focused button inside a scrolling surface would normally scroll on arrow keys;
+setting `data-keys="arrow_up=program arrow_down=program"` forwards them to your
+program instead. When no element is focused, the document uses the `<body>`
+keymap (the root's and `<body>`'s `data-keys-inner`, then `<body>`'s
+`data-keys`), so place document-wide bindings on `<body>`.
 
-**Scrolling keys** let a surface scroll with the keys a program pages its
-cells with ([scrolling keys](../../SPEC.md#scrolling-keys)). A pager binds
-them on what it scrolls, in its own `data-keys` for when it is focused and
-in its `data-keys-inner` for when a link inside it is:
+**Scrolling keys** let a surface scroll with the same keys your program uses in
+terminal cells ([scrolling keys](../../SPEC.md#scrolling-keys)). For example, a
+pager can bind vi-style navigation on its scrollable container (in `data-keys`
+for when the container is focused, and `data-keys-inner` for when a link inside
+it is focused):
 
 ```html
 <article tabindex=0
@@ -173,99 +179,100 @@ in its `data-keys-inner` for when a link inside it is:
   data-keys-inner="j=scroll-down k=scroll-up g=scroll-start shift+g=scroll-end space=scroll-page-down shift+space=scroll-page-up b=scroll-page-up">…</article>
 ```
 
-Where the root scrolls, its `data-keys-inner` alone does both, since it
-holds with nothing focused too. A text field leaves scroll actions out, so
-a field inside still types `j`, and a button keeps `space`. A key never
-scrolls the terminal itself. These keys need a document that scrolls
-([§5.3](../../SPEC.md#53-geometry)). The host's stylesheet draws no focus
-ring round the article, only round controls
-([§8](../../SPEC.md#8-the-host-stylesheet)).
+If the document root itself scrolls, setting `data-keys-inner` on the root
+covers both focused descendants and the unfocused state. Text fields ignore
+scroll actions (so typing `j` still inserts `j`), and buttons retain `space`.
+Scroll actions never scroll the host terminal itself, and only take effect in a
+scrollable document ([§5.3](../../SPEC.md#53-geometry)). The host stylesheet
+draws focus rings only on form controls and links, not on generic focusable
+containers like `<article tabindex=0>` ([§8](../../SPEC.md#8-the-host-stylesheet)).
 
-An SDK has the keymap as data. `TerminalKeys` has the keys of Bubble
-Tea's text input and text area, the same in every SDK
-([SDK design §3.10](../../SDK.md#310-keys)). Put it in the `data-keys-inner`
-of the element that holds your fields, and edit your fields in cells with the
-same keymap.
+SDKs expose keymaps as structured data. Every SDK provides `TerminalKeys`—matching
+Bubble Tea's text input and text area bindings
+([SDK design §3.10](../../SDK.md#310-keys))—so you can apply consistent
+bindings to both your surfaces (via `data-keys-inner`) and cell-based inputs.
 
 ## Key names
 
-hotty names keys as
-[*myelin key names* 0.1](https://github.com/neuroplastio/myelin/blob/myelinkey/v0.1.0/myelinkey/SPEC.md)
-does ([§10.4](../../SPEC.md#104-key-names)), in Ghostty's vocabulary. A
-name is its modifiers, each followed by `+`, then one key: a physical key,
-a character, or a modifier tapped alone.
+hotty uses [*myelin key names* 0.1](https://github.com/neuroplastio/myelin/blob/myelinkey/v0.1.0/myelinkey/SPEC.md)
+([§10.4](../../SPEC.md#104-key-names)), which follow Ghostty's naming
+vocabulary. A key name consists of modifiers separated by `+`, followed by a
+physical key, a character, or a standalone modifier:
 
-| name | the key |
+| name | meaning |
 | --- | --- |
-| `ctrl+a` | Control with the key that types `a` |
-| `ctrl+key_a` | Control with the key where a US keyboard has A, whatever it types |
-| `shift+g` | Shift with `g`: the key that types `G` |
-| `?` | the key that types `?`, Shift included |
-| `alt+arrow_left` | Alt with the left arrow |
-| `page_down`, `enter`, `space` | keys that are only physical |
-| `mod+s` | `ctrl+s` on Linux and Windows, `super+s` on macOS |
-| `shift` | Shift tapped on its own |
+| `ctrl+a` | Control + the key that produces `a` |
+| `ctrl+key_a` | Control + the physical key at the US-layout A position, regardless of layout |
+| `shift+g` | Shift + `g` (produces `G`) |
+| `?` | the key that produces `?` (Shift is already implied) |
+| `alt+arrow_left` | Alt + left arrow |
+| `page_down`, `enter`, `space` | physical-only keys |
+| `mod+s` | `ctrl+s` on Linux/Windows, `super+s` on macOS |
+| `shift` | Shift tapped alone |
 
-- **Modifiers** are `super`, `ctrl`, `alt` and `shift`, in that order.
-  `super` is Command on macOS, and Super or the Windows key elsewhere.
-- **A physical key** is a place on the keyboard: its W3C code in snake
-  case, such as `page_down`, `key_w` or `numpad_enter`.
-- **A character** is what the key types. A letter is written small, with
-  `shift` as a modifier. Any other character already has Shift in it.
-- **`mod`** is the platform's command modifier. The host reports which it
-  is as `mod` in its capabilities, and reads `mod+c` as `super+c` on macOS
-  and `ctrl+c` elsewhere. Only the keys you write use `mod`; no key
-  pressed is named with it.
+- **Modifiers** appear in canonical order: `super`, `ctrl`, `alt`, `shift`.
+  `super` is Command on macOS and Super/Windows elsewhere.
+- **Physical keys** use snake_case W3C key codes, such as `page_down`, `key_w`,
+  or `numpad_enter`.
+- **Characters** represent the typed character. Letters are lowercase with
+  explicit `shift+` for uppercase; shifted punctuation characters (like `?`)
+  already imply Shift.
+- **`mod`** is the platform command modifier (`super` on macOS, `ctrl`
+  elsewhere), reported as `mod` in host capabilities. Use `mod` when writing
+  keymaps; key events always report the concrete modifier.
 
-The host reads the keys you write leniently: modifiers in any order and
-case, `cmd`, `opt` and `control`, `PageDown` and `pgdn`. A letter reads
-the same in either case, so `G` is `g`: write `shift+g` for Shift with
-it. It refuses `meta`, which some programs mean as `super` and others as
-`alt`, and `mod` together with `super` or `ctrl`.
+Key parsing is lenient: modifiers may appear in any order or case, and aliases
+like `cmd`, `opt`, `control`, `PageDown`, and `pgdn` are accepted. Uppercase
+letters are normalized to lowercase (`G` is read as `g`; write `shift+g` for
+Shift+G). Hosts reject `meta` (which is ambiguous between `super` and `alt`)
+and reject combining `mod` with `super` or `ctrl`.
 
-Events name modifiers with the same words, as bits of `mods`: 1 `shift`,
-2 `alt`, 4 `ctrl` and 8 `super`.
+Pointer and drag events encode modifiers in the `mods` bitmask using the same
+names: `1` (`shift`), `2` (`alt`), `4` (`ctrl`), `8` (`super`).
 
 ## Two names for one press
 
-A press can have two names, and the host looks its physical one up first.
-A host that sees the key itself, as a terminal emulator or a browser
-does, offers it as pressed. It does so first, before the terminal's own
-shortcuts, for each key that types no text.
+A single key press can match up to two names, and the host checks the physical
+key name first. Hosts that receive raw OS key events (native terminal emulators
+and browsers) offer non-text key presses to the surface before checking the
+terminal's own shortcuts.
 
-A key with `ctrl` or `super` then has two names: on a US layout, Control
-with W is `ctrl+key_w` and `ctrl+w`. The surface uses the press if it
-uses either name, and where a keymap binds both, the physical binding
-wins. A host may keep a few keys for itself, as a browser keeps `ctrl+t`.
+A key pressed with `ctrl` or `super` has both a physical name and a character
+name—on a US layout, Control+W is both `ctrl+key_w` and `ctrl+w`. If the
+surface binds either name, it consumes the press; if both are bound, the
+physical binding wins. Hosts may reserve a few system shortcuts (such as
+`ctrl+t` in a browser).
 
-A key the surface does not use goes on as if no surface were there. The
-terminal's shortcuts take theirs, and the rest become the bytes of the
-keyboard encoding the program set. The host offers those bytes to the
-surface again, with one name: the character they carry, or a physical key.
+If the surface does not consume the raw key press, the key continues down the
+normal terminal pipeline: terminal shortcuts run, and remaining keys are encoded
+into terminal input bytes. The host then offers those encoded bytes to the
+surface a second time, matched by a single name (the character or physical key
+represented by the bytes).
 
-Typing comes only this second way, through the platform's input methods.
-A host that has only bytes, such as `hotty run` inside another terminal,
-offers every key this way. Bytes say what a key types, not where it is,
-so:
+Text input (including IME composition) arrives only through this second,
+byte-level stage. Hosts that only see a byte stream (such as `hotty run` inside
+another terminal) deliver all keys this way. Because bytes carry characters
+rather than physical key positions:
 
-- **A binding that must hold everywhere names the character**: `ctrl+w`,
-  not `ctrl+key_w`.
-- **Some keys arrive as others.** In the legacy encoding, `ctrl+backspace`
-  may arrive as `ctrl+h`, and a macOS terminal sends Command with the left
-  arrow as `ctrl+a`.
-- **A press given to the program stays the program's.** A binding of
-  either name to `program` holds when its bytes come. `ctrl+key_a=program`
-  in a field sends `ctrl+a` on, though the field selects all with `ctrl+a`
-  on Linux.
-- **A modifier tapped alone** is named on its release, as `shift_left`
-  and `shift`, and goes no further. Binding it to `program` does nothing.
+- **Bind by character for portability:** use `ctrl+w` instead of `ctrl+key_w`
+  when a binding must work across all hosts.
+- **Legacy encoding aliases:** in legacy terminal encoding, `ctrl+backspace`
+  may arrive as `ctrl+h`, and macOS terminals often send Command+Left as
+  `ctrl+a`.
+- **`program` persists across stages:** if either name is bound to `program` at
+  the raw stage, the resulting bytes still pass through to your program (for
+  example, `ctrl+key_a=program` in a text field forwards `ctrl+a` on Linux
+  rather than triggering Select All).
+- **Standalone modifiers** are recognized on release (`shift_left` and `shift`)
+  and never produce terminal bytes; binding one to `program` has no effect.
 
 ## Key sequences and prefixes
 
-The program reads its key sequences itself, with the keymap it uses in
-its cells ([§10.5](../../SPEC.md#105-key-sequences)). A leader key, or
-`g g`, works on a surface once the host sends the program every key after
-the first. That is what `prefix` does:
+Your program handles multi-key sequences (such as a leader key or `g g`) using
+the same keymap logic it uses in terminal cells
+([§10.5](../../SPEC.md#105-key-sequences)). Binding the starter key to `prefix`
+tells the host to forward that key and every subsequent key to your program
+until the sequence finishes:
 
 ```html
 <main data-keys-inner="mod+k=prefix">
@@ -273,10 +280,10 @@ the first. That is what `prefix` does:
 </main>
 ```
 
-Here `mod+k` anywhere inside `main`, and `g` on the list, hand the program the
-keys that follow, `tab` and `escape` included. The program keeps the
-sequence's time. Once the sequence ends, by a key, a timeout or `escape`,
-it gives the keys back with `a=focus`:
+Here, pressing `mod+k` anywhere inside `<main>` or `g` on the file list hands
+all following keys—including `tab` and `escape`—to your program. Your program
+manages any sequence timeout, and returns keyboard focus with `a=focus` once
+the sequence completes, times out, or is canceled with `escape`:
 
 ```text
 host    → g                        (terminal input: the list's prefix)
@@ -286,54 +293,56 @@ program → ESC ] 7279 ; a=menu:show=0 ST
 program → ESC ] 7279 ; a=focus:s=browser ST
 ```
 
-`a=focus` without `t` leaves focus where it was. A prefix also ends when
-the program sends `a=blur`, when the surface loses the keyboard, or when
-the user focuses an element with a press. The program hears of each it
-did not send, as `blur` or `focus`, so it knows where its keys come from,
-except after focus fixup: when the focused element goes away by layout
-alone, nothing is focused and the program is not told
-([§10.1](../../SPEC.md#101-who-has-the-keyboard)), so the last `focus` it
-heard is stale.
+Sending `a=focus` without `t` preserves the previously focused element. A
+prefix mode also ends if your program sends `a=blur`, the surface loses focus,
+or the user clicks to focus an element. The host notifies your program of
+user-initiated changes via `focus` or `blur` events—with one exception: if the
+focused element disappears due to a layout change alone (focus fixup), focus
+clears silently without emitting an event
+([§10.1](../../SPEC.md#101-who-has-the-keyboard)), leaving the last `focus`
+event stale.
 
 ## Edit commands in the cells
 
-A program that edits in its cells can take the edit shortcuts as commands
-rather than keys ([§10.6](../../SPEC.md#106-commands-in-the-cells)). To a
-program that reads bytes, `ctrl+c` interrupts and `ctrl+v` quotes the
-next key. One that selects, copies and undoes in its cells, as a field
-does, takes the commands it handles:
+Programs that implement text editing inside terminal cells can receive standard
+editing shortcuts as semantic `command` events rather than raw control bytes
+([§10.6](../../SPEC.md#106-commands-in-the-cells)). Normally, `ctrl+c` sends an
+interrupt and `ctrl+v` quotes the next character; by claiming edit commands
+with `a=edit`, your program can handle copy, paste, undo, and redo cleanly:
 
 ```text
 program → ESC ] 7279 ; a=edit:take=copy,paste,undo,redo ST
 host    → ESC ] 7279 ; a=ev:e=command ; {"name": "paste", "key": "ctrl+v", "text": "hello"} ST
 ```
 
-- **A key of a command taken** arrives as `command`, in place of its
-  bytes. `key` is the one name its bytes have, and a `paste` carries the
-  clipboard's text, in order with the keys typed around it.
-- **The program decides.** It copies what it has selected. With nothing
-  selected, it takes the command as its key, so `ctrl+c` still
-  interrupts.
-- **The terminal's selection comes first.** While the user has text
-  selected in the cells, the copy key copies it, and nothing is sent.
-- **A surface that has the keyboard** is offered the key first.
-- **The terminal's menus**, such as an Edit menu, send each command the
-  program takes, with no `key`.
-- **Per screen.** Each `a=edit` replaces the last, and the main and
-  alternate screens keep their own. A full-screen program takes its
-  commands after switching to the alternate screen.
+- **Event payload:** pressing a claimed shortcut emits `command` instead of raw
+  bytes. `key` identifies the pressed key, and `paste` includes the clipboard's
+  `text` ordered cleanly with surrounding keystrokes.
+- **Fallback behavior:** your program decides how to handle the command. For
+  example, on `copy` with no selection, your program can fall back to the
+  meaning of `key` so `ctrl+c` still interrupts.
+- **Terminal selection takes precedence:** if the user has selected text in the
+  terminal cells, the terminal's copy shortcut copies that selection directly
+  and does not emit `command`.
+- **Surface focus takes precedence:** if a surface holds keyboard focus, the
+  surface sees the key first.
+- **Native menus:** invoking an Edit menu item from the terminal's UI emits the
+  corresponding claimed `command` without a `key` field.
+- **Screen-scoped:** each `a=edit` replaces the previous set, tracked
+  separately for the main and alternate screens. Full-screen apps should send
+  `a=edit` after entering the alternate screen.
 
-A host that takes edit commands reports its shortcuts as `edit` in its
-capabilities, and sends `caps` when they change. A command belongs to no
-surface, so it has no `s` and no `t`.
+Hosts supporting edit commands advertise their shortcut bindings under `edit`
+in capabilities and emit `caps` if those bindings change. `command` events are
+not tied to a surface, so they omit `s` and `t`.
 
 ## The program's menu
 
-A program sends its menu to tell the host what it can do now, with the
-keys that reach each action ([§10.7](../../SPEC.md#107-menus)). The host
-can show a level of it while a sequence waits for its next key. A
-multiplexer may list it in a palette, or give it to an agent that drives
-the program.
+A program can publish its command menu to the host along with the key sequences
+that trigger each action ([§10.7](../../SPEC.md#107-menus)). Hosts can display
+a menu level as a key-hint overlay while a multi-key sequence is in progress,
+and multiplexers or agents can surface items in a command palette or automation
+UI.
 
 ```text
 program → ESC ] 7279 ; a=menu ; {"label": "files", "items": [
@@ -344,36 +353,37 @@ program → ESC ] 7279 ; a=menu ; {"label": "files", "items": [
             {"label": "reload", "name": "reload", "enabled": true}]} ST
 ```
 
-- **An item** has a `key`, the key that reaches it after its group's,
-  and a `label`. Its `name` is the command a pick sends, and its `items`
-  make it a group. Items nest at most eight deep.
-- **An item without `enabled` is disabled**, so send `"enabled": true` for
-  each one that works now. An empty `items` makes no group.
-- **The menu lasts** until the program sends another, or `a=menu` with no
-  body. Each screen keeps its own, and a program clears its menu when it
-  ends.
+- **Item fields:** each item can specify `key` (relative to its parent group),
+  `label`, `name` (the command name emitted when picked), and nested `items`
+  (up to 8 levels deep).
+- **Enabled state:** items default to disabled if `enabled` is omitted, so set
+  `"enabled": true` on active items. An empty `items` array does not create a
+  group.
+- **Lifetime:** the menu persists until replaced by another `a=menu` or cleared
+  with an empty `a=menu`. Main and alternate screens keep separate menus; clear
+  your menu before exiting.
 
-While a sequence waits, the program shows the level its keys reach.
-`a=menu:show=1` with `{"seq": ["g"]}` shows the `go` group: `g` for top,
-`shift+g` for bottom. The host may wait a moment first, so a sequence
-typed quickly shows nothing.
+While waiting for the next key in a sequence, send `a=menu:show=1` with
+`{"seq": ["g"]}` to display the corresponding submenu (here, the `go` group:
+`g` for top, `shift+g` for bottom). Hosts may delay showing the overlay briefly
+so fast typists are not interrupted.
 
-The level stays until the program shows another, or sends
-`a=menu:show=0`. The host also hides it on `escape`, on a key the level
-does not list, and when the screen changes. The keys go where they would
-without it.
+The overlay remains visible until you show another level or send
+`a=menu:show=0`. The host also dismisses it on `escape`, on any key not listed
+in that level, or on a screen switch. Key routing is unaffected by the overlay.
 
-A pick sends `command` with the item's name and no key:
+Picking an item from the menu or command palette emits a `command` event with
+the item's `name` and no `key`:
 
 ```text
 host → ESC ] 7279 ; a=ev:e=command ; {"name": "reload"} ST
 ```
 
-A disabled item is never sent. An item no key reaches, as `reload` here,
-is reached only by a pick. A terminal may list the items in its own
-command palette, and one with no palette adds none.
+Disabled items cannot be triggered. Items without a `key` (such as `reload`
+above) are reachable only via menu or palette selection. Terminals without a
+command palette simply omit palette integration.
 
-A host that takes menus has the feature `menu`. Without it, `a=menu` is
-`EINVAL`, and the program draws its menu itself, in its cells or on a
-surface at a higher `z`. An SDK builds these commands with `Menu`,
-`MenuShow` and `MenuHide` ([SDK design](../../SDK.md#34-commands)).
+Menu support is gated by the `menu` capability. On hosts without it, `a=menu`
+returns `EINVAL`, and your program should render its own menu in cells or in a
+higher-`z` surface. SDKs build these commands with `Menu`, `MenuShow`, and
+`MenuHide` ([SDK design](../../SDK.md#34-commands)).

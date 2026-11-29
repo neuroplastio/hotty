@@ -2,75 +2,78 @@
 group: Concepts
 order: 40
 nav: Input
-description: what a surface reports to the program, and when
+description: How surfaces report user input events to your program, and how to opt in
 ---
 
 # Input
 
-A surface reports what the user does as events, and only the events the
-program asked for. Most of what the user does stays in the terminal:
-typing in a field, ticking a box, hovering, scrolling. The program hears
-the result when it needs it, such as a field's value once it is committed.
+A surface reports user interactions as events, but only for the events your
+program explicitly requests. Most interactions stay local to the terminal—typing
+in a text field, toggling a checkbox, hovering, and scrolling. The host notifies
+your program only when needed, such as when a user commits a field value.
 
 ```text
 host → ESC ] 7279 ; a=ev:s=card:e=click:t=go ; {"area": {"c": 0, "r": 0, "w": 4, "h": 1}} ST
 ```
 
-An event arrives on the program's input, among the keys the user types
-([§9](../../SPEC.md#9-events)). `s` names the surface, `e` the kind of
-event, and `t` the element, by its `id`. The detail is msgpack, shown
-here decoded.
+Events arrive on the program's stdin alongside regular keyboard input
+([§9](../../SPEC.md#9-events)). `s` identifies the surface, `e` is the event
+type, and `t` is the target element's `id`. The payload is MessagePack (shown
+decoded in these examples).
 
-The id is the program's handle, so give one to each element whose events
-you want: a button with no id reports no click. Write ids in ASCII, since
-a host reports `café` as `caf_` ([§3.2](../../SPEC.md#32-control)).
-[Keyboard and focus](keyboard.md) covers the keys, and `focus` and `blur`.
+Because `id` is how your program identifies elements, assign an `id` to every
+element whose events you want to receive; a button without an `id` does not
+report clicks. Use ASCII for IDs, because hosts normalize non-ASCII characters
+(for example, `café` is reported as `caf_`) ([§3.2](../../SPEC.md#32-control)).
+See [Keyboard and focus](keyboard.md) for key routing, `focus`, and `blur`.
 
 ## What asks for each event
 
-An element asks for its own events, and a placement asks for those of its
-whole surface. Nothing is sent that nobody asked for:
+Element-level events are enabled on individual elements, while surface-level
+events are enabled on the placement. Unrequested events are never sent:
 
-| event | asked for by | sent |
+| event | enabled by | frequency |
 | --- | --- | --- |
-| `click`, `change`, `input`, `submit` | the element: its kind, or `click` or `input` in its `data-on` | each time |
-| `caret` | `caret` in a text field's `data-on` | each move of the selection, at most one a frame |
-| `press` | `p=1` on the placement | each press |
-| `dragstart`, `drag`, `dragend` | `drag` in the element's `data-on`, and `drop` for a target | for each element, cell or step crossed |
-| `hover` | `v=1` on the placement | each change, at most one a frame |
-| `view` | `view` in the element's `data-on` | once a scroll rests, else at most one a frame |
-| `fit` | `f=1` on the placement | at most one a frame |
-| `focus`, `blur` | nothing: the keyboard is always told | each time |
-| `command` | `a=edit`, and a named item in the program's menu | each key, each pick |
-| `caps` | the query | each change |
+| `click`, `change`, `input`, `submit` | element type, or `click` / `input` in `data-on` | on every occurrence |
+| `caret` | `caret` in a text field's `data-on` | on selection change, at most once per frame |
+| `press` | `p=1` on the placement | on every press |
+| `dragstart`, `drag`, `dragend` | `drag` in `data-on` (and `drop` for drop targets) | per element, cell, or step crossed |
+| `hover` | `v=1` on the placement | on target change, at most once per frame |
+| `view` | `view` in `data-on` | once scrolling settles, otherwise at most once per frame |
+| `fit` | `f=1` on the placement | at most once per frame |
+| `focus`, `blur` | always enabled (keyboard state is always reported) | on every change |
+| `command` | `a=edit`, or a named item in the program's menu | on each matching key or menu selection |
+| `caps` | capability query | on each capability change |
 
-Events are asked for because they reach whatever reads the terminal's
-input. A document left on the screen after its program exits would
-otherwise type events into the shell. A program detaches the surfaces it
-leaves ([§5.5](../../SPEC.md#55-ownership-adetach)), and a detached
-surface sends nothing.
+Events are opt-in because they are written to the terminal's input stream. If a
+document remained active after its program exited, clicks or edits would inject
+escape sequences into the shell. Programs must detach surfaces they leave on
+screen ([§5.5](../../SPEC.md#55-ownership-adetach)); detached surfaces emit no
+events.
 
-`data-on` is a list of words, as in `data-on="click drag"`. `p`, `f` and
-`v` belong to the surface: `1` turns one on and `0` off, and it holds
-until the program sends it again
-([§5.2](../../SPEC.md#52-placement-aplace)). `fit` says the rows a
-document needs have changed, and `caps` that the host's capabilities have.
+`data-on` accepts a space-separated list of tokens, such as
+`data-on="click drag"`. The placement flags `p`, `f`, and `v` apply to the
+entire surface: `1` enables reporting, `0` disables it, and the setting persists
+until changed ([§5.2](../../SPEC.md#52-placement-aplace)). `fit` notifies your
+program when the document's required row count changes, and `caps` notifies it
+when host capabilities change.
 
-The pointer's events need a window the host draws. A hidden surface, or
-one scrolled out of view, sends no `press`, drag, `hover`, `fit` or
-`view`. Drawn again, it reports what changed since the program last heard.
+Pointer and layout events require a visible surface. A hidden surface or one
+scrolled out of view does not emit `press`, drag events, `hover`, `fit`, or
+`view`. When the surface becomes visible again, the host reports any pending
+changes.
 
-A click, a press and a drag's events carry `mods`, the modifier keys held,
-as bits: 1 `shift`, 2 `alt`, 4 `ctrl` and 8 `super`. It is left out when
-none is held. Ignore an event whose kind you don't know: later versions
-add kinds.
+`click`, `press`, and drag events include `mods`, a bitmask of held modifier
+keys: `1` (`shift`), `2` (`alt`), `4` (`ctrl`), and `8` (`super`). `mods` is
+omitted when no modifiers are held. Ignore unrecognized event types, as future
+protocol versions may add new ones.
 
 ## Clicks
 
-A `click` is sent when the user activates a `button`, a link, a `summary`,
-or an `input` of type `button`, `submit` or `reset`. Any other element
-asks for clicks with `data-on="click"`. The element that reports is the
-nearest of these, from where the user clicked outward.
+The host emits `click` when the user activates a `<button>`, a link, a
+`<summary>`, or an `<input>` of type `button`, `submit`, or `reset`. Other
+elements opt in with `data-on="click"`. The event targets the nearest matching
+element walking outward from the clicked point.
 
 ```html
 <button id=save value=draft>Save</button>
@@ -81,60 +84,61 @@ nearest of these, from where the user clicked outward.
 host → ESC ] 7279 ; a=ev:s=editor:e=click:t=save ; {"area": {"c": 2, "r": 5, "w": 6, "h": 1}, "value": "draft"} ST
 ```
 
-- **`area`** is the cells the element covers, counted from 0 at the
-  surface's top left cell. Place what belongs next to the element by it,
-  as a browser places a menu by its button. An element partly scrolled
-  away reports its whole area, so `c` and `r` may be negative.
-- **`value`** comes when the element has a `value` attribute.
-- **`count`** marks a repeated click: 2 for the second click of a double
-  click, 3 for the third of a triple. Every click of a run is reported, so
-  a double click is a `click`, then a `click` with `"count": 2`.
+- **`area`** is the element's bounding box in cells, zero-indexed from the
+  surface's top-left corner. Use it to anchor popups or menus next to the
+  element. If the element is partially scrolled out of view, `area` still
+  reports its full bounds, so `c` and `r` may be negative.
+- **`value`** is included if the element has a `value` attribute.
+- **`count`** tracks multi-click runs: `2` for a double click, `3` for a triple
+  click. Every click in the sequence is emitted, so a double click produces a
+  `click` followed by a `click` with `"count": 2`.
 
-A click from the keyboard, `space` or `enter` on a button, carries its
-area too, and is always the first of its run. Only a host with the
-feature `count` counts clicks, by the user's own settings
-([§4](../../SPEC.md#4-detection-and-capabilities)). Without it, offer
-another way to do what a double click would.
+Keyboard activation (`space` or `enter` on a focused button) also emits `click`
+with `area`, always as a single click. Only hosts advertising the `count`
+feature report click counts, using the user's system double-click settings
+([§4](../../SPEC.md#4-detection-and-capabilities)). If `count` is unavailable,
+provide an alternative trigger for double-click actions.
 
 ## Links
 
-A click on a link is an event like any other click: a surface never
-navigates. The link's `href` is its handle, so `t` is absent. The detail
-carries `href` as the document has it, and `url`, the address it resolves
-to against the document's base URL
-([§7.3](../../SPEC.md#73-the-base-url)):
+Clicking a link emits a normal `click` event; surfaces never navigate on their
+own. Because the link's `href` identifies it, `t` is omitted. The payload
+includes the raw `href` attribute and `url`, the address resolved against the
+document's base URL ([§7.3](../../SPEC.md#73-the-base-url)):
 
 ```text
 host → ESC ] 7279 ; a=ev:s=post:e=click ; {"area": {"c": 12, "r": 3, "w": 5, "h": 1}, "href": "../about", "url": "https://example.com/about"} ST
 ```
 
-The program decides what the click means: it may show another page, or
-ask its platform to open the address. `url` is absent where it would fall
-under `https://hotty.invalid/`. That is the base of a document with no
-`<base href>`, so a relative link there has only its `href`.
+Your program decides how to handle the click—for example, rendering another view
+or opening the URL with the OS. `url` is omitted if resolution falls under
+`https://hotty.invalid/`, which is the default base URL when a document has no
+`<base href>`. In that case, relative links include only `href`.
 
-A link with `target="_blank"` is a **hyperlink**, and belongs to the
-terminal. The host treats it exactly as an OSC 8 hyperlink in the cells:
-the same gesture opens it, with the same feedback and settings.
+A link with `target="_blank"` is treated as a terminal **hyperlink**, equivalent
+to an OSC 8 hyperlink in terminal cells. The host handles it directly using the
+terminal's configured gesture, visual feedback, and security settings.
 
-Its click is not reported, nor a press the host takes for its gesture. A
-`target="_blank"` link with no `url` is not a hyperlink.
+Terminal hyperlinks do not emit `click` events, nor `press` events when the host
+intercepts the gesture. A `target="_blank"` link without a resolved `url` is not
+treated as a hyperlink.
 
 ## Forms
 
-A form's controls work in the terminal, and the program hears their
-values as they settle. Toggling a checkbox, picking an option and typing
-need no round trip, and each control reports by its kind:
+Form controls are handled locally by the host, and your program receives their
+values as they commit. Toggling checkboxes, selecting options, and typing text
+require no round-trips. Each control emits events according to its type:
 
 | event | when | detail |
 | --- | --- | --- |
-| `change` | a checkbox or radio button toggled, or a select's option picked: at once. A text field's value: on `enter` in an `input`, or when focus leaves it, if the user changed it | `{"checked": bool, "value": str, "rev": int}` for a checkbox or radio button, `{"value": str, "rev": int}` otherwise |
-| `input` | every edit of a control with `data-on="input"` | `{"value": str, "rev": int}`, and `"sel": [int, int]` with `data-on="input caret"` |
-| `caret` | the user moved the selection of a text field with `data-on="caret"`, and no `input` says so | `{"sel": [int, int], "rev": int}` |
-| `submit` | a submit button, or `enter` in a text field, after its `change` | `{"fields": [[str, str]]}`: each named field's name and value, in tree order |
+| `change` | immediately when a checkbox or radio button is toggled or a `<select>` option is picked; for text fields, on `enter` in an `<input>` or on blur if the value changed | `{"checked": bool, "value": str, "rev": int}` for checkboxes and radio buttons; `{"value": str, "rev": int}` otherwise |
+| `input` | on every edit to a control with `data-on="input"` | `{"value": str, "rev": int}`, plus `"sel": [int, int]` if `data-on="input caret"` is set |
+| `caret` | when the user moves the selection in a text field with `data-on="caret"` and no `input` event was emitted | `{"sel": [int, int], "rev": int}` |
+| `submit` | when a submit button is activated or `enter` is pressed in a text field (emitted after `change`) | `{"fields": [[str, str]]}`: each named control's name and value in document order |
 
-A search box that hears every keystroke, as the user types "ad" and
-presses `enter`, which commits the field and then submits the form:
+Here is a search input that streams every keystroke. As the user types `"ad"`
+and presses `enter`, the host emits two `input` events, commits the field with
+`change`, and submits the form:
 
 ```html
 <form id=search>
@@ -149,101 +153,101 @@ host → ESC ] 7279 ; a=ev:s=find:e=change:t=q ; {"value": "ad", "rev": 2} ST
 host → ESC ] 7279 ; a=ev:s=find:e=submit:t=search ; {"fields": [["q", "ad"]]} ST
 ```
 
-- **A submit's fields are pairs**, since two controls may share a name,
-  as two checkboxes for one setting do. A form with no named field sends
-  `[]`. Nothing is sent anywhere else: `submit` is all that happens.
-- **A text field commits** on `enter` in an `input`, in a form or not
-  (new in 0.6), and when focus leaves it, including when the surface
-  loses the keyboard. It sends `change` if its value changed since it
-  last committed. Without `data-on="input"`, that `change` is all the
-  program hears of it.
-- **`rev` counts the user's changes** to the control: each edit, toggle,
-  check and pick. Moving the caret doesn't count, nor does a value the
-  program sets. The program sends it back to change the control
-  (below).
-- **The program sets a value** by changing the control's `value`,
-  `checked` or `selected` attribute with a delta. Its value wins, except
-  while the user is editing that control ([Updates](updates.md)).
+- **`submit` uses name-value pairs** because multiple controls can share a name
+  (such as checkboxes in a group). A form with no named controls sends `[]`.
+  Forms never make network requests; `submit` is the entire action.
+- **Text field commits** occur when the user presses `enter` in an `<input>`
+  (whether inside a `<form>` or not; new in 0.6) or when the field loses focus,
+  including when the surface loses the keyboard. `change` is sent only if the
+  value differs from the last committed value. Without `data-on="input"`,
+  `change` is the only event emitted for the field.
+- **`rev` is a user-edit counter** that increments on every user edit, toggle,
+  check, or selection. Caret movement and programmatic updates do not increment
+  `rev`. Pass `rev` back in `a=field` to update a control safely (see below).
+- **Programmatic updates** via a delta to `value`, `checked`, or `selected`
+  override the control's state, except while the user is actively editing that
+  control ([Updates](updates.md)).
 
 ## Changing what the user is changing
 
 > [!NOTE]
 > New in 0.5.
 
-To change a control the user may be changing, a program sends `a=field`
-([§6.4](../../SPEC.md#64-afield)). The command carries the `rev` the
-program last heard, and the host applies it only if the control still has
-that `rev`. A picker completes what the user typed in place: the field
-keeps its id, its history and its keys, and the caret goes after the
-text.
+To modify a control that the user may be editing—for example, to apply
+autocomplete in place—send `a=field` ([§6.4](../../SPEC.md#64-afield)) with the
+last `rev` your program received. The host applies the update only if the
+control's current `rev` still matches, preserving the field's `id`, undo
+history, and keybindings, and placing the caret after the inserted text.
 
 ```text
 host    → ESC ] 7279 ; a=ev:s=find:e=input:t=q ; {"value": "sr", "rev": 2} ST
 program → ESC ] 7279 ; a=field:s=find:t=q ; {"rev": 2, "from": 0, "to": 2, "text": "src/"} ST
 ```
 
-- **The body** holds `rev` and one of:
-  - `value`;
-  - `text`, which replaces the selection or the range `from`..`to`;
-  - `checked`, for a checkbox or a radio button.
+- **Payload fields:** `rev` plus one of:
+  - `value` to replace the entire value;
+  - `text` to replace the current selection or the byte range `from`..`to`;
+  - `checked` for checkboxes and radio buttons.
 
-  `sel` sets the selection after the change: the anchor, then the caret.
-  `sel` alone moves the selection.
-- **Positions** count bytes of the value's UTF-8, so `é` is 2. A program
-  in JavaScript converts from UTF-16.
-- **If the user changed the control first**, the host changes nothing and
-  answers `ESTALE`, with the control's `rev` as the detail. The program
-  waits for the event it hears next and decides again. It doesn't resend:
-  that would overwrite what the user did.
-- **Nothing is sent back.** `a=field` sends no `input` or `change`. When
-  focus leaves a field that only the program changed, the host sends no
-  `change` either.
-- **Undo** takes the change back as one edit, as it does the user's.
-- **A field's caret starts at the end of its value**, and stays where the
-  user left it while another element has focus.
+  Include `sel` (`[anchor, caret]`) to set the selection after the edit, or send
+  `sel` alone to move the selection without changing the text.
+- **Byte offsets:** positions are UTF-8 byte offsets (for example, `é` is 2
+  bytes). JavaScript programs must convert from UTF-16 code units.
+- **Conflict handling:** if the user edited the control before `a=field`
+  arrived, the host leaves the control unchanged and returns `ESTALE` with the
+  control's current `rev`. Wait for the next event and recompute the update
+  rather than retrying blindly, which would overwrite user input.
+- **No echo events:** `a=field` does not emit `input` or `change`. If a field
+  loses focus after being modified only by the program, no `change` is emitted.
+- **Undo:** the host records an `a=field` edit as a single undo step, just like
+  a user edit.
+- **Caret position:** a field's caret starts at the end of its value and remains
+  where the user left it while another element is focused.
 
 ## Presses
 
-A placement with `p=1` hears every press in its window, whatever it lands
-on: a control, plain text or empty space. A program uses it to follow the
-user between surfaces, as a dashboard selects the card pressed.
+A placement with `p=1` reports every pointer press inside its bounds, regardless
+of whether the user pressed a control, plain text, or empty space. Use this to
+track which surface is active—for example, selecting a card in a dashboard.
 
 ```text
 program → ESC ] 7279 ; a=place:s=cpu:c=40:r=6:p=1 ST
 host    → ESC ] 7279 ; a=ev:s=cpu:e=press:t=cpu-card ; {"area": {"c": 0, "r": 0, "w": 40, "h": 6}} ST
 ```
 
-- **`t`** is the nearest element with an id, from the one pressed
-  outward. Where none has one, there is no `t` and no `area`.
-- **A press comes first**, before every other event it causes: the
-  `change` and `focus` it brings, and the `click` its release may make.
-- **A press** is the primary button, a tap, or a touch that becomes a
-  drag. It is not reported where the pointer passes through, for a mouse
-  or pen press with Alt held, or where the host takes it for a
-  hyperlink's gesture.
+- **`t`** is the nearest ancestor (or target) element with an `id`. If no
+  ancestor has an `id`, both `t` and `area` are omitted.
+- **Ordering:** `press` is always emitted before any other event triggered by
+  the same interaction (`change`, `focus`, and `click` on release).
+- **Triggers:** `press` fires for a primary mouse button press, a tap, or a
+  touch that transitions into a drag. It does not fire when the pointer passes
+  through the surface, for mouse or pen presses with Alt held, or when the host
+  consumes the press for a hyperlink gesture.
 
 ## Drags
 
-An element opts in to drags with `data-on="drag"`, and then hears the
-pointer from the press to the release
-([§9.1](../../SPEC.md#91-drags)). Drags carry what a click cannot: a
-range dragged across a grid, a handle let go somewhere, a slider.
+Add `data-on="drag"` to an element to track pointer movement from press to
+release ([§9.1](../../SPEC.md#91-drags)). Drags support interactions that clicks
+cannot, such as range selection across a grid, drag-and-drop reordering, and
+sliders.
 
-- **`dragstart`** comes on the press. `t` is the element that opted in,
-  and it needs an id, or there is no drag.
-- **`drag`** comes each time the element under the pointer changes. Its
-  `t` is the nearest element there with an id and `drag` or `drop`. Where
-  there is none, a `drag` comes for each cell instead.
-- **`dragend`** comes once, on the release, wherever the pointer is.
+- **`dragstart`** fires on press. `t` is the element with `data-on="drag"`,
+  which must have an `id` or no drag starts.
+- **`drag`** fires whenever the element under the pointer changes. `t` is the
+  nearest element under the pointer that has an `id` and `drag` or `drop` in
+  `data-on`. If no such element is under the pointer, `drag` fires on each cell
+  boundary crossed instead.
+- **`dragend`** fires once on release, regardless of where the pointer is.
 
-Each carries `c` and `r`, the pointer's cell counted from the surface's
-top left. They go on counting outside it, negative above and to the left.
-A drag costs a few events for each element it crosses, not one a move.
+Every drag event includes `c` and `r`, the pointer's cell coordinates relative
+to the surface's top-left corner. Coordinates continue outside the surface and
+can be negative above or to the left. Because `drag` fires on target or step
+changes rather than every pixel moved, event traffic stays low.
 
-**Steps say where in an element.** With `data-steps="20"`, every event of
-its drag carries `x`, from 0 to 20 across its width. `data-steps="0 20"`
-divides its height instead, for `y`. A `drag` also comes each time the
-step changes, as for this volume slider:
+**Sub-element steps:** add `data-steps="20"` to divide an element's width into
+20 discrete steps, adding `x` (`0`..`20`) to every drag event. Use
+`data-steps="0 20"` to divide height instead, reporting `y`. A `drag` event is
+also emitted whenever the step changes, as in this volume slider:
 
 ```html
 <div id=volume data-on=drag data-steps=20 style="touch-action: pan-y">…</div>
@@ -256,105 +260,110 @@ host → ESC ] 7279 ; a=ev:s=mixer:e=drag:t=volume ; {"c": 5, "r": 1, "x": 6} ST
 host → ESC ] 7279 ; a=ev:s=mixer:e=dragend:t=volume ; {"c": 7, "r": 1, "x": 9} ST
 ```
 
-The step is measured against the dragged element wherever the pointer
-is, and clamped. So the slider follows a finger that slips off its track,
-as a browser's range input does.
+Steps are measured against the dragged element's bounds and clamped, even if the
+pointer leaves the element. This lets a slider continue tracking when a finger
+or cursor drifts off the track.
 
-**A drop target** has `drop` in its `data-on` and an id, and a drag can
-end on it. One with only `drop` is never dragged itself. With steps, a
-target also tells where in it the pointer is, as `tx` and `ty`.
+**Drop targets:** mark an element with `data-on="drop"` and an `id` so drags can
+target it without making the element itself draggable. If a drop target also
+defines `data-steps`, drag events over it include `tx` and `ty` for the step
+within that target.
 
-A list row with `data-on="drag drop"` and `data-steps="0 1"` is both. It
-splits into halves, for an item dropped on it to land before or after it.
-A tree's folder with `data-steps="0 2"` splits into before, into and
-after.
+A list row with `data-on="drag drop"` and `data-steps="0 1"` acts as both a
+draggable item and a drop target split into top and bottom halves (drop before
+or after). A tree folder with `data-steps="0 2"` splits into three zones:
+before, inside, and after.
 
-- **The pointer is held** until the release, as `setPointerCapture`
-  holds it in a page. Every move goes to the drag, over the cells, another
-  surface, or outside the terminal's window.
-- **A drag selects no text** on an element that opts in.
-- **A drag is a click only where it began.** Released on the element it
-  started on, it also sends `click` after `dragend`, if that element has
-  `click` in its `data-on`.
-- **It can end early**, with a `dragend` that has no `t`. That happens
-  when the placement goes away, a new document replaces this one, or the
-  host loses the pointer. A delta or a new placement does not end it.
+- **Pointer capture:** the host captures the pointer until release (like
+  `setPointerCapture` in the DOM), delivering all motion to the drag even over
+  terminal cells, other surfaces, or outside the terminal window.
+- **No text selection:** dragging on an element with `data-on="drag"` does not
+  select text.
+- **Click fallback:** if the pointer is released on the same element where the
+  drag started, and that element also has `click` in `data-on`, the host emits
+  `click` after `dragend`.
+- **Cancellation:** if the placement is removed, the document is replaced, or
+  the host loses pointer capture, the drag ends early with a `dragend` event
+  that omits `t`. Deltas and re-placements do not cancel an active drag.
 
 ## What a cell holds
 
 > [!NOTE]
 > New in 0.8.
 
-A program that carries something of its own over a surface, such as a
-multiplexer dragging a pane in its cells, hears the pointer as mouse input,
-and the surface hears nothing. To know which row is under it, the program
-asks:
+When your program handles a drag outside hotty—such as a terminal multiplexer
+dragging a pane using standard terminal mouse reporting—the surface receives no
+pointer events. To hit-test which draggable or drop-target element sits at a
+given surface cell, send `a=hit`:
 
 ```
 ESC ] 7279 ; a=hit:s=nav:c=3:r=7:n=4 ST
 ```
 
-The host answers `a=ok` with `{"t": str, "tx": int, "ty": int}`: the
-element a drag would name at that cell, the nearest with an id and `drag`
-or `drop` in its `data-on`, and its steps where it has them
-([§9.7](../../SPEC.md#97-what-a-cell-holds-ahit)). It changes nothing: no
-focus, no hover, no event. The program draws its own mark with a delta.
+The host replies with `a=ok` and `{"t": str, "tx": int, "ty": int}`: the nearest
+element at `(c, r)` with an `id` and `drag` or `drop` in `data-on`, along with
+its step coordinates if configured
+([§9.7](../../SPEC.md#97-what-a-cell-holds-ahit)). `a=hit` has no side effects
+(no focus change, hover update, or events); your program renders any drop
+indicator itself via a delta.
 
 ## Touch on a surface
 
-A tap on a surface is a click, and a touch drag scrolls, as a wheel does
-([§9](../../SPEC.md#9-events)). Over a document that scrolls, it scrolls
-the document while that can move. Over any other surface, it does what it
-would over the cells beneath: scrollback, or on the alternate screen, the
-program's wheel input.
+A tap on a surface acts as a click, and a touch drag scrolls like a mouse wheel
+([§9](../../SPEC.md#9-events)). Over a scrollable document, touch drags scroll
+the document until it hits its scroll limit. Over a non-scrollable surface,
+touch drags fall through to the underlying terminal cells (terminal scrollback,
+or wheel input on the alternate screen).
 
-A touch drags an element only where the element opts out of panning, so
-a surface never traps the finger:
+To prevent surfaces from trapping touch scrolling, touch starts a drag only when
+the element explicitly disables panning along the drag axis:
 
-- **`touch-action`** decides, as the document's CSS sets it. On an
-  element that opts in to drags, a touch drags when `touch-action` allows
-  no pan along its first move.
-- **`pan-y`** on a horizontal slider drags it across, and an up or down
-  swipe still scrolls. `none` drags it either way. The default, `auto`,
-  always scrolls.
-- **The touch presses when it becomes a drag**: `press`, if asked for,
-  then `dragstart`, both for where the touch began.
-- **A tap presses at its lift.** A long press never becomes a drag.
-- **A second finger** ends a drag, and the gesture is the host's until
-  every finger lifts.
+- **`touch-action`** controls touch behavior via standard CSS. On an element
+  with `data-on="drag"`, a touch begins a drag only if `touch-action` disallows
+  panning in the initial direction of movement.
+- **`pan-y`** on a horizontal slider lets horizontal swipes drag the slider
+  while vertical swipes still scroll. `none` enables dragging in any direction.
+  The default (`auto`) always scrolls.
+- **Event order:** when a touch becomes a drag, the host emits `press` (if
+  enabled) followed by `dragstart`, both at the touch start coordinates.
+- **Taps and long presses:** a tap emits `press` on lift. A long press never
+  becomes a drag.
+- **Multi-touch:** a second finger cancels an active drag, and the host owns the
+  gesture until all fingers lift.
 
-A touch with Alt held never drags, and a touch's moves hover nothing. A
-host may report what a tap touched, or what the finger was on at the lift
-that ends a drag.
+Touch with Alt held never starts a drag, and touch movement does not trigger
+`hover`. A host may optionally report hover on the target touched at the end of
+a tap or touch drag.
 
 ## Presses with Alt
 
-A press with Alt held is the program's, never a surface's
-([§9.2](../../SPEC.md#92-presses-with-alt)). Wherever it lands, the host
-takes it as a press on the cells beneath. With mouse reporting on, the
-program hears it as any press on the cells, with Alt set: in the SGR
-encoding, `CSI < 8 ; <col> ; <row> M`.
+A mouse or pen press with Alt held always bypasses surfaces and goes to the
+underlying terminal cells ([§9.2](../../SPEC.md#92-presses-with-alt)). If the
+program has terminal mouse reporting enabled, it receives the press with the Alt
+modifier set (for example, `CSI < 8 ; <col> ; <row> M` in SGR encoding).
 
-So a program can start a gesture of its own over its surfaces. A
-multiplexer that draws its panes as surfaces moves them with Alt and a
-drag, as a window manager moves windows.
+This lets programs implement global gestures over their own surfaces—for
+example, a multiplexer moving panes with Alt+drag like a window manager.
 
-- **The surface hears nothing of it**: no `press`, `dragstart` or
-  `click`. It takes no focus, and opens no hyperlink. A surface that had
-  the keyboard gives it back, and sends `blur`.
-- **The press decides.** The gesture stays the program's until its
-  release, whether or not Alt stays held. A drag begun without Alt stays
-  the surface's when Alt is pressed during it.
-- **On macOS, Alt is Option**, whatever the terminal makes Option type.
-- **Mouse and pen only.** A tap is a click whatever keys are held.
+- **Surfaces see nothing:** no `press`, `dragstart`, or `click` is emitted, no
+  focus is taken, and no hyperlink is opened. If a surface currently holds the
+  keyboard, it releases focus and emits `blur`.
+- **Sticky for the gesture:** the modifier state at press time determines
+  routing until release. Releasing Alt mid-drag does not transfer the gesture to
+  a surface, and pressing Alt during an active surface drag does not cancel it.
+- **macOS:** Alt corresponds to Option, regardless of the terminal's Option-as-Meta
+  or character-composition settings.
+- **Mouse and pen only:** touch taps always behave as clicks regardless of held
+  modifier keys.
 
 ## Where the pointer passes through
 
-On a host with the feature `passthrough`, a surface takes the pointer only
-where an element is there for it
-([§9.3](../../SPEC.md#93-where-the-pointer-passes-through)). The host hit
-tests as a browser does, and skips every box whose `pointer-events` is
-`none`. So a frame drawn around cells can leave the cells the pointer:
+On hosts advertising the `passthrough` feature, a surface only captures pointer
+events where an interactive CSS box is hit
+([§9.3](../../SPEC.md#93-where-the-pointer-passes-through)). The host performs
+standard browser hit-testing and ignores boxes with `pointer-events: none`. This
+allows an overlay frame around terminal cells to leave the interior cells
+clickable:
 
 ```html
 <style>
@@ -364,23 +373,22 @@ tests as a browser does, and skips every box whose `pointer-events` is
 <div class=frame><button id=close>Close</button></div>
 ```
 
-Where a window takes no pointer, the pointer reaches what is below it:
-another window, or the cells. Over the cells, the program hears presses
-and motion through its mouse reporting, as it would with no surface
-there. The surface hears nothing, and a press there gives the keyboard
-back to the terminal.
+Where hit-testing misses, the pointer falls through to whatever lies beneath—another
+surface or the terminal cells. Over terminal cells, your program receives normal
+mouse reporting as if no surface were present, the surface emits no events, and
+a press returns keyboard focus to the terminal.
 
-A gesture belongs to whoever took its press, until its release. Without
-`passthrough`, every window takes the pointer wherever it is. A program
-that needs the cells under a surface checks for the feature, and
-otherwise keeps its surfaces off those cells.
+Pointer ownership is fixed at press time until release. On hosts without
+`passthrough`, the entire surface rectangle captures all pointer events. If your
+program needs pointer access to cells beneath a surface, check for the
+`passthrough` capability and avoid covering those cells when it is absent.
 
 ## Hover
 
-`:hover` and the pointer's shape need no program. A placement with `v=1`
-also hears which element the pointer is over
-([§9.4](../../SPEC.md#94-hover)). A program uses it to show a hint of its
-own, or to know that the pointer has left what it lit.
+CSS `:hover` states and cursor shapes work locally without involving your
+program. If your program also needs to know which element is under the pointer
+(for example, to display a custom tooltip or clear a highlight), enable `v=1` on
+the placement ([§9.4](../../SPEC.md#94-hover)):
 
 ```text
 program → ESC ] 7279 ; a=place:s=chart:c=60:r=12:v=1 ST
@@ -388,43 +396,44 @@ host    → ESC ] 7279 ; a=ev:s=chart:e=hover:t=bar-7 ; {"c": 31, "r": 4} ST
 host    → ESC ] 7279 ; a=ev:s=chart:e=hover ; {"out": true} ST
 ```
 
-- **Only changes.** A `hover` comes when the element under the pointer
-  changes, `t` its nearest id, with the pointer's cell. A move within an
-  element sends nothing, and the host sends at most one a frame.
-- **Out** comes when the window loses the pointer: to the cells, another
-  window, a part that lets it through, or outside the terminal. A press
-  with Alt sends it too.
-- **A held button holds hover.** From a press to its release, no surface
-  sends `hover`: a drag reports its own targets. At the release, the
-  surface reports where the pointer is now.
-- **Mouse and pen.** A touch's moves hover nothing. At a tap's release,
-  or the lift that ends a touch's drag, a host may report what the finger
-  was on.
+- **Target changes only:** `hover` fires when the nearest element with an `id`
+  under the pointer changes, reporting `t` and the pointer cell `(c, r)`. Moving
+  within the same element emits nothing, and events are throttled to at most one
+  per frame.
+- **Pointer leave:** `{"out": true}` fires when the pointer leaves the surface
+  for terminal cells, another surface, a `pointer-events: none` region, or
+  outside the terminal window. An Alt+press also emits `out`.
+- **Suppressed during presses:** while a pointer button is held, no `hover`
+  events are emitted (drags report their own targets). On release, the host
+  reports the current hover target.
+- **Mouse and pen only:** touch motion does not emit `hover`, though a host may
+  report the element touched when a tap or touch drag lifts.
 
-Hover is a feature, `hover`. Where a host lacks it, a program never hears
-that the pointer has left. It clears what it lit on the next key or press
-instead.
+Hover reporting is gated by the `hover` capability. If a host lacks `hover`,
+your program will not receive `out` events and should clear highlights on the
+next key or press instead.
 
 ## What is in view
 
-A document that scrolls tells the program which of its marked elements
-are in view ([§9.5](../../SPEC.md#95-view)). Mark an element with
-`data-on="view"` and an id. A table of contents marks the section being
-read this way, and a long list fetches what comes into view.
+Scrollable documents can report which marked elements are currently visible in
+the viewport ([§9.5](../../SPEC.md#95-view)). Add `data-on="view"` and an `id`
+to each element you want to track—useful for highlighting active sections in a
+table of contents or lazy-loading items in a long list.
 
 ```text
 host → ESC ] 7279 ; a=ev:s=guide:e=view ; {"in": {"install": {"c": 0, "r": -3, "w": 60, "h": 8}, "usage": {"c": 0, "r": 5, "w": 60, "h": 20}}, "end": false} ST
 ```
 
-- **`in`** names every element in view, each with its whole area, not
-  only what changed. So the program keeps no state to follow changes.
-- **`end`** is `true` when the document's root is scrolled as far down as
-  it goes.
-- **When:** once the document is laid out, then each time what it would
-  carry changes. While a scroll moves, the host waits for it to rest.
+- **`in`** maps every currently visible tracked element's `id` to its full
+  bounding box. Because each event is a complete snapshot rather than a diff,
+  your program does not need to track incremental visibility state.
+- **`end`** is `true` when the document root is scrolled to the bottom.
+- **Timing:** `view` fires once after initial layout, and again whenever the
+  payload changes. During active scrolling, the host waits for scrolling to
+  settle before emitting.
 
-To take the reader to an element, the program sends the `reveal` op, and
-to scroll by the keys' steps from a keymap of its own, the `scroll` op
+To scroll an element into view programmatically, use the `reveal` delta op. To
+scroll in key-sized increments from your own keymap, use the `scroll` op
 ([Updates](updates.md)).
 
 ## Touch in the cells
@@ -432,44 +441,45 @@ to scroll by the keys' steps from a keymap of its own, the `scroll` op
 > [!NOTE]
 > New in 0.4.
 
-A program that drags with the mouse in its cells can name where a finger
-drags too ([§9.6](../../SPEC.md#96-touch-in-the-cells)). Over the cells a
-touch drag scrolls, so a slider drawn in cells moves for a mouse but not
-for a finger. `a=touch` names the cells where a finger drags, and which
-way:
+By default, touch dragging over terminal cells scrolls the terminal rather than
+generating mouse drag events, so cell-rendered sliders or splitters work with a
+mouse but not with touch. Use `a=touch` to declare cell rectangles where touch
+drags along a specified axis should be translated into mouse drags
+([§9.6](../../SPEC.md#96-touch-in-the-cells)):
 
 ```text
 program → ESC ] 7279 ; a=touch ; {"areas": [{"c": 10, "r": 20, "w": 30, "h": 1, "drag": "x"}]} ST
 ```
 
-Each area has:
+Each area specifies:
 
-- `c` and `r`, its first column and row, counted from 0 at the screen's
-  top left, where a mouse report counts from 1;
-- `w` and `h`, the columns and rows it spans;
-- `drag`, the way a finger drags in it: `"x"` across, `"y"` up and down,
-  or `"xy"` either.
+- `c` and `r`: top-left column and row, zero-indexed from the screen origin
+  (note that terminal mouse reports are 1-indexed);
+- `w` and `h`: width in columns and height in rows;
+- `drag`: allowed drag axis—`"x"` (horizontal), `"y"` (vertical), or `"xy"`
+  (either).
 
-In an area, a touch that moves the area's way becomes the mouse's primary
-button. It is pressed where the touch began, moves with the finger, and
-is released where it lifts. The program reads it as it reads the mouse,
-in its own mode and encoding, so there is no new event to parse.
+Inside a declared area, a touch moving along the configured axis is synthesized
+as a primary mouse button press at the start cell, drag motion as the finger
+moves, and release on lift. Your program receives standard terminal mouse events
+in whatever mode and encoding it enabled, with no extra event format to parse.
 
-- **A tap** in an area is a press and a release at the lift, so a slider
-  jumps to where it was tapped. A swipe the other way still scrolls.
-- **Only while the program reads the mouse's buttons**, and the terminal
-  shows the screen rather than its scrollback.
-- **Areas last** until the program sends others, or `a=touch` with no
-  body. The main and alternate screens keep their own.
-- **They are cells of the screen**, not of its text: they stay put when
-  the lines scroll. Send them again when what you drew moves, and clear
-  them when you exit.
-- **Surfaces come first.** A touch that begins where a surface's window
-  takes the pointer is the surface's.
-- **Only a finger.** The mouse and a pen reach the program as they always
-  have.
+- **Taps and orthogonal swipes:** a tap inside an area synthesizes a press and
+  release on lift (so a slider jumps to the tapped position). Swiping along the
+  non-drag axis still scrolls.
+- **Active conditions:** translation applies only while the program has mouse
+  button reporting enabled and the terminal is not viewing scrollback.
+- **Lifetime:** areas persist until replaced by another `a=touch` or cleared
+  with an empty `a=touch`. The main and alternate screens maintain separate area
+  lists.
+- **Screen-relative:** coordinates are tied to screen cells, not buffer lines,
+  so they do not move when terminal text scrolls. Resend areas when your UI
+  moves, and clear them on exit.
+- **Surface precedence:** if a touch starts on a surface that accepts pointer
+  input, the surface handles it.
+- **Touch only:** mouse and pen input are unaffected.
 
-A host that takes no touch accepts `a=touch` all the same, so a program
-sends its areas without checking. A multiplexer that relays the mouse
-passes its panes' areas on, moved to where each pane is. An SDK builds the
+Hosts without touch support still accept `a=touch`, so you can send areas
+unconditionally. Multiplexers that forward mouse input should forward each
+pane's touch areas translated to the pane's screen offset. SDKs construct this
 command with `Touch` ([SDK design](../../SDK.md#34-commands)).

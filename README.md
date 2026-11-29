@@ -4,10 +4,7 @@
 
 **HTML over the TTY.**
 
-A terminal program prints small HTML documents — **surfaces** — and the terminal
-lays them out and draws them into rectangles of cells. No script, no network, no
-browser: everything travels in-band, so it works over a pty and SSH, and falls
-back to plain text where there is no host.
+A terminal program prints small HTML documents—**surfaces**—and the terminal lays them out and draws them inside rectangles of character cells. No JavaScript, no local server, no browser: everything travels in-band over `stdout`/`stdin`, so it works over a PTY and SSH, and falls back to plain text in standard terminals.
 
 ![hotty full screen in one terminal: the shell asks a form through askhot, plothot streams a chart, a metrics chart is hovered and pinned, a document scrolls, cards move in a feed, and an agent runs a diff, an approval and a load test.](demo.gif)
 
@@ -25,117 +22,86 @@ back to plain text where there is no host.
 
 ## Why hotty
 
-A terminal program has cells: monospace characters with a few attributes. hotty
-adds a second kind of output: a **surface**, one HTML document placed on a
-rectangle of cells. The host lays it out and draws it at the terminal's own
-resolution: proportional type, tables, form controls, SVG, images. Outside it,
-everything stays a terminal. Clicks, changes and submits come back to the
-program as events on its input.
+Standard terminals only render monospace character cells. hotty adds a second primitive: a **surface**, an HTML/CSS document anchored to a rectangle of cells. The terminal lays it out and renders it at native resolution—proportional text, tables, form inputs, SVG, and images—while everything outside the surface stays ordinary terminal text. Clicks, input changes, and form submissions return to the program on `stdin`.
 
-hotty is designed around four constraints:
+hotty is built around four constraints:
 
-- **In-band.** Everything a surface needs travels in the program's output stream.
-  Nothing is loaded from files or the network, so a program behaves the same
-  locally, over SSH and inside a container.
-- **The program is the application.** Surfaces have no script. The program holds
-  the state and decides what every event means; the terminal is the view.
-- **Deltas, not redraws.** Updates are addressed by element id, so a change costs
-  what it changes: a live number is tens of bytes.
-- **Degrade, never break.** A program detects its host and falls back to plain
-  cells where there is none.
+- **In-band.** Everything a surface needs travels on `stdout`. Nothing is fetched from disk or the network, so programs work identically locally, over SSH, and inside containers.
+- **No JavaScript.** Surfaces contain no scripts. The program holds application state and handles every event; the terminal is purely the view.
+- **Deltas, not redraws.** Updates target elements by `id`, so changing a live counter or chart point costs tens of bytes.
+- **Graceful fallback.** Programs probe for a hotty host at startup and fall back to character cells when running in plain terminals or pipes.
 
-[How hotty works](docs/concepts/how-it-works.md) follows one surface from the
-program's first byte to the user's click.
+See [How hotty works](docs/concepts/how-it-works.md) for a step-by-step walkthrough from startup query to click event.
 
 ## Status
 
-**Version 0.9, a draft.** Versions 0.x may change incompatibly (§15 of the
-[spec](SPEC.md)). 0.9 breaks 0.8 for a program or host that speaks only one
-of them, and hotty's own hosts and SDKs speak both. A program can open an
-element's menu from the DOM's `contextmenu`, take the middle, back and
-forward buttons, and write a keymap for an element alone or for what is
-inside it; the focused element going away keeps the keyboard in the
-surface, and a wheel at a list's end no longer becomes arrow keys.
-[`CHANGES.md`](CHANGES.md) says what changed and how to upgrade.
+**Version 0.9 (draft).** Pre-1.0 versions may introduce breaking changes (§15 of [SPEC.md](SPEC.md)). Version 0.9 is wire-incompatible with 0.8 for single-version peers; official hosts and SDKs support both 0.8 and 0.9. Highlights in 0.9 include DOM `contextmenu` menus, auxiliary mouse buttons (middle/back/forward), split element/inner keymaps, focus retention when a focused element is removed, and scroll-wheel handling at list boundaries. See [`CHANGES.md`](CHANGES.md) for details and upgrade notes.
 
-Two hosts that share no code pass the conformance vectors:
-[hotty-blitz](https://github.com/neuroplastio/hotty-blitz), the renderer
-inside hottyterm, and
-[xterm-addon-hotty](https://github.com/neuroplastio/xterm-addon-hotty), for
-xterm.js in a browser.
+Two independent host implementations pass the conformance suite:
+[hotty-blitz](https://github.com/neuroplastio/hotty-blitz) (the native renderer inside `hottyterm`) and
+[xterm-addon-hotty](https://github.com/neuroplastio/xterm-addon-hotty) (for xterm.js in browsers).
 
 ## Quick start
 
-The quickest host is [**hottyterm**](https://github.com/neuroplastio/hottyterm),
-a terminal built on Ghostty with hotty built in:
+Install [**hottyterm**](https://github.com/neuroplastio/hottyterm), a Ghostty fork with native hotty support:
 
 ```sh
-brew install --cask neuroplastio/tap/hottyterm   # macOS on Apple silicon
-yay -S hottyterm-bin                             # Arch Linux on x86_64
+brew install --cask neuroplastio/tap/hottyterm   # macOS (Apple silicon)
+yay -S hottyterm-bin                             # Arch Linux (x86_64)
 ```
 
-Then run an example in it:
+Run an example inside it:
 
 ```sh
 python3 examples/dash.py
 ```
 
-Nothing to install? [hotty.neuroplast.io](https://hotty.neuroplast.io) is a
-hotty program too: the tour, the demo apps and a toolkit of hotty tools, in a
-browser through xterm-addon-hotty or natively in hottyterm.
+To try hotty without installing anything, open [hotty.neuroplast.io](https://hotty.neuroplast.io)—the site itself is a single hotty program running in xterm.js via `xterm-addon-hotty`.
 
-## Where to go next
+## Next steps
 
-- **To run hotty programs:** [Choose a host](docs/hosts.md): hottyterm, a
-  browser, any terminal with kitty graphics, or plx.
-- **To write one:** [Choose an SDK](docs/sdks.md): Go, TypeScript, Rust, Lua,
-  or the one-file Python client in this repository.
-- **To understand it:** the Concepts, starting with
-  [How hotty works](docs/concepts/how-it-works.md).
-- **To implement it:** the [protocol](SPEC.md), the [SDK design](SDK.md)
-  every SDK follows, the [host design](HOST.md) hosts follow beyond the
-  protocol, and the [conformance vectors](conformance/README.md).
+- **Run hotty apps:** [Choose a host](docs/hosts.md) (`hottyterm`, xterm.js, `hotty run`, or `plx`).
+- **Build an app:** [Choose an SDK](docs/sdks.md) (Go + `hotty-surf`, TypeScript, Rust, Lua, or Python).
+- **Learn the model:** Read the Concepts guides, starting with [How hotty works](docs/concepts/how-it-works.md).
+- **Implement a host or SDK:** Read the [protocol specification](SPEC.md), [SDK design](SDK.md), [host design](HOST.md), and [conformance vectors](conformance/README.md).
 
 ## Repositories
 
-| repository | what |
+| Repository | Description |
 | --- | --- |
-| `hotty` | this one: the protocol, its conformance vectors, these docs and the reference client |
-| [`hotty-go`](https://github.com/neuroplastio/hotty-go) | the Go SDK: the protocol, `hottytea` for Bubble Tea, `hottyterm` for command-line tools, and `hottytest`, a host for tests |
-| [`hotty-ts`](https://github.com/neuroplastio/hotty-ts) | the TypeScript SDK, for Node and Bun |
-| [`hotty-lua`](https://github.com/neuroplastio/hotty-lua) | the Lua SDK: the wire layer, `hotty.nvim` for Neovim and `hotty.plx` for plx scripts |
-| [`hottyterm`](https://github.com/neuroplastio/hottyterm) | a terminal that speaks hotty natively: Ghostty with hotty-blitz built in, installed with Homebrew or the AUR |
-| [`hotty-blitz`](https://github.com/neuroplastio/hotty-blitz) | a renderer (Rust, on Blitz) with a C ABI for terminals, and `hotty run`, a polyfill that shows surfaces in any terminal with kitty graphics |
-| [`xterm-addon-hotty`](https://github.com/neuroplastio/xterm-addon-hotty) | an xterm.js addon: the browser renders each surface in a sandboxed iframe |
-| [hotty.neuroplast.io](https://hotty.neuroplast.io) | the website: the tour, the demo apps and the toolkit, as one terminal program (native and WebAssembly); its source is not public |
+| `hotty` | Protocol specification, conformance vectors, docs, and reference Python client |
+| [`hotty-surf`](https://github.com/neuroplastio/hotty-surf) | Go UI framework for hotty: `templ` components, 42 `surfui/*` widgets, `surfmd` Markdown, and automatic `surftui` cell fallback |
+| [`hotty-go`](https://github.com/neuroplastio/hotty-go) | Go protocol SDK: wire codec, `hottyterm` for CLIs, `hottyedit`, `hottyvt`, and `hottytest` |
+| [`hotty-ts`](https://github.com/neuroplastio/hotty-ts) | TypeScript SDK (`@neuroplastio/hotty`) for Node and Bun |
+| [`hotty-rs`](https://github.com/neuroplastio/hotty-rs) | Rust SDK (`hotty` and `hotty-ratatui`) and host-side parser |
+| [`hotty-lua`](https://github.com/neuroplastio/hotty-lua) | Lua 5.1 protocol library, `hotty.nvim` for Neovim, and `hotty.plx` for plx scripts |
+| [`hottyterm`](https://github.com/neuroplastio/hottyterm) | Native desktop terminal (Ghostty + `hotty-blitz`) for macOS and Linux |
+| [`hotty-blitz`](https://github.com/neuroplastio/hotty-blitz) | Rust HTML/CSS renderer (Dioxus Blitz) with a C ABI, plus the `hotty run` Kitty-graphics polyfill |
+| [`xterm-addon-hotty`](https://github.com/neuroplastio/xterm-addon-hotty) | xterm.js addon rendering surfaces in sandboxed iframes |
+| [hotty.neuroplast.io](https://hotty.neuroplast.io) | Website, interactive tour, and demo apps (one Go binary compiled to native and WebAssembly) |
 
-## What is here
+## Repository layout
 
-| path | what |
+| Path | Contents |
 | --- | --- |
-| [`SPEC.md`](SPEC.md) | the protocol |
-| [`SDK.md`](SDK.md) | what a library that speaks hotty for programs provides, in any language: its components, options, defaults and names |
-| [`HOST.md`](HOST.md) | what a host provides beyond the protocol, so that hosts agree: the font it ships |
-| [`CHANGES.md`](CHANGES.md) | what each version changed, and how to upgrade to it |
-| [`docs/`](docs/) | these docs: choosing a host and an SDK, and the concepts |
-| [`conformance/`](conformance/README.md) | the conformance vectors: what a host and an SDK must do, as data |
-| [`corpus/`](corpus/) | pages that exercise the HTML and CSS a surface is expected to handle |
-| [`examples/`](examples/) | programs that speak hotty: a card, a dashboard, a form, a large grid, a game, a menu |
-| [`clients/python/hotty.py`](clients/python/hotty.py) | a dependency-free reference client with SDK.md's whole wire layer, used by the examples and the hosts' tests; `test_vectors.py` runs the SDK vectors against it |
+| [`SPEC.md`](SPEC.md) | Wire protocol specification |
+| [`SDK.md`](SDK.md) | Cross-language SDK design (components, options, defaults, naming) |
+| [`HOST.md`](HOST.md) | Host conventions beyond the wire protocol (such as bundled fonts) |
+| [`CHANGES.md`](CHANGES.md) | Version changelog and migration notes |
+| [`docs/`](docs/) | Guides: hosts, SDKs, concepts, and glossary |
+| [`conformance/`](conformance/README.md) | Data-driven conformance test vectors for hosts and SDKs |
+| [`corpus/`](corpus/) | HTML/CSS test pages for host rendering coverage |
+| [`examples/`](examples/) | Standalone example programs (card, dashboard, form, grid, game, menu) |
+| [`clients/python/hotty.py`](clients/python/hotty.py) | Zero-dependency Python reference client implementing `SDK.md`; tested by `test_vectors.py` |
 
-`examples/bubbros.py` needs the game first: `scripts/bubbros-fetch.sh`. Its art
-is not ours to publish; it is replaced before anything built on it is.
+`examples/bubbros.py` requires fetching assets first via `scripts/bubbros-fetch.sh`.
 
 ## Changing the protocol
 
-- **A change to the wire** goes into [`SPEC.md`](SPEC.md) and
-  [`conformance/vectors.json`](conformance/vectors.json) together, and both
-  implementations run the new vectors. A change that breaks existing programs or
-  hosts needs a new version (§15).
-- **Extensions** live in implementations under a vendor prefix (§15). They come
-  here when a second implementation wants them.
+- **Wire changes** must update [`SPEC.md`](SPEC.md) and [`conformance/vectors.json`](conformance/vectors.json) together, with both host implementations passing the new vectors. Breaking changes require a version bump (§15).
+- **Extensions** belong under a vendor prefix (§15) until adopted by a second implementation.
 
 ## Licence
 
-- `SPEC.md` and the documentation: [CC BY 4.0](LICENSE-CC-BY-4.0).
-- The vectors, corpus, examples and client: [Apache-2.0](LICENSE-APACHE).
+- `SPEC.md` and documentation: [CC BY 4.0](LICENSE-CC-BY-4.0).
+- Conformance vectors, corpus, examples, and reference client: [Apache-2.0](LICENSE-APACHE).

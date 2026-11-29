@@ -2,16 +2,16 @@
 group: Concepts
 order: 20
 nav: Surfaces
-description: a named document on a rectangle of cells, from its size to its removal
+description: Named HTML documents placed on the terminal grid, from sizing to removal
 ---
 
 # Surfaces
 
-A surface is one HTML document with a name, shown on at most one rectangle
-of cells. The document and the rectangle are sent apart: `a=doc` gives the
-surface its document, and `a=place` gives it a **placement**. This page
-says what each part is for; the [protocol](../../SPEC.md#5-surfaces) has
-the rules (§5).
+A surface is a named HTML document displayed on at most one rectangle of
+terminal cells. Document content and screen placement are sent separately:
+`a=doc` sets the document, and `a=place` assigns its **placement**. This
+page explains how surfaces work; see the
+[protocol](../../SPEC.md#5-surfaces) for the full rules (§5).
 
 ```text
 program → ESC ] 7279 ; a=doc:s=card ; <h1>Deploy</h1><p id=status>Waiting</p> ST
@@ -19,57 +19,59 @@ program → ESC ] 7279 ; a=place:s=card:c=40:r=auto:n=1 ST
 host    → ESC ] 7279 ; a=ok:n=1:s=card:re=place:c=40:r=3 ST
 ```
 
-(Payloads are shown decoded here; on the wire they are base64.)
+(Payloads are shown decoded here; on the wire they are base64-encoded.)
 
 ## A name and a document
 
-The name is how your program refers to the surface from then on: 1 to 64
-letters, digits, `_` and `-` ([§3.5](../../SPEC.md#35-common-keys)). Two
-runs of a program in one terminal could pick the same one. So an SDK's
-`Surface(name)` prefixes the name with the program's name and process id,
-or with the prefix its environment gives
-([SDK design](../../SDK.md#41-terminal)).
+A surface name identifies the surface in all subsequent commands. Names are
+1 to 64 characters consisting of letters, digits, `_`, and `-`
+([§3.5](../../SPEC.md#35-common-keys)). Because multiple runs of a program
+in the same terminal could collide on short names, an SDK's `Surface(name)`
+prefixes the name with the program name and PID, or with an environment-set
+prefix ([SDK design](../../SDK.md#41-terminal)).
 
-`a=doc` creates the surface, or replaces its whole document
-([§5.1](../../SPEC.md#51-documents-adoc)). The payload is a document or a
-fragment, parsed as a browser parses HTML. A new document keeps the
-surface's placement and size, so a card can show something else without
-being placed again.
+`a=doc` creates a surface or replaces its entire document
+([§5.1](../../SPEC.md#51-documents-adoc)). The payload can be a full HTML
+document or a fragment, parsed according to standard HTML parsing rules.
+Replacing a document preserves its existing placement and dimensions, so you
+can swap a card's contents without re-placing it.
 
-Two keys of `a=doc` belong to the document: `d=1` creates the surface
-detached ([Detaching](#detaching)), and `scroll` lets it scroll
-([Scrolling inside a document](#scrolling-inside-a-document)). A new
-document sent without them has neither, whatever the one before it had.
+Two keys on `a=doc` are scoped to the document: `d=1` creates the surface
+detached ([Detaching](#detaching)), and `scroll` enables internal scrolling
+([Scrolling inside a document](#scrolling-inside-a-document)). Sending a new
+`a=doc` without these keys resets both properties to their defaults.
 
-To change part of a document, send a delta rather than the whole document
-again ([Updates](updates.md)).
+To modify part of an existing document, send a delta instead of replacing the
+whole document ([Updates](updates.md)).
 
 ## A size in cells
 
-A placement's size is in cells: `c` columns and `r` rows, each from 1 to
-1000 ([§5.2](../../SPEC.md#52-placement-aplace)). The host lays the
-document out at that size, in CSS pixels
-([§5.3](../../SPEC.md#53-geometry)). Media queries and viewport units refer
-to it, so `100vw` is the surface's width, not the terminal's.
+Placement dimensions are specified in cells: `c` columns and `r` rows, each
+between 1 and 1000 ([§5.2](../../SPEC.md#52-placement-aplace)). The host
+converts those cell dimensions to CSS pixels for layout
+([§5.3](../../SPEC.md#53-geometry)). Media queries and viewport units are
+evaluated against the surface's dimensions, so `100vw` equals the surface's
+width rather than the terminal window's width.
 
-`r=auto` asks for as many rows as the content needs, up to 1000, and a
-placement with no `r` means the same. Number the placement with `n`, as
-above, and the reply says how many rows the host chose.
+Setting `r=auto` (or omitting `r`) sizes the surface to fit its content, up
+to 1000 rows. Include a sequence number `n` on the placement command to
+receive the chosen row count in the host's reply.
 
-The pixels inside the rectangle may differ between hosts, as text differs
-between fonts. The cells it covers may not: they are exactly what the
-program asked for (§5.3). So the terminal's grid stays a grid, whatever a
-host draws inside it.
+Pixel rendering inside the rectangle may vary across hosts—just as text
+varies across fonts—but the occupied cell footprint is exact (§5.3). The
+terminal's grid alignment is preserved regardless of what the host renders
+inside the surface.
 
 ## When the content changes height
 
-A document can need more rows, or fewer, after it is placed. An image
-arrives, a font loads, a delta adds a line, or the terminal's font changes
-the size of a cell (§5.2). The host keeps the placement's size anyway,
-since the cells below it are your program's.
+A document's required height can change after placement: an image loads, a
+font arrives, a delta appends content, or a terminal font change alters cell
+dimensions (§5.2). The host does not resize the placement automatically,
+because the cells below it belong to your program.
 
-With `f=1` on a placement, the program hears `fit` whenever the rows the
-content needs change. Its detail is the rows `r=auto` would choose now:
+Setting `f=1` on a placement subscribes to `fit` events whenever the
+document's required row count changes. The event payload reports the row
+count that `r=auto` would currently select:
 
 ```text
 program → ESC ] 7279 ; a=place:s=log:c=60:r=auto:f=1:n=2 ST
@@ -78,175 +80,187 @@ program → ESC ] 7279 ; a=delta:s=log:q=2 ; {"ops": [{"op": "append", "t": "lin
 host    → ESC ] 7279 ; a=ev:s=log:e=fit ; {"r": 5} ST
 ```
 
-The program then places the surface again with 5 rows, where it has room
-for them. `fit` is opt-in, so a program that never sizes a surface by its
-content hears nothing new ([Appendix B](../../SPEC.md#appendix-b-rationale)).
+The program can then re-place the surface at 5 rows when layout space is
+available. `fit` is opt-in so programs that use fixed-height surfaces do not
+receive unnecessary events ([Appendix B](../../SPEC.md#appendix-b-rationale)).
 
 ## Windows
 
-A placement can show part of its surface, a **window** (§5.2). `x` and `y`
-say where the window starts in the surface, in columns and rows, and `w`
-and `h` how many of each it shows. Without them, the window is the whole
-surface.
+A placement can display a cropped region of its surface, called a **window**
+(§5.2). `x` and `y` specify the window's top-left offset within the surface
+(in columns and rows), and `w` and `h` specify its visible width and height.
+When omitted, the entire surface is shown.
 
-The whole surface is still laid out at `c` by `r`. Only the window is
-drawn, and only the window takes the pointer (§5.3). A new window of the
-same surface lays nothing out again, and a host should make it cheap.
+The surface is still laid out at its full `c` by `r` dimensions, but only
+the windowed region is rendered and receives pointer events (§5.3). Changing
+the window on an existing surface does not trigger a re-layout and should be
+cheap for the host.
 
-Windows are for full-screen programs that scroll content holding surfaces,
-such as a transcript. A surface at the edge of a scrolling region shows
-the part in view, as a kitty graphics placement shows part of an image:
+Windows are designed for full-screen applications that scroll layouts
+containing surfaces, such as a transcript view. A surface partially scrolled
+off the edge of a viewport displays only its visible slice, similar to
+partial placements in the kitty graphics protocol:
 
 ```text
 program → ESC ] 7279 ; a=place:s=diff:c=60:r=10:y=4:h=6 ST
 ```
 
-The diff is ten rows tall, and its top four have scrolled out of view. The
-placement shows the six below them.
+Here, a 10-row diff has its top 4 rows scrolled out of view; the placement
+renders the remaining 6 rows.
 
 ## Stacking
 
-`z` orders placements that overlap, as CSS `z-index` orders boxes (§5.2).
-It runs from -1000 to 1000, and a placement without it has 0. Of two with
-the same `z`, the surface created later is above.
+`z` controls the stacking order of overlapping placements, analogous to CSS
+`z-index` (§5.2). Valid values range from `-1000` to `1000`, defaulting to
+`0`. When two placements share the same `z`, the more recently created
+surface appears on top.
 
-- `z` belongs to the placement: placing the surface again without it puts
-  it back at 0.
-- Every placement is above the terminal's cells, whatever its `z`, except a
-  backdrop ([below](#backdrops)).
-- Where placements overlap, the pointer goes to the topmost one under it.
+- `z` is scoped to the placement: re-placing a surface without `z` resets it
+  to `0`.
+- All placements render above terminal cells regardless of `z`, except for
+  backdrops ([below](#backdrops)).
+- Where placements overlap, pointer events go to the topmost placement under
+  the cursor.
 
 ## Backdrops
 
 > [!NOTE]
 > New in 0.6.
 
-A placement with `b=1` is a **backdrop**: the host draws it under the
-cells, not above them ([§5.2](../../SPEC.md#52-placement-aplace)). A cell
-with the default background shows it through, and a cell with any other
-background, the text and the cursor cover it. A program that shows several
-terminals at once, as a multiplexer shows its panes, can then draw each
-pane as a card on a canvas, and leave the panes' text in the cells:
+A placement with `b=1` is a **backdrop**: the host renders it behind the
+terminal cells rather than in front of them
+([§5.2](../../SPEC.md#52-placement-aplace)). Cells with the default
+background are transparent to the backdrop, while cells with explicit
+backgrounds, text, and the cursor render over it. A multiplexer, for example,
+can render pane cards on a canvas backdrop while keeping terminal text in
+the normal cell grid:
 
 ```text
 program → ESC 7  ESC [ 1 ; 1 H  ESC ] 7279 ; a=place:s=canvas:c=80:r=24:b=1:C=1 ST  ESC 8
 ```
 
-- **Check `features` first.** Only a host that lists `backdrop` draws
-  one. Any other ignores `b` and draws the surface above the cells, over
-  the text, so without the feature a program draws in cells instead:
-  borders, gutters ([Degrading](degrading.md#features)).
-- **Under everything:** a backdrop is under the cells and under every
-  other placement. Among backdrops, `z` orders them, as above.
-- **The placement's,** like `z`: placed again without `b=1`, the surface
-  is above the cells again. Hidden, it is no backdrop, and its next
-  placement decides.
-- **No input.** The pointer goes to what is above a backdrop, the cells or
-  another surface, so its `p` and `v` hear nothing. It never has the
-  keyboard: `a=focus` on one is `EINVAL`, and a surface that had the
-  keyboard gives it back when it is placed as one.
-- **On to the window's edges.** Where a backdrop reaches an edge of the
-  screen, the host draws it on across the padding it keeps round the
-  cells, so a canvas the size of the screen fills the whole window.
-- **Redraw it with deltas.** When a pane moves, splits or takes the
-  focus, a delta to the canvas moves its card or its ring
+- **Check `features` first.** Only hosts that advertise `backdrop` support
+  this mode. Other hosts ignore `b` and draw the surface above the cells,
+  covering the text. Without the feature, fall back to cell-based borders
+  and gutters ([Degrading](degrading.md#features)).
+- **Layering:** Backdrops render beneath terminal cells and all normal
+  placements. Among multiple backdrops, `z` controls stacking order.
+- **Placement-scoped:** Like `z`, `b=1` applies only to the current
+  placement. Re-placing without `b=1` moves the surface back above the
+  cells; hiding clears the backdrop state until the next placement.
+- **No input.** Pointer events pass to the cells or surfaces above the
+  backdrop, so `p` and `v` subscriptions receive nothing. Backdrops cannot
+  hold keyboard focus: `a=focus` returns `EINVAL`, and placing a focused
+  surface as a backdrop releases focus.
+- **Full-bleed edges.** When a backdrop touches a screen edge, the host
+  extends it across the window's outer padding so a full-screen canvas fills
+  the entire window.
+- **Update with deltas.** When a pane moves, splits, or changes focus, send
+  a delta to update the backdrop's card position or focus ring
   ([Updates](updates.md)).
 
 ## Where a placement goes
 
-A placement's top-left corner is the cell the cursor is in (§5.2). The
-host then moves the cursor to the start of the line below the placement,
-scrolling if it must. So a command that prints a card places it at the
-cursor, and its next output follows below, as it would after text.
+A placement's top-left corner starts at the current cursor cell (§5.2). By
+default, the host advances the cursor to column 1 of the line immediately
+below the placement, scrolling the screen if needed. A CLI tool can
+therefore print a card at the cursor and continue writing normal output
+directly beneath it.
 
-A full-screen program places its surfaces where it draws them instead. It
-moves the cursor there, places with `C=1`, which leaves the cursor where it
-is, and puts the cursor back:
+Full-screen applications typically place surfaces at fixed coordinates using
+`C=1`, which leaves the cursor position unchanged. Save the cursor, move to
+the target cell, place with `C=1`, and restore the cursor:
 
 ```text
 program → ESC 7  ESC [ 3 ; 5 H  ESC ] 7279 ; a=place:s=chart:c=40:r=12:C=1 ST  ESC 8
 ```
 
-`ESC 7` saves the cursor, `ESC [ 3 ; 5 H` moves it to row 3, column 5, and
-`ESC 8` restores it. The SDKs call this `PlaceAt`.
+`ESC 7` saves the cursor, `ESC [ 3 ; 5 H` moves to row 3, column 5, and
+`ESC 8` restores it. SDKs wrap this pattern as `PlaceAt`.
 
-Placing a surface that is already placed moves it: the old placement goes.
-A full-screen program places its surfaces again whenever its frame moves
-them, as it redraws its cells.
+Placing an already-placed surface moves it and removes its previous
+placement. Full-screen programs re-place surfaces whenever their layout
+shifts during a redraw.
 
-A placement also carries what the program wants to hear: `p` for presses,
-`f` for `fit` and `v` for hover. Each belongs to the surface and holds until
-the program changes it, so a program that places a surface every frame
-sends them once ([Input](input.md#what-asks-for-each-event)).
+Placements also configure event subscriptions: `p` for pointer presses, `f`
+for `fit`, and `v` for hover. These flags persist on the surface until
+changed, so a program that re-places a surface every frame only needs to set
+them once ([Input](input.md#what-asks-for-each-event)).
 
 ## Scrolling inside a document
 
-By default, nothing in a surface scrolls (§5.3). What doesn't fit is
-clipped, there are no scrollbars, and every scroll offset stays at zero. A
-wheel over it acts as it would over the cells: it scrolls the scrollback,
-or on the alternate screen, reaches the program.
+By default, surfaces do not scroll internally (§5.3). Overflowing content is
+clipped, no scrollbars are shown, and scroll offsets remain at zero. Mouse
+wheel events over the surface pass through to the terminal—scrolling
+scrollback on the primary screen, or reporting wheel input to the program on
+the alternate screen.
 
-So a program can scroll content as it scrolls its cells. It hears the
-wheel, and places its surfaces again, through windows where they are
-partly in view. The whole screen scrolls, with its surfaces in it.
+This lets a full-screen application manage scrolling uniformly across cells
+and surfaces: it handles wheel events itself and re-places partially visible
+surfaces using windows.
 
-Some content can't be laid out to fit, such as a long log beside a form.
-Paging it through windows costs a round trip for each step of the wheel. A
-document that asks, with `scroll` on its `a=doc`, scrolls in the host
-instead:
+When a document is too large to lay out at full height—such as a long log
+panel next to a form—paging through windows requires a round trip per scroll
+step. Instead, enable native host scrolling with the `scroll` key on
+`a=doc`:
 
 ```text
 program → ESC ] 7279 ; a=doc:s=log:scroll=1 ; <pre>…</pre> ST
 ```
 
-`scroll` names the axes: `1` vertically, `2` horizontally, `3` both. Along
-them the document scrolls as a page does in a browser:
+`scroll` is a bitmask of scrollable axes: `1` for vertical, `2` for
+horizontal, and `3` for both. Along enabled axes, scrolling behaves like a
+web page:
 
-- its root, and every element whose `overflow` is `auto` or `scroll`,
-  scroll what overflows them, with the host's scrollbars;
-- the user scrolls it with a wheel, a touchpad or a finger, and with keys
-  while the surface has the keyboard ([Keyboard and focus](keyboard.md));
-- a gesture scrolls the innermost element that can still move that way.
-  At its end it goes outward, and past the root to the terminal, unless
-  `overscroll-behavior` stops it.
+- The document root and any element with `overflow: auto` or
+  `overflow: scroll` scroll overflowing content with host-rendered
+  scrollbars.
+- Users can scroll via mouse wheel, touchpad, touch drag, or keyboard while
+  the surface holds keyboard focus ([Keyboard and focus](keyboard.md)).
+- Scroll gestures target the innermost scrollable element that can move in
+  that direction, chaining outward to ancestors and eventually to the
+  terminal unless stopped by `overscroll-behavior`.
 
-Scrollbars take pixels inside the rectangle, never cells, so the cells a
-surface covers stay what the program chose. `scrollbar-width`,
-`scrollbar-color` and `scrollbar-gutter` style them.
+Scrollbars occupy pixels inside the surface rectangle rather than extra
+terminal cells, preserving the cell footprint. Standard CSS properties
+(`scrollbar-width`, `scrollbar-color`, and `scrollbar-gutter`) control their
+appearance.
 
-A scroll comes to rest where CSS Scroll Snap says, as in a browser (new in
-0.6): after a key, a page, the wheel, `reveal` and `scroll`. The host's steps are
-not rows, so a list of rows that should always show a whole row at its
-top asks for it:
+Scrolls settle according to CSS Scroll Snap rules (new in 0.6) across
+keyboard navigation, page jumps, wheel input, `reveal`, and `scroll` ops.
+Because host scroll increments are not tied to terminal rows, use scroll
+snapping to keep list items aligned to the top edge:
 
 ```css
 ul { overflow: auto; scroll-snap-type: y mandatory; }
 li { height: var(--hotty-cell-h); scroll-snap-align: start; }
 ```
 
-Scrolling is local: the program hears of it only where elements ask to be
-told when they are in view ([§9.5](../../SPEC.md#95-view)). It moves the
-scroll only by moving focus, with `reveal`, or with `scroll` (new in 0.8),
-which takes the steps a scrolling key takes
-([Updates](updates.md#the-ops)). A delta keeps the offsets, and a new
-document starts at the top left.
+Scrolling is handled locally in the host. The program is notified only when
+observed elements enter or leave the viewport
+([§9.5](../../SPEC.md#95-view)). Programmatic scrolling happens via focus
+changes, `reveal`, or the `scroll` delta op (new in 0.8), which moves by the
+host's standard scroll step ([Updates](updates.md#the-ops)). Deltas preserve
+current scroll offsets; replacing the document with `a=doc` resets scroll
+position to the top left.
 
 ## Lifetime
 
-A placement lives as a kitty graphics placement does: on the line it was
-placed on ([§5.4](../../SPEC.md#54-lifetime)). It scrolls up with that
-line, and goes when the line leaves the scrollback. The document stays, and
-your program can place it again.
+A placement's lifetime matches the kitty graphics protocol: it is anchored
+to the line where it was placed ([§5.4](../../SPEC.md#54-lifetime)). It
+scrolls up with that line and is removed when the line drops off the
+scrollback buffer. The underlying document remains in memory and can be
+placed again.
 
-- **The alternate screen.** A placement made there belongs to that screen,
-  and goes when the terminal leaves it. The host should delete the surface
-  too.
-- **A full reset** (RIS) deletes every surface.
-- **A multiplexer** that passes hotty through should delete what a pane's
-  program left when it ends, as a reset in that pane would. Where it keeps
-  the pane's text on the screen, it keeps the detached surfaces with it.
+- **Alternate screen:** Placements on the alternate screen are removed when
+  leaving it, and the host should delete those surfaces as well.
+- **Full reset (RIS):** Deletes all surfaces.
+- **Multiplexers:** A passthrough multiplexer should delete surfaces left
+  behind when a pane's program exits, matching a pane reset. If the
+  multiplexer preserves the pane's screen output, it preserves detached
+  surfaces alongside it.
 
-Your program can remove a placement itself, and keep the surface or not:
+Programs can also remove placements or surfaces explicitly:
 
 | command | removes |
 | --- | --- |
@@ -255,54 +269,56 @@ Your program can remove a placement itself, and keep the surface or not:
 | `a=del:id=<id>` | a resource ([Images and the network](resources.md)) |
 | `a=del` | every surface |
 
-Hide what you will show again soon, such as a card scrolled out of view,
-and delete the rest. A hidden document still takes deltas, and placing it
-again shows it as it is then, with nothing sent again. Hidden surfaces
-count against the host's limits ([§13](../../SPEC.md#13-limits)).
+Hide surfaces you plan to redisplay soon (such as a card scrolled out of
+view), and delete surfaces you no longer need. Hidden surfaces still accept
+deltas and render their updated state when placed again without resending
+the document. Note that hidden surfaces still count toward host resource
+limits ([§13](../../SPEC.md#13-limits)).
 
-Hiding a surface that has the keyboard gives the keyboard back to the
-terminal, as `a=blur` does. A placement answered with `ENOENT` means the
-host has no surface of that name, after a reset for instance: send the
-document again.
+Hiding a focused surface returns keyboard focus to the terminal, equivalent
+to `a=blur`. If `a=place` returns `ENOENT` (for example, after a terminal
+reset), the host no longer has that surface; resend the document with
+`a=doc`.
 
 ## Detaching
 
-A surface belongs to the program that sent its document
-([§5.5](../../SPEC.md#55-ownership-adetach)). Its events go to that
-program's input, and it takes the keyboard on that program's behalf. The
-host can't tell when that program has gone.
+A surface is owned by the program that created it
+([§5.5](../../SPEC.md#55-ownership-adetach)). Its events are written to that
+program's input stream, and it acquires keyboard focus on that program's
+behalf. The host cannot automatically detect when the program exits.
 
-Events arrive on whatever reads the terminal's input. After a command
-exits, that is usually a shell, which would read a click as typed text. So
-a program that leaves surfaces on the screen **detaches** them before it
-exits, or creates them detached:
+Because events go to whichever process is currently reading terminal input,
+an un-detached surface left behind by an exited command will send click
+events directly to the shell. Any program that leaves surfaces on screen
+after exiting must **detach** them first, or create them detached:
 
 ```text
 program → ESC ] 7279 ; a=doc:s=report:d=1 ; <table>…</table> ST
 program → ESC ] 7279 ; a=place:s=report:c=60 ST
 ```
 
-`d=1` suits a document the program will never hear from, even one it keeps
-changing with deltas. `a=detach:s=<name>` does the same later, once the
-program is done listening. Either holds until an `a=doc` without `d=1`
-replaces the document.
+Use `d=1` on `a=doc` for display-only surfaces that never need input events,
+even if you continue updating them with deltas. Use `a=detach:s=<name>` to
+detach an interactive surface once you are done handling its input. Detached
+state persists until the document is replaced by an `a=doc` without `d=1`.
 
-A detached surface stays on the screen as text does. It is placed, hidden,
-changed and deleted as before, and moves with its line. Nothing in it
-reaches the program:
+A detached surface remains visible on screen and can still be placed,
+hidden, updated with deltas, or deleted, and continues to scroll with its
+line. However, it sends no input to the program:
 
-- it sends no events of any kind;
-- it never has the keyboard, and `a=focus` on it is `EDETACHED`;
-- its form controls act as if `disabled`, and match `:disabled`, while
-  what the user typed in them stays;
-- what is local still works: hover, selecting text, toggling a
-  `<details>`, and hyperlinks, which belong to the terminal.
+- It emits no events of any kind.
+- It cannot take keyboard focus (`a=focus` returns `EDETACHED`).
+- Its form controls behave as `disabled` and match `:disabled`, while
+  retaining any user-entered values.
+- Local browser-like interactions continue to work: hover styles, text
+  selection, `<details>` toggles, and terminal-handled hyperlinks.
 
-Detaching a field the user is typing in sends no `change`. To keep what
-they typed, send `a=blur` first: the field commits its value, with a
-`change` if it changed, and `blur` follows. Detach once `blur` arrives.
+Detaching a surface while the user is editing a field does not emit a
+`change` event. To capture pending input before detaching, send `a=blur`
+first: the field commits its value (emitting `change` if modified), followed
+by `blur`. Detach once `blur` arrives.
 
-A program that crashes can't detach. What ran it, such as a shell, may
-detach its surfaces if it knows their names. Otherwise they keep reporting
-until they are deleted or leave the scrollback, as a crashed program can
-leave mouse reporting on ([Appendix B](../../SPEC.md#appendix-b-rationale)).
+A crashed program cannot detach its surfaces. A supervising process such as
+a shell may detach them if it tracks their names; otherwise they remain
+active until deleted or evicted from scrollback, similar to mouse reporting
+left enabled after a crash ([Appendix B](../../SPEC.md#appendix-b-rationale)).

@@ -2,57 +2,47 @@
 group: Start
 order: 20
 nav: Choose an SDK
-description: the libraries that speak hotty for a program, in Go, TypeScript, Rust, Lua and Python
+description: Libraries for building hotty programs in Go, TypeScript, Rust, Lua, and Python
 ---
 
 # Choose an SDK
 
-An SDK speaks hotty for your program. It asks the terminal whether it is a
-host, builds the commands that show and change surfaces, and reads the
-events that come back. Every SDK follows the same [design](../SDK.md):
-the same names, the same defaults, and the same conformance vectors. So
-what you learn in one carries over to the others.
+An SDK handles host detection, `OSC 7279` encoding/decoding, delta generation, and input event parsing. Every official SDK follows the shared [SDK design](../SDK.md) (consistent naming, defaults, and conformance vectors), so concepts transfer directly between languages.
 
-| SDK | for | what it has |
+| SDK | Best for | Included |
 | --- | --- | --- |
-| [Go](#go) | command-line tools, full-screen programs, their tests | the most: Bubble Tea, charts, forms, fields in cells, a host for tests |
-| [TypeScript](#typescript) | Node and Bun programs | the protocol and a terminal to use it in |
-| [Rust](#rust) | command-line tools, ratatui programs, hosts | the protocol, a terminal, ratatui widgets, and a host's side |
-| [Lua](#lua) | Neovim plugins, plx scripts | the protocol, and surfaces anchored to a buffer or a tool |
-| [Python](#python) | trying hotty out, the examples in this repository | the protocol, in one file with no dependencies |
+| [Go](#go) | Full-screen apps, CLIs, and tests | `hotty-surf` UI framework (`templ`, 42 widgets, `surftui` fallback) + `hotty-go` wire/CLI/test packages |
+| [TypeScript](#typescript) | Node and Bun apps | Wire codec, terminal helper, session, test host |
+| [Rust](#rust) | CLIs, ratatui apps, and hosts | Wire codec, terminal helper, `hotty-ratatui` widget, `hotty::host` |
+| [Lua](#lua) | Neovim plugins and `plx` scripts | Lua 5.1 wire codec, `hotty.nvim`, `hotty.plx` |
+| [Python](#python) | Prototyping and examples | Single-file, zero-dependency client |
 
-Each speaks hotty 0.9 and 0.8, and no other version. A program written with
-one draws in cells wherever the terminal is not a host of 0.8 or 0.9. Each passes the
-SDK sections of the [conformance vectors](../conformance/README.md); the
-Python client and the Lua SDK count code points where the others count
-grapheme clusters (SDK.md §4.6), and skip the few vectors that need them.
+All official SDKs speak hotty 0.9 and 0.8 and pass the SDK [conformance vectors](../conformance/README.md) (the Python and Lua implementations count code points rather than grapheme clusters per `SDK.md §4.6`).
 
 ## Go
 
-[hotty-go](https://github.com/neuroplastio/hotty-go) has the most. Next to
-the protocol it has a package for each kind of program:
-
-- `hottyterm`, for a command that prints a card, asks a question or
-  streams a chart, and leaves it in the scrollback;
-- `hottytea`, for a full-screen [Bubble Tea](https://github.com/charmbracelet/bubbletea)
-  program, keeping its surfaces in place as its frame changes;
-- `hottyedit`, for a text field drawn in cells that edits as a surface's
-  does;
-- `hottytest`, a host that runs inside `go test`, so a program's tests
-  need no terminal.
+For full-screen interactive apps, start with [**hotty-surf**](https://github.com/neuroplastio/hotty-surf) (`v0.8.3`). It pairs `templ` templates with 42 `surfui/*` component packages, `surfmd` Markdown rendering, scoped Hotty 0.9 keymaps, automatic DOM diffing, and built-in `surftui` character-cell fallback:
 
 ```sh
-go get github.com/neuroplastio/hotty-go github.com/neuroplastio/hotty-go/hottyterm
+go get neuroplast.io/hotty-surf@v0.8.3
 ```
 
-Start with the [Go quick start](https://github.com/neuroplastio/hotty-go/blob/main/docs/quickstart.md).
+For lower-level protocol access or lightweight CLI commands, [**hotty-go**](https://github.com/neuroplastio/hotty-go) (`v0.9.0`) provides:
+
+- `hotty` — wire protocol encoder, decoder, and capability detection
+- `hottyterm` — print cards, forms, or live charts into scrollback from CLI tools
+- `hottyedit` — cell-based text input with surface-compatible editing behavior
+- `hottyvt` / `hottytest` — in-process virtual terminal and test host for `go test`
+
+```sh
+go get neuroplast.io/hotty-go@v0.9.0
+```
+
+See the [Go quick start](https://github.com/neuroplastio/hotty-go/blob/main/docs/quickstart.md).
 
 ## TypeScript
 
-[hotty-ts](https://github.com/neuroplastio/hotty-ts) is the SDK for Node
-and Bun: the protocol, and a terminal that detects the host, prints
-documents and reads the host's events, a framework's session, and a host
-for tests.
+[hotty-ts](https://github.com/neuroplastio/hotty-ts) (`@neuroplastio/hotty`) targets Node and Bun, providing the wire layer, host detection, event reader, framework session, and test host:
 
 ```sh
 npm install @neuroplastio/hotty
@@ -60,47 +50,32 @@ npm install @neuroplastio/hotty
 
 ## Rust
 
-[hotty-rs](https://github.com/neuroplastio/hotty-rs) has two crates:
+[hotty-rs](https://github.com/neuroplastio/hotty-rs) ships two crates:
 
-- `hotty`, the protocol, a terminal for a command that prints and exits, a
-  framework's session, and `hotty::host`, what a host or a relay reads of
-  a program and writes back. hotty-blitz is built on it;
-- `hotty-ratatui`, for a [ratatui](https://ratatui.rs) program: a
-  `Surface` widget that shows its HTML on a host and a fallback widget in
-  cells anywhere else. It reads the terminal itself, since crossterm's
-  reader would take the host's replies for keys, and hands the program
-  crossterm's events beside hotty's.
+- `hotty` — protocol codec, CLI terminal helper, framework session, and `hotty::host` for implementing hosts or proxies (used by `hotty-blitz`).
+- `hotty-ratatui` — a `Surface` widget for [ratatui](https://ratatui.rs) that renders HTML on hotty hosts and a fallback widget in plain terminals, while multiplexing crossterm and hotty input events.
 
-Start with the [Rust quick start](https://github.com/neuroplastio/hotty-rs/blob/main/docs/quickstart.md).
+See the [Rust quick start](https://github.com/neuroplastio/hotty-rs/blob/main/docs/quickstart.md).
 
 ## Lua
 
-[hotty-lua](https://github.com/neuroplastio/hotty-lua) is written for two
-places. `hotty.nvim` anchors surfaces to positions in a Neovim buffer, so
-they move with their text. `hotty.plx` places surfaces in a plx script's
-tool or rail. Under both, `require("hotty")` is the protocol alone, in Lua
-5.1 with nothing else, so it runs under LuaJIT, PUC Lua and gopher-lua.
+[hotty-lua](https://github.com/neuroplastio/hotty-lua) provides a zero-dependency Lua 5.1 protocol core (`require("hotty")`) that runs on LuaJIT, PUC Lua, and `gopher-lua`, plus:
 
-Start with the [Lua quick start](https://github.com/neuroplastio/hotty-lua/blob/main/docs/quickstart.md).
+- `hotty.nvim` — anchors surfaces to positions inside a Neovim buffer so they move with buffer text.
+- `hotty.plx` — renders surfaces in `plx` tools and rails.
+
+See the [Lua quick start](https://github.com/neuroplastio/hotty-lua/blob/main/docs/quickstart.md).
 
 ## Python
 
-[`clients/python/hotty.py`](../clients/python/hotty.py) in this repository
-is one file with no dependencies: every command, the decoder, detection,
-and a small terminal for the examples. Copy it next to your program to try
-hotty:
+[`clients/python/hotty.py`](../clients/python/hotty.py) is a single-file, zero-dependency reference client used by this repository's examples:
 
 ```sh
-python3 examples/card.py   # in a host, from a checkout of this repository
+python3 examples/card.py
 ```
 
-It passes the SDK sections of the conformance vectors, all but the few
-that need grapheme clusters, and is not a package with releases. The
-reference implementation is [hotty-go](#go).
+Copy it directly into a script to experiment with hotty without installing packages.
 
-## Your own
+## Implementing another language
 
-To speak hotty from another language, follow the [SDK design](../SDK.md)
-and pass the SDK sections of the [conformance vectors](../conformance/README.md).
-The protocol is escape sequences, base64 and msgpack, so any language that
-can write to its terminal can speak it.
+The wire format is `OSC 7279` escape sequences, base64, and optional msgpack. Follow [SDK.md](../SDK.md) and validate against the SDK [conformance vectors](../conformance/README.md).
