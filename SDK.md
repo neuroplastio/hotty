@@ -8,7 +8,7 @@ path: sdk-design
 
 # hotty SDKs
 
-    Version:  0.9, with SPEC.md 0.9
+    Version:  0.10, with SPEC.md 0.10
     Status:   Draft. It changes with SPEC.md (§15 there).
     Licence:  CC BY 4.0
 
@@ -38,7 +38,7 @@ The SDKs that follow it are listed in the documentation, not here
 4. The SDK layer
 5. Conformance
 
-Appendices: A. Names · B. Rationale · C–H. Moving from 0.2 to 0.8
+Appendices: A. Names · B. Rationale · C–I. Moving from 0.2 to 0.9
 
 ---
 
@@ -195,8 +195,8 @@ An SDK **MUST** provide every component of this section.
 | `Chunk` | 4096, the most base64 bytes in one sequence |
 | `MaxSize` | 1000, the most columns or rows of a surface |
 | `MaxName` | 64, the longest surface name |
-| `Version` | `"0.9"`, the newest protocol version the SDK speaks (SPEC.md §4) |
-| `Versions` | `["0.8", "0.9"]`, every version the SDK speaks, which its query lists (§3.8) |
+| `Version` | `"0.10"`, the newest protocol version the SDK speaks (SPEC.md §4) |
+| `Versions` | `["0.9", "0.10"]`, every version the SDK speaks, which its query lists (§3.8) |
 | `DefaultMax` | 16777216 (16 MiB), the most bytes a Decoder decodes one message to unless its `Max` says otherwise (§3.6) |
 
 And these sets, each value under its canonical name:
@@ -514,36 +514,34 @@ by step.
   `Tick` next, or none once done.
 - **Every input first lets the time pass**: whatever was due at or before
   `now` happens before the input is taken.
-- **It speaks both 0.8 and 0.9.** An SDK of 0.9 lists `0.8,0.9` in its
+- **It speaks both 0.9 and 0.10.** An SDK of 0.10 lists `0.9,0.10` in its
   query (`Versions`), and takes the host that answers in either (SPEC.md
-  §4, §15).
-  - **An 0.8 host** reads each `data-keys` for its element and everything
-    inside it, and no `data-keys-inner`; with nothing focused it reads no
-    keymap. It reports a context menu's gesture as a `press` with `Button`
-    2 (`ButtonSecondary`), `C` and `R`, for an element with `secondary` in
-    its `data-on`, and sends no `contextmenu` and no `auxclick`: every
-    other button is the terminal's. It may differ on what 0.9 settled: a
-    wheel at a surface's edge may become arrow keys, a key the keymap
-    gives the program may come as its bytes rather than as the command it
-    is, focus may be lost with a `blur`, and Tab from nothing focused may
-    start elsewhere.
-  - **A program that may meet one** writes `secondary` beside
-    `contextmenu` (§4.7), and opens the same menu from either. A binding
-    it places in a wrapper's `data-keys-inner` does not hold there, so one
-    it means for an 0.8 host as well it writes in that wrapper's
-    `data-keys` too, which 0.9 reads only while the wrapper itself is
-    focused. Or it writes its keymaps by `Caps.V`.
+  §4, §15). Versions compare as numbers, the minor too: 0.10 is after 0.9,
+  where a comparison of strings would put it before.
+  - **A 0.9 host** sends no `pointer` event, and no `Pointer`, `Finger`
+    or `Cut` in any event (§3.9). It reads no `gesture` and no `wheel` in
+    `data-on`, so it sends no `gesturestart`, `gesture`, `gestureend` or
+    `wheel`: a pinch over such an element is its own, and a wheel scrolls
+    or goes to the terminal as over any other. A second finger ends a
+    touch's drag, and the surface hears nothing more until every finger
+    lifts. Its media features may be its engine's defaults rather than the
+    device's (SPEC.md §8).
+  - **A program that may meet one** offers a canvas another way to zoom
+    and pan, keys or controls, where it hears no gesture and no wheel; it
+    takes an event with no `Pointer` as the mouse's or the keyboard's, as
+    SPEC.md §9 has it take a kind it does not know. Or it writes its
+    documents by `Caps.V`.
   - **Which version it met** is the capabilities' `V`, in `Caps`, which the
     program reads when it must tell them apart. The host speaks that
     version from then on.
-  - A 0.9 host that speaks 0.8 too answers `v=0.8,0.9` in 0.9, and an 0.8
-    host answers it in 0.8. A host that speaks only 0.9 answers `v=0.8`
-    with `EVERSION`, and a 0.7 host answers `v=0.8,0.9` so: the terminal
-    is `text` (§3.8's second rule).
-  - **An 0.8 program on a 0.9 host** that speaks 0.8 too is read in 0.8
-    only in its keymaps and its buttons (HOST.md §5.1, §5.2). Focus fixup,
-    the edge wheel, a key given it as the command it took and an identical
-    resend are 0.9's in every session (HOST.md §5).
+  - A 0.10 host that speaks 0.9 too answers `v=0.9,0.10` in 0.10, and a
+    0.9 host answers it in 0.9. A host that speaks only 0.10 answers
+    `v=0.9` with `EVERSION`, and an 0.8 host answers `v=0.9,0.10` so: the
+    terminal is `text` (§3.8's second rule).
+  - **A 0.9 program on a 0.10 host** that speaks 0.9 too hears 0.9's
+    events, with 0.9's fields, and its `data-on` is read as 0.9 read it
+    (HOST.md §5). Its surfaces' media features follow the device, as in
+    every session.
 
 The rules, with their times:
 
@@ -629,7 +627,7 @@ carries, each absent when the event does not carry it:
 | `Drag` | `c` and `r`; the steps `x` and `y` in the element dragged, and `tx` and `ty` in a `t` with `drop` (as `TX` and `TY` where the language capitalises), each absent when the detail has none (SPEC.md §9.1) | `dragstart`, `drag`, `dragend` |
 | `Hover` | `c` and `r`, or `out` | `hover` |
 | `Area` | `area`: `c`, `r`, `w` and `h`, the element's cells | `click`, `press`, `contextmenu`, `auxclick` |
-| `Button` | `button`: the DOM's number for the button (SPEC.md §9), 1, 2, 3, 4, or 6 and up; on an `auxclick`, none when absent (0 where the language has no absent int), and on a `dragstart`, 0 when absent, the primary button's or a touch's. On a `press`, read where present, which only an 0.8 session's secondary press sends (2, HOST.md §5.2), and none when absent | `auxclick`, `dragstart`, `press` |
+| `Button` | `button`: the DOM's number for the button (SPEC.md §9), 1, 2, 3, 4, or 6 and up; on an `auxclick`, none when absent (0 where the language has no absent int), and on a `dragstart`, 0 when absent, the primary button's or a touch's. On a `press`, read where present, as an 0.8 host sent it for the secondary button (2), and none when absent | `auxclick`, `dragstart`, `press` |
 | `C`, `R` | `c` and `r`: the pointer's cell on a `contextmenu` and at an `auxclick`'s release, each absent when the detail has none, as on a `contextmenu` from the menu key (SPEC.md §9); on a `press`, read where present, as `Button` is | `contextmenu`, `auxclick`, `press` |
 | `Count` | `count`: the click's place in its run of clicks (SPEC.md §9), 2 for the second click of a double click; 1 for a click whose detail has none | `click` |
 | `View` | `Areas`, from `in`: each id in view to its cells as `Area` holds them, leaving out one whose area lacks a field, and none when `in` is absent; and `AtEnd`, from `end`, false when absent (SPEC.md §9.5) | `view` |
@@ -744,14 +742,9 @@ host.
   keys a field types (`KeyText` has text for them), and an element's row
   of the table, unmodified or with `shift` only (a button's `space` and
   `enter`; a select's characters, `space`, `enter` and its moves; a date
-  input's characters and keys). Each takes `default` from `own` only. In
-  an 0.8 session each `data-keys` is both its element's own and its
-  inner: a host passes the ancestors' `data-keys` values as `inner` and
-  the focused element's as `own`, or with nothing focused and for a
-  selection the root's and the body's as `inner` and the body's as `own`
-  (HOST.md §5.1). A binding to
-  `default` gives the key back: `Lookup` then answers as with no keymap of
-  the program's, from the default keymap or `insert`.
+  input's characters and keys). Each takes `default` from `own` only. A
+  binding to `default` gives the key back: `Lookup` then answers as with
+  no keymap of the program's, from the default keymap or `insert`.
 - **`Binds(key)`** says whether a keymap binds the key, or, for a key with
   `shift` that is not a character and that it does not bind, the key
   without `shift` (SPEC.md §10.2). A host that has two names for a press
@@ -998,7 +991,7 @@ A host that runs inside a test, so that a program's tests need no terminal.
   passes the host vectors' `send`, `inspect` and `key` steps. It speaks
   the SDK's `Version` only: it answers a query that lists it with its
   capabilities, in it, and any other with `EVERSION` (SPEC.md §4). The
-  vectors that need a host that speaks 0.8 as well (`speaks-0.8`,
+  vectors that need a host that speaks 0.9 as well (`speaks-0.9`,
   conformance/README.md) are skipped by it, unless it does. It lays
   nothing out: `r=auto` gets an estimate the test may replace, nothing in
   it scrolls, so a key bound to a scroll action goes on as if its keymap
@@ -1121,11 +1114,7 @@ menu: SPEC.md Appendix B says why.
   also has `rightbutton` takes the secondary button itself, and opens its menu
   from an `auxclick` with `Button` 2 where it wants one. A
   `contextmenu` then names it in `T`, with `Area`, and the pointer's cell
-  in `C` and `R`. A document meant for an 0.8 session as well writes
-  `secondary` beside it, and in that session hears a `press` with
-  `Button` 2 (`ButtonSecondary`), `C` and `R` instead (HOST.md §5.2): the
-  SDK reads them on a `press` where present. A program opens the same
-  menu from either.
+  in `C` and `R`.
 - **The keys that open a menu** are `shift+f10` and `context_menu`
   (`ParseKey`, §3.10). They reach the program as keys while a surface has
   the keyboard (SPEC.md §10.2), and the last `focus` names the element, so
@@ -1185,8 +1174,8 @@ every SDK section, `edit` where it provides a Field.
   what keeps SDKs aligned.
 - **`requires`.** A vector that needs something an SDK may not have yet
   names it in `requires`. A runner declares what it implements, and skips
-  the vectors whose `requires` it lacks (the host sections' `speaks-0.8`
-  among them, for a test host that speaks 0.9 only), so the list of what an
+  the vectors whose `requires` it lacks (the host sections' `speaks-0.9`
+  among them, for a test host that speaks 0.10 only), so the list of what an
   SDK lacks is its runner's, not a list kept by hand.
 - **A copy, checked.** An SDK keeps a copy of `vectors.json` in its tests,
   a way to refresh it from a checkout of this repository, and a test that
@@ -1465,7 +1454,7 @@ places a port goes wrong:
   `Resolve` took before 0.9.
 - **`Resolve` takes its keymaps as `own` and `inner`** (§3.10), and
   `default` from `own` only. In an 0.8 session a host passes each
-  `data-keys` as both (HOST.md §5.1).
+  `data-keys` as both (HOST.md of 0.9, §5.1).
 - **The rest of §3.10:** `ParseKeymap` reads `data-keys-inner` values
   too. On a selection's keymap, `Lookup` returns `copy` for a key that
   copies, and none for every other. A host asks of an element that is
@@ -1476,7 +1465,7 @@ places a port goes wrong:
   and `Link` as a `click` does. The `Button` constants, from
   `ButtonPrimary` to `ButtonForward`, name the DOM's numbers (§3.1). A
   `press` still reads `Button`, `C` and `R` where present, which only an
-  0.8 session's secondary press sends (HOST.md §5.2). A `dragstart`
+  0.8 session's secondary press sends (HOST.md of 0.9, §5.2). A `dragstart`
   handler that means the primary button checks `Button` (§3.9).
 - **A Field** (§4.6) sets its keymap in the `data-keys-inner` of the
   element that holds the fields, and its cells use `Resolve(platform,
@@ -1493,3 +1482,16 @@ places a port goes wrong:
 - **Context menus** (§4.7): the word an element opts in with is
   `contextmenu`, with `secondary` beside it for an 0.8 session, and the
   menu key may come as a `contextmenu` with no `C` and `R`.
+
+## Appendix I. Moving from 0.9
+
+Informative. hotty 0.10 breaks 0.9 (SPEC.md §15) only for a host or a
+program that speaks one of them: the SDKs speak both (§3.8). These are the
+places a port goes wrong:
+
+- **`Version` is `"0.10"`, `Versions` `["0.9", "0.10"]`,** and the
+  runner's copy of the vectors moves with them (§5.2). An 0.8 host is no
+  longer one the SDK takes. The first minor of two digits: a version
+  compared as a string, or as a float, puts 0.10 before 0.9 (SPEC.md §4).
+- **A test host** that speaks 0.10 only skips the `speaks-0.9` vectors
+  (§4.4).

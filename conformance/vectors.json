@@ -1,6 +1,6 @@
 {
- "version": "0.9",
- "protocol": "SPEC.md version 0.9",
+ "version": "0.10",
+ "protocol": "SPEC.md version 0.10",
  "vectors": [
   {
    "name": "a=q answers ok and echoes n",
@@ -9,7 +9,7 @@
      "send": {
       "a": "q",
       "n": "7",
-      "v": "0.9"
+      "v": "0.10"
      },
      "reply": {
       "a": "ok",
@@ -20,20 +20,20 @@
    ]
   },
   {
-   "name": "a host answers a query in the highest version it shares with the program, whatever the order the query lists them in, and its capabilities name it (SPEC \u00a74)",
+   "name": "a host answers a query in the highest version it shares with the program, whatever the order the query lists them in, compared as numbers (0.10 after 0.9), and its capabilities name it (SPEC \u00a74)",
    "steps": [
     {
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.9,99.0"
+      "v": "0.10,99.0"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "1",
       "body": {
-       "v": "0.9"
+       "v": "0.10"
       }
      }
     },
@@ -41,14 +41,14 @@
      "send": {
       "a": "q",
       "n": "2",
-      "v": "99.0,0.9"
+      "v": "99.0,0.10"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "2",
       "body": {
-       "v": "0.9"
+       "v": "0.10"
       }
      }
     },
@@ -56,21 +56,36 @@
      "send": {
       "a": "q",
       "n": "3",
-      "v": "0.8,0.9"
+      "v": "0.9,0.10"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "3",
       "body": {
-       "v": "0.9"
+       "v": "0.10"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "q",
+      "n": "4",
+      "v": "0.10,0.9"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "4",
+      "body": {
+       "v": "0.10"
       }
      }
     }
    ]
   },
   {
-   "name": "a query that lists no version the host speaks, or none at all, is EVERSION, its detail the versions the host speaks: a 0.7 program meets a 0.9 host so, and versions compare as numbers, so 0.90 is not 0.9 and 0.09 is none; a query that wants no answer gets none (SPEC \u00a73.6, \u00a74)",
+   "name": "a query that lists no version the host speaks, or none at all, is EVERSION, its detail the versions the host speaks: an 0.8 program meets a 0.10 host so, and versions compare as numbers, so 0.1 is not 0.10, 0.90 is not 0.9 and 0.09 is none; a query that wants no answer gets none (SPEC \u00a73.6, \u00a74)",
    "steps": [
     {
      "send": {
@@ -153,12 +168,25 @@
      "send": {
       "a": "q",
       "n": "7",
-      "v": ""
+      "v": "0.8"
      },
      "reply": {
       "a": "err",
       "re": "q",
       "n": "7",
+      "code": "EVERSION"
+     }
+    },
+    {
+     "send": {
+      "a": "q",
+      "n": "8",
+      "v": ""
+     },
+     "reply": {
+      "a": "err",
+      "re": "q",
+      "n": "8",
       "code": "EVERSION"
      }
     },
@@ -172,23 +200,23 @@
    ]
   },
   {
-   "name": "a host that speaks 0.8 as well answers a program that speaks it in 0.8, whatever else the query lists, and its capabilities name it (SPEC \u00a74, \u00a715)",
+   "name": "a host that speaks 0.9 as well answers a program that speaks it in 0.9, whatever else the query lists, and its capabilities name it (SPEC \u00a74, \u00a715)",
    "requires": [
-    "speaks-0.8"
+    "speaks-0.9"
    ],
    "steps": [
     {
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.8"
+      "v": "0.9"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "1",
       "body": {
-       "v": "0.8"
+       "v": "0.9"
       }
      }
     },
@@ -196,14 +224,14 @@
      "send": {
       "a": "q",
       "n": "2",
-      "v": "0.7,0.8"
+      "v": "0.8,0.9"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "2",
       "body": {
-       "v": "0.8"
+       "v": "0.9"
       }
      }
     },
@@ -211,14 +239,14 @@
      "send": {
       "a": "q",
       "n": "3",
-      "v": "0.8,99.0"
+      "v": "0.9,99.0"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "3",
       "body": {
-       "v": "0.8"
+       "v": "0.9"
       }
      }
     },
@@ -226,7 +254,7 @@
      "send": {
       "a": "q",
       "n": "4",
-      "v": "0.7"
+      "v": "0.8"
      },
      "reply": {
       "a": "err",
@@ -244,7 +272,7 @@
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.9"
+      "v": "0.10"
      },
      "reply": {
       "a": "ok",
@@ -289,7 +317,7 @@
      "send": {
       "a": "q",
       "n": "5",
-      "v": "0.9",
+      "v": "0.10",
       "late": "1"
      },
      "reply": {
@@ -30159,7 +30187,7 @@
       "control": {
        "a": "q",
        "n": "1",
-       "v": "0.8,0.9"
+       "v": "0.9,0.10"
       }
      }
     },
@@ -30183,7 +30211,7 @@
       "control": {
        "a": "q",
        "n": "1",
-       "v": "0.8,0.9",
+       "v": "0.9,0.10",
        "late": "1"
       }
      }
@@ -32462,11 +32490,11 @@
   {
    "name": "the reply to q carries the capabilities, the cell's size in CSS pixels as the host sends it",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;h6F2ozAuOadjZWxsY3NzgqF3y0AgAAAAAAAAoWjLQDAAAAAAAAClc2NhbGXLQAAAAAAAAACmc2NoZW1lpWxpZ2h0pmxpbWl0c4Koc3VyZmFjZXNAqXJlc291cmNlc84BAAAAo25ldIGnaW1nLXNyY5GzaHR0cHM6Ly9leGFtcGxlLmNvbaRob3N0oXg=\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;h6F2pDAuMTCnY2VsbGNzc4Khd8tAIAAAAAAAAKFoy0AwAAAAAAAApXNjYWxly0AAAAAAAAAApnNjaGVtZaVsaWdodKZsaW1pdHOCqHN1cmZhY2VzQKlyZXNvdXJjZXPOAQAAAKNuZXSBp2ltZy1zcmORs2h0dHBzOi8vZXhhbXBsZS5jb22kaG9zdKF4\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.9",
+     "v": "0.10",
      "cellcss": {
       "w": 8.0,
       "h": 16.0
@@ -32502,7 +32530,7 @@
       "n": 1
      },
      "caps": {
-      "v": "0.9",
+      "v": "0.10",
       "cell_css": {
        "w": 8.0,
        "h": 16.0
@@ -32530,11 +32558,11 @@
   {
    "name": "capabilities: features, and the host's version",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;hKF2ozAuOahmZWF0dXJlc5GrcGFzc3Rocm91Z2ikaG9zdKtob3R0eS1ibGl0eqd2ZXJzaW9upjAuMC4xMA==\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;hKF2pDAuMTCoZmVhdHVyZXORq3Bhc3N0aHJvdWdopGhvc3SraG90dHktYmxpdHqndmVyc2lvbqYwLjAuMTA=\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.9",
+     "v": "0.10",
      "features": [
       "passthrough"
      ],
@@ -32554,7 +32582,7 @@
       "re": "q"
      },
      "caps": {
-      "v": "0.9",
+      "v": "0.10",
       "features": [
        "passthrough"
       ],
@@ -32571,16 +32599,16 @@
   {
    "name": "a capability of another type: the capabilities do not decode, and the reply stands (SDK.md \u00a73.9)",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;gqF2ozAuOaVzY2FsZaEy\u001b\\",
-    "\u001b]7279;a=ok:n=2:re=q;gqF2ozAuOahmZWF0dXJlc5KlY2xpY2sD\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTClc2NhbGWhMg==\u001b\\",
+    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTCoZmVhdHVyZXOSpWNsaWNrAw==\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.9",
+     "v": "0.10",
      "scale": "2"
     },
     {
-     "v": "0.9",
+     "v": "0.10",
      "features": [
       "click",
       3
@@ -32624,11 +32652,11 @@
   {
    "name": "fields a reader does not know are skipped, whatever their type: an array, a float, bin, a time, an extension no one defines (SDK.md \u00a72.7)",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;haF2ozAuOaZmdXR1cmWBoXiUActABAAAAAAAAMPUBQChYsQCAP+hdNb/AAAAAKZzY2hlbWWlbGlnaHQ=\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;haF2pDAuMTCmZnV0dXJlgaF4lAHLQAQAAAAAAADD1AUAoWLEAgD/oXTW/wAAAACmc2NoZW1lpWxpZ2h0\u001b\\"
    ],
    "bodies": [
     {
-     "hex": "85a176a3302e39a666757475726581a1789401cb4004000000000000c3d40500a162c40200ffa174d6ff00000000a6736368656d65a56c69676874"
+     "hex": "85a176a4302e3130a666757475726581a1789401cb4004000000000000c3d40500a162c40200ffa174d6ff00000000a6736368656d65a56c69676874"
     }
    ],
    "results": [
@@ -32643,7 +32671,7 @@
       "re": "q"
      },
      "caps": {
-      "v": "0.9",
+      "v": "0.10",
       "scheme": "light",
       "light": true
      }
@@ -34440,7 +34468,7 @@
    ]
   },
   {
-   "name": "a press carries its element's area and the modifier keys; button, c and r are read where present, which only an 0.8 session's secondary press sends; a contextmenu carries its area, the pointer's cell and the modifier keys, with no cell from the menu key and no area without t; a cell or a button that is no int makes the body undecodable, and the detail is read as none (SPEC \u00a73.3, \u00a79; HOST.md \u00a75.2)",
+   "name": "a press carries its element's area and the modifier keys; button, c and r are read where present, as an 0.8 host sent them for its secondary press; a contextmenu carries its area, the pointer's cell and the modifier keys, with no cell from the menu key and no area without t; a cell or a button that is no int makes the body undecodable, and the detail is read as none (SPEC \u00a73.3, \u00a79)",
    "seqs": [
     "\u001b]7279;a=ev:s=f:e=press:t=row;gqRhcmVhhKFjAqFyAaF3CqFoA6Rtb2RzCA==\u001b\\",
     "\u001b]7279;a=ev:s=f:e=press:t=row;haZidXR0b24CpGFyZWGEoWMCoXIBoXcKoWgDoWMFoXICpG1vZHMB\u001b\\",
@@ -35210,88 +35238,88 @@
   {
    "name": "a body that holds, anywhere, what no host sends does not decode: a nil, a key that is not a string or is given twice in one map, a string that is not UTF-8, an int past 2^53 \u2212 1, a timestamp of another size, nanoseconds of a whole second, or seconds past 2^53 \u2212 1 (SDK.md \u00a73.9)",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;g6F2ozAuOaZmdXR1cmXApnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=2:re=q;gqF2ozAuOaVzY2FsZcA=\u001b\\",
-    "\u001b]7279;a=ok:n=3:re=q;g6F2ozAuOaZmdXR1cmWBAaFhpnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=4:re=q;g6F2ozAuOaZmdXR1cmWBxAF4oWGmc2NoZW1lpWxpZ2h0\u001b\\",
-    "\u001b]7279;a=ok:n=5:re=q;g6F2ozAuOQGhYaZzY2hlbWWlbGlnaHQ=\u001b\\",
-    "\u001b]7279;a=ok:n=6:re=q;g6F2ozAuOaZmdXR1cmWiwyimc2NoZW1lpWxpZ2h0\u001b\\",
-    "\u001b]7279;a=ok:n=7:re=q;g6F2ozAuOaZmdXR1cmWj7aCApnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=8:re=q;g6F2ozAuOaLDKKFhpnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=9:re=q;g6F2ozAuOaZmdXR1cmXPACAAAAAAAACmc2NoZW1lpWxpZ2h0\u001b\\",
-    "\u001b]7279;a=ok:n=10:re=q;g6F2ozAuOaZmdXR1cmXT/+AAAAAAAACmc2NoZW1lpWxpZ2h0\u001b\\",
-    "\u001b]7279;a=ok:n=11:re=q;g6F2ozAuOaZmdXR1cmWSzwAf////////0//gAAAAAAABpnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=12:re=q;g6F2ozAuOaZmdXR1cmXV/wAApnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=13:re=q;g6F2ozAuOaZmdXR1cmXX/+5rKAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=14:re=q;g6F2ozAuOaZmdXR1cmXHDP8AAAAAACAAAAAAAACmc2NoZW1lpWxpZ2h0\u001b\\",
-    "\u001b]7279;a=ok:n=15:re=q;g6F2ozAuOaZmdXR1cmXHDP87msn/AAAAAAAAAACmc2NoZW1lpWxpZ2h0\u001b\\",
-    "\u001b]7279;a=ok:n=16:re=q;g6F2ozAuOaF2ozAuOaZzY2hlbWWlbGlnaHQ=\u001b\\",
-    "\u001b]7279;a=ok:n=17:re=q;g6F2ozAuOaZmdXR1cmWCoWEBoWEBpnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=18:re=q;g6F2ozAuOaVzY2FsZaF4pXNjYWxly0AAAAAAAAAA\u001b\\",
-    "\u001b]7279;a=ok:n=19:re=q;hKF2ozAuOaZmdXR1cmUB2QZmdXR1cmUCpnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=20:re=q;g6F2ozAuOaZmdXR1cmWBoXajMC45pnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=1:re=q;g6F2pDAuMTCmZnV0dXJlwKZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTClc2NhbGXA\u001b\\",
+    "\u001b]7279;a=ok:n=3:re=q;g6F2pDAuMTCmZnV0dXJlgQGhYaZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=4:re=q;g6F2pDAuMTCmZnV0dXJlgcQBeKFhpnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=5:re=q;g6F2pDAuMTABoWGmc2NoZW1lpWxpZ2h0\u001b\\",
+    "\u001b]7279;a=ok:n=6:re=q;g6F2pDAuMTCmZnV0dXJlosMopnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=7:re=q;g6F2pDAuMTCmZnV0dXJlo+2ggKZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=8:re=q;g6F2pDAuMTCiwyihYaZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=9:re=q;g6F2pDAuMTCmZnV0dXJlzwAgAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=10:re=q;g6F2pDAuMTCmZnV0dXJl0//gAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=11:re=q;g6F2pDAuMTCmZnV0dXJlks8AH////////9P/4AAAAAAAAaZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=12:re=q;g6F2pDAuMTCmZnV0dXJl1f8AAKZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=13:re=q;g6F2pDAuMTCmZnV0dXJl1//uaygAAAAAAKZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=14:re=q;g6F2pDAuMTCmZnV0dXJlxwz/AAAAAAAgAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=15:re=q;g6F2pDAuMTCmZnV0dXJlxwz/O5rJ/wAAAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=16:re=q;g6F2pDAuMTChdqQwLjEwpnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=17:re=q;g6F2pDAuMTCmZnV0dXJlgqFhAaFhAaZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=18:re=q;g6F2pDAuMTClc2NhbGWheKVzY2FsZctAAAAAAAAAAA==\u001b\\",
+    "\u001b]7279;a=ok:n=19:re=q;hKF2pDAuMTCmZnV0dXJlAdkGZnV0dXJlAqZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=20:re=q;g6F2pDAuMTCmZnV0dXJlgaF2pDAuMTCmc2NoZW1lpWxpZ2h0\u001b\\",
     "\u001b]7279;a=ev:s=f:e=change:t=box;gqdjaGVja2VkwKV2YWx1ZaFh\u001b\\"
    ],
    "bodies": [
     {
-     "hex": "83a176a3302e39a6667574757265c0a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265c0a6736368656d65a56c69676874"
     },
     {
-     "hex": "82a176a3302e39a57363616c65c0"
+     "hex": "82a176a4302e3130a57363616c65c0"
     },
     {
-     "hex": "83a176a3302e39a66675747572658101a161a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a66675747572658101a161a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a666757475726581c40178a161a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a666757475726581c40178a161a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e3901a161a6736368656d65a56c69676874"
+     "hex": "83a176a4302e313001a161a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265a2c328a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265a2c328a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265a3eda080a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265a3eda080a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a2c328a161a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a2c328a161a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265cf0020000000000000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265cf0020000000000000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265d3ffe0000000000000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265d3ffe0000000000000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a666757475726592cf001fffffffffffffd3ffe0000000000001a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a666757475726592cf001fffffffffffffd3ffe0000000000001a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265d5ff0000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265d5ff0000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265d7ffee6b280000000000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265d7ffee6b280000000000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265c70cff000000000020000000000000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265c70cff000000000020000000000000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a6667574757265c70cff3b9ac9ff0000000000000000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a6667574757265c70cff3b9ac9ff0000000000000000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a176a3302e39a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a176a4302e3130a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a666757475726582a16101a16101a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a666757475726582a16101a16101a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a57363616c65a178a57363616c65cb4000000000000000"
+     "hex": "83a176a4302e3130a57363616c65a178a57363616c65cb4000000000000000"
     },
     {
-     "hex": "84a176a3302e39a666757475726501d90666757475726502a6736368656d65a56c69676874"
+     "hex": "84a176a4302e3130a666757475726501d90666757475726502a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a3302e39a666757475726581a176a3302e39a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3130a666757475726581a176a4302e3130a6736368656d65a56c69676874"
     },
     {
      "hex": "82a7636865636b6564c0a576616c7565a161"
@@ -35464,7 +35492,7 @@
       "n": 11
      },
      "caps": {
-      "v": "0.9",
+      "v": "0.10",
       "scheme": "light",
       "light": true
      }
@@ -35520,7 +35548,7 @@
       "n": 15
      },
      "caps": {
-      "v": "0.9",
+      "v": "0.10",
       "scheme": "light",
       "light": true
      }
@@ -35589,7 +35617,7 @@
       "n": 20
      },
      "caps": {
-      "v": "0.9",
+      "v": "0.10",
       "scheme": "light",
       "light": true
      }
@@ -35615,11 +35643,11 @@
    "seqs": [
     "\u001b]7279;a=ev:s=f:e=click:t=ok;gaV2YWx1ZcQBYQ==\u001b\\",
     "\u001b]7279;a=ok:n=1:re=q;gaF2xAMwLjY=\u001b\\",
-    "\u001b]7279;a=ok:n=2:re=q;gqF2ozAuOadjZWxsY3NzkA==\u001b\\",
-    "\u001b]7279;a=ok:n=3:re=q;gqF2ozAuOaZsaW1pdHOQ\u001b\\",
-    "\u001b]7279;a=ok:n=4:re=q;gqF2ozAuOahmZWF0dXJlc4A=\u001b\\",
-    "\u001b]7279;a=ok:n=5:re=q;gqF2ozAuOadjZWxsY3Nz1v8AAAAA\u001b\\",
-    "\u001b]7279;a=ok:n=6:re=q;gqF2ozAuOahmZWF0dXJlc5KlY2xpY2vUBQA=\u001b\\",
+    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTCnY2VsbGNzc5A=\u001b\\",
+    "\u001b]7279;a=ok:n=3:re=q;gqF2pDAuMTCmbGltaXRzkA==\u001b\\",
+    "\u001b]7279;a=ok:n=4:re=q;gqF2pDAuMTCoZmVhdHVyZXOA\u001b\\",
+    "\u001b]7279;a=ok:n=5:re=q;gqF2pDAuMTCnY2VsbGNzc9b/AAAAAA==\u001b\\",
+    "\u001b]7279;a=ok:n=6:re=q;gqF2pDAuMTCoZmVhdHVyZXOSpWNsaWNr1AUA\u001b\\",
     "\u001b]7279;a=ev:s=f:e=change:t=box;gqdjaGVja2Vk1AUApXZhbHVloWE=\u001b\\"
    ],
    "bodies": [
@@ -35630,19 +35658,19 @@
      "hex": "81a176c403302e36"
     },
     {
-     "hex": "82a176a3302e39a763656c6c63737390"
+     "hex": "82a176a4302e3130a763656c6c63737390"
     },
     {
-     "hex": "82a176a3302e39a66c696d69747390"
+     "hex": "82a176a4302e3130a66c696d69747390"
     },
     {
-     "hex": "82a176a3302e39a8666561747572657380"
+     "hex": "82a176a4302e3130a8666561747572657380"
     },
     {
-     "hex": "82a176a3302e39a763656c6c637373d6ff00000000"
+     "hex": "82a176a4302e3130a763656c6c637373d6ff00000000"
     },
     {
-     "hex": "82a176a3302e39a8666561747572657392a5636c69636bd40500"
+     "hex": "82a176a4302e3130a8666561747572657392a5636c69636bd40500"
     },
     {
      "hex": "82a7636865636b6564d40500a576616c7565a161"
@@ -35774,7 +35802,7 @@
     "\u001b]7279;a=ev:s=g:e=drag;g6Fj0f/+oXLMBaRtb2RzzQAB\u001b\\",
     "\u001b]7279;a=ev:e=caps;gadjZWxsY3NzgqF3ykOgQAChaMtASAAAAAAAAA==\u001b\\",
     "\u001b]7279;a=ev:s=f:e=input:t=q;gaV2YWx1ZdoAAmFi\u001b\\",
-    "\u001b]7279;a=ok:n=1:re=q;3gADoXbbAAAAAzAuOaVzY2FsZcpAAAAAqGZlYXR1cmVz3AAB2QVob3Zlcg==\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;3gADoXbbAAAABDAuMTClc2NhbGXKQAAAAKhmZWF0dXJlc9wAAdkFaG92ZXI=\u001b\\"
    ],
    "bodies": [
     {
@@ -35790,7 +35818,7 @@
      "hex": "81a576616c7565da00026162"
     },
     {
-     "hex": "de0003a176db00000003302e39a57363616c65ca40000000a86665617475726573dc0001d905686f766572"
+     "hex": "de0003a176db00000004302e3130a57363616c65ca40000000a86665617475726573dc0001d905686f766572"
     }
    ],
    "results": [
@@ -35870,7 +35898,7 @@
       "n": 1
      },
      "caps": {
-      "v": "0.9",
+      "v": "0.10",
       "scale": 2.0,
       "features": [
        "hover"
@@ -36081,18 +36109,18 @@
   {
    "name": "features lists count: a repeated click carries its count (SPEC \u00a74, \u00a79); absent, it does not",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;gqF2ozAuOahmZWF0dXJlc5GlY291bnQ=\u001b\\",
-    "\u001b]7279;a=ok:n=2:re=q;gaF2ozAuOQ==\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTCoZmVhdHVyZXORpWNvdW50\u001b\\",
+    "\u001b]7279;a=ok:n=2:re=q;gaF2pDAuMTA=\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.9",
+     "v": "0.10",
      "features": [
       "count"
      ]
     },
     {
-     "v": "0.9"
+     "v": "0.10"
     }
    ],
    "results": [
@@ -36130,19 +36158,19 @@
   {
    "name": "features lists backdrop: the host draws a placement with b=1 under the cells (SPEC \u00a74, \u00a75.2); absent, it does not",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;gqF2ozAuOahmZWF0dXJlc5KlaG92ZXKoYmFja2Ryb3A=\u001b\\",
-    "\u001b]7279;a=ok:n=2:re=q;gqF2ozAuOahmZWF0dXJlc5GlaG92ZXI=\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTCoZmVhdHVyZXOSpWhvdmVyqGJhY2tkcm9w\u001b\\",
+    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTCoZmVhdHVyZXORpWhvdmVy\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.9",
+     "v": "0.10",
      "features": [
       "hover",
       "backdrop"
      ]
     },
     {
-     "v": "0.9",
+     "v": "0.10",
      "features": [
       "hover"
      ]
@@ -36372,11 +36400,11 @@
   {
    "name": "the capabilities' mod, edit and features (SPEC \u00a74)",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;hKF2ozAuOaNtb2Slc3VwZXKkZWRpdIKqc2VsZWN0LWFsbJGnc3VwZXIrYaRjb3B5kadzdXBlcitjqGZlYXR1cmVzkaRtZW51\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;hKF2pDAuMTCjbW9kpXN1cGVypGVkaXSCqnNlbGVjdC1hbGyRp3N1cGVyK2GkY29weZGnc3VwZXIrY6hmZWF0dXJlc5GkbWVudQ==\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.9",
+     "v": "0.10",
      "mod": "super",
      "edit": {
       "select-all": [
@@ -36426,11 +36454,11 @@
   {
    "name": "a limit that is not an int fails the capabilities (SPEC \u00a73.3)",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;gqF2ozAuOaZsaW1pdHOBqHN1cmZhY2VzojY0\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTCmbGltaXRzgahzdXJmYWNlc6I2NA==\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.9",
+     "v": "0.10",
      "limits": {
       "surfaces": "64"
      }
@@ -36584,6 +36612,47 @@
     },
     {
      "at": 20,
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
+     "body": {
+      "v": "0.10"
+     },
+     "took": true,
+     "state": "native",
+     "decided": true,
+     "done": false,
+     "deadline": 320
+    },
+    {
+     "at": 25,
+     "da1": true,
+     "took": true,
+     "state": "native",
+     "done": true,
+     "deadline": null
+    },
+    {
+     "at": 30,
+     "da1": true,
+     "took": false
+    }
+   ],
+   "caps": {
+    "v": "0.10"
+   }
+  },
+  {
+   "name": "a host of 0.9: its reply names a version the program listed, so it is a host (SPEC \u00a74)",
+   "steps": [
+    {
+     "at": 0,
+     "start": true,
+     "state": "detecting",
+     "decided": false,
+     "done": false,
+     "deadline": 1500
+    },
+    {
+     "at": 20,
      "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
      "body": {
       "v": "0.9"
@@ -36610,47 +36679,6 @@
    ],
    "caps": {
     "v": "0.9"
-   }
-  },
-  {
-   "name": "a host of 0.8: its reply names a version the program listed, so it is a host (SPEC \u00a74)",
-   "steps": [
-    {
-     "at": 0,
-     "start": true,
-     "state": "detecting",
-     "decided": false,
-     "done": false,
-     "deadline": 1500
-    },
-    {
-     "at": 20,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOA==\u001b\\",
-     "body": {
-      "v": "0.8"
-     },
-     "took": true,
-     "state": "native",
-     "decided": true,
-     "done": false,
-     "deadline": 320
-    },
-    {
-     "at": 25,
-     "da1": true,
-     "took": true,
-     "state": "native",
-     "done": true,
-     "deadline": null
-    },
-    {
-     "at": 30,
-     "da1": true,
-     "took": false
-    }
-   ],
-   "caps": {
-    "v": "0.8"
    }
   },
   {
@@ -36699,9 +36727,9 @@
     },
     {
      "at": 40,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true,
      "state": "native",
@@ -36746,9 +36774,9 @@
     },
     {
      "at": 10,
-     "osc": "\u001b]7279;a=ok:n=2:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=2:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": false,
      "state": "detecting"
@@ -36788,10 +36816,10 @@
     },
     {
      "at": 20,
-     "osc": "\u001b]7279;a=err:n=1:re=q;gqRjb2RlqEVWRVJTSU9OpmRldGFpbKMwLjc=\u001b\\",
+     "osc": "\u001b]7279;a=err:n=1:re=q;gqRjb2RlqEVWRVJTSU9OpmRldGFpbKMwLjg=\u001b\\",
      "body": {
       "code": "EVERSION",
-      "detail": "0.7"
+      "detail": "0.8"
      },
      "took": true,
      "state": "text",
@@ -36900,7 +36928,7 @@
    "caps": null
   },
   {
-   "name": "capabilities that name 0.7, which the SDK no longer speaks: text (SPEC \u00a74)",
+   "name": "capabilities that name 0.8, which the SDK no longer speaks: text (SPEC \u00a74)",
    "steps": [
     {
      "at": 0,
@@ -36908,9 +36936,9 @@
     },
     {
      "at": 20,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuNw==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOA==\u001b\\",
      "body": {
-      "v": "0.7"
+      "v": "0.8"
      },
      "took": true,
      "state": "text",
@@ -36977,10 +37005,10 @@
     },
     {
      "at": 60000,
-     "osc": "\u001b]7279;a=err:n=1:re=q;gqRjb2RlqEVWRVJTSU9OpmRldGFpbKMwLjc=\u001b\\",
+     "osc": "\u001b]7279;a=err:n=1:re=q;gqRjb2RlqEVWRVJTSU9OpmRldGFpbKMwLjg=\u001b\\",
      "body": {
       "code": "EVERSION",
-      "detail": "0.7"
+      "detail": "0.8"
      },
      "took": true,
      "state": "text",
@@ -36998,9 +37026,9 @@
     },
     {
      "at": 60020,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true,
      "state": "native",
@@ -37010,7 +37038,7 @@
     }
    ],
    "caps": {
-    "v": "0.9"
+    "v": "0.10"
    }
   },
   {
@@ -37022,9 +37050,9 @@
     },
     {
      "at": 100,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true,
      "state": "native",
@@ -37053,9 +37081,9 @@
     },
     {
      "at": 1400,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true,
      "deadline": 1500
@@ -37081,9 +37109,9 @@
     },
     {
      "at": 200,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true,
      "state": "text",
@@ -37117,9 +37145,9 @@
     },
     {
      "at": 60000,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true,
      "state": "native",
@@ -37129,9 +37157,9 @@
     },
     {
      "at": 60010,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true,
      "state": "native",
@@ -37139,7 +37167,7 @@
     }
    ],
    "caps": {
-    "v": "0.9"
+    "v": "0.10"
    }
   },
   {
@@ -37190,9 +37218,9 @@
     },
     {
      "at": 10,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
-      "v": "0.9"
+      "v": "0.10"
      },
      "took": true
     },
