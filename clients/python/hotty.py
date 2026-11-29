@@ -61,6 +61,17 @@ EVENT_DRAG = "drag"
 EVENT_DRAG_END = "dragend"
 EVENT_COMMAND = "command"
 EVENT_CAPS = "caps"
+EVENT_GESTURE_START = "gesturestart"
+EVENT_GESTURE = "gesture"
+EVENT_GESTURE_END = "gestureend"
+EVENT_WHEEL = "wheel"
+EVENT_POINTER = "pointer"
+
+# The kinds of pointer, as Pointer Events name pointerType (SPEC §9). A
+# program takes a kind it does not know as POINTER_MOUSE.
+POINTER_MOUSE = "mouse"
+POINTER_PEN = "pen"
+POINTER_TOUCH = "touch"
 
 EINVAL = "EINVAL"
 ENOENT = "ENOENT"
@@ -713,6 +724,37 @@ class Drag:
 
 
 @dataclass
+class Gesture:
+    """Where a gesture's centre is, its cell and its steps x and y, each
+    None where the detail has none, and its transform: scale and angle, 1
+    and 0 where the detail has none, as at the start, and the fingers down
+    (SPEC §9.8)."""
+
+    c: int
+    r: int
+    x: int = None
+    y: int = None
+    scale: float = 1.0
+    angle: float = 0.0
+    fingers: int = 0
+
+
+@dataclass
+class Wheel:
+    """A wheel over an element that takes it (SPEC §9.9): the CSS pixels
+    dx and dy, the pointer's cell and its steps x and y, each None where
+    the detail has none, and whether the device scrolls by pixels."""
+
+    dx: float
+    dy: float
+    c: int
+    r: int
+    x: int = None
+    y: int = None
+    precise: bool = False
+
+
+@dataclass
 class Hover:
     c: int = None
     r: int = None
@@ -801,14 +843,16 @@ _CAPS = {
     "version": "str",
 }
 _AREA = {"c": "int", "r": "int", "w": "int", "h": "int"}
-_DRAG = {"c": "int", "r": "int", "mods": "int", "x": "int", "y": "int", "tx": "int", "ty": "int"}
-_DRAG_START = dict(_DRAG, button="int")
+_DRAG = {"c": "int", "r": "int", "mods": "int", "x": "int", "y": "int", "tx": "int", "ty": "int", "finger": "int"}
+_DRAG_START = dict(_DRAG, button="int", pointer="str")
+_DRAG_END = dict(_DRAG, cut="bool")
+_GESTURE = {"c": "int", "r": "int", "x": "int", "y": "int", "fingers": "int", "scale": "float", "angle": "float"}
 # Each kind's detail (SPEC §9); a kind not here carries none a program reads.
 _DETAIL = {
-    EVENT_CLICK: {"value": "str", "href": "str", "url": "str", "area": _AREA, "mods": "int", "count": "int"},
+    EVENT_CLICK: {"value": "str", "href": "str", "url": "str", "area": _AREA, "mods": "int", "count": "int", "pointer": "str"},
     # button, c and r only from an 0.8 host's secondary press.
-    EVENT_PRESS: {"button": "int", "area": _AREA, "c": "int", "r": "int", "mods": "int"},
-    EVENT_CONTEXTMENU: {"area": _AREA, "c": "int", "r": "int", "mods": "int"},
+    EVENT_PRESS: {"button": "int", "area": _AREA, "c": "int", "r": "int", "mods": "int", "pointer": "str"},
+    EVENT_CONTEXTMENU: {"area": _AREA, "c": "int", "r": "int", "mods": "int", "pointer": "str"},
     EVENT_AUXCLICK: {
         "button": "int",
         "value": "str",
@@ -826,12 +870,21 @@ _DETAIL = {
     EVENT_FIT: {"r": "int"},
     EVENT_DRAG_START: _DRAG_START,
     EVENT_DRAG: _DRAG,
-    EVENT_DRAG_END: _DRAG,
+    EVENT_DRAG_END: _DRAG_END,
+    EVENT_GESTURE_START: dict(_GESTURE, mods="int", pointer="str"),
+    EVENT_GESTURE: _GESTURE,
+    EVENT_GESTURE_END: _GESTURE,
+    EVENT_WHEEL: {"dx": "float", "dy": "float", "c": "int", "r": "int", "x": "int", "y": "int", "mods": "int", "pointer": "str", "precise": "bool"},
+    EVENT_POINTER: {"pointer": "str"},
     EVENT_HOVER: {"c": "int", "r": "int", "out": "bool"},
     EVENT_VIEW: {"in": {"*": _AREA}, "end": "bool"},
     EVENT_COMMAND: {"name": "str", "key": "str", "text": "str"},
     EVENT_CAPS: _CAPS,
 }
+
+
+_MODS = (EVENT_CLICK, EVENT_PRESS, EVENT_CONTEXTMENU, EVENT_AUXCLICK, EVENT_DRAG_START, EVENT_DRAG, EVENT_DRAG_END, EVENT_GESTURE_START, EVENT_WHEEL)
+_POINTER = (EVENT_CLICK, EVENT_PRESS, EVENT_CONTEXTMENU, EVENT_DRAG_START, EVENT_GESTURE_START, EVENT_WHEEL, EVENT_POINTER)
 
 
 class Event:
@@ -876,9 +929,50 @@ class Event:
     def mods(self):
         """The modifier keys held, as bits (MOD_SHIFT, …); 0 when none was
         (SPEC §9)."""
-        if self.kind not in (EVENT_CLICK, EVENT_PRESS, EVENT_CONTEXTMENU, EVENT_AUXCLICK, EVENT_DRAG_START, EVENT_DRAG, EVENT_DRAG_END):
+        if self.kind not in _MODS:
             return 0
         return self._d.get("mods", 0)
+
+    def pointer(self):
+        """The kind of pointer that made the event (SPEC §9), as it came:
+        "mouse", "pen", "touch", or a later kind, which a program takes as
+        "mouse"; "" where the detail has none, as from the keyboard, and
+        on the events that follow a dragstart or a gesturestart."""
+        if self.kind not in _POINTER:
+            return ""
+        return self._d.get("pointer", "")
+
+    def finger(self):
+        """A touch's drag's finger (SPEC §9.1), the lowest number no finger
+        down held when it touched; None for a mouse's or a pen's drag."""
+        if self.kind not in (EVENT_DRAG_START, EVENT_DRAG, EVENT_DRAG_END):
+            return None
+        return self._d.get("finger")
+
+    def cut(self):
+        """Whether something other than the release or the lift ended the
+        drag (SPEC §9.1): a gesture, a hide, a new document."""
+        return self.kind == EVENT_DRAG_END and self._d.get("cut") is True
+
+    def gesture(self):
+        """A gesture's centre and transform (SPEC §9.8); None where the
+        detail has no cell."""
+        if self.kind not in (EVENT_GESTURE_START, EVENT_GESTURE, EVENT_GESTURE_END):
+            return None
+        d = self._d
+        if d.get("c") is None or d.get("r") is None:
+            return None
+        return Gesture(d["c"], d["r"], d.get("x"), d.get("y"), d.get("scale", 1.0), d.get("angle", 0.0), d.get("fingers", 0))
+
+    def wheel(self):
+        """A wheel's pixels and place (SPEC §9.9); None where the detail
+        has no cell."""
+        if self.kind != EVENT_WHEEL:
+            return None
+        d = self._d
+        if d.get("c") is None or d.get("r") is None:
+            return None
+        return Wheel(d.get("dx", 0.0), d.get("dy", 0.0), d["c"], d["r"], d.get("x"), d.get("y"), d.get("precise", False))
 
     def link(self):
         """(href, url) of a link's click or auxclick; url is None when there

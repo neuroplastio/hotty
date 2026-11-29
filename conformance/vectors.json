@@ -1153,7 +1153,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -1247,7 +1248,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -1442,7 +1444,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -1475,7 +1478,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -1519,7 +1523,8 @@
        "t": "b",
        "detail": {
         "c": 4,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -1736,7 +1741,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -1770,7 +1776,8 @@
        "t": null,
        "detail": {
         "c": 4,
-        "r": 0
+        "r": 0,
+        "cut": true
        }
       }
      ]
@@ -1803,7 +1810,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -1822,7 +1830,8 @@
        "t": null,
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "cut": true
        }
       }
      ]
@@ -1840,7 +1849,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -2227,7 +2237,8 @@
        "detail": {
         "c": 4,
         "r": 0,
-        "x": 1
+        "x": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -2449,7 +2460,8 @@
        "detail": {
         "c": 1,
         "r": 0,
-        "y": 1
+        "y": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -2536,7 +2548,8 @@
        "t": "bad",
        "detail": {
         "c": 1,
-        "r": 2
+        "r": 2,
+        "pointer": "mouse"
        }
       }
      ]
@@ -2607,7 +2620,8 @@
        "t": "card",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -2763,7 +2777,8 @@
        "t": "row",
        "detail": {
         "c": 1,
-        "r": 5
+        "r": 5,
+        "pointer": "mouse"
        }
       }
      ]
@@ -2790,7 +2805,8 @@
          "r": 5,
          "w": 6,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -2873,7 +2889,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -4285,7 +4302,8 @@
        "t": "h",
        "detail": {
         "c": 4,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -5314,7 +5332,8 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -5505,7 +5524,8 @@
          "r": 0,
          "w": 10,
          "h": 1
-        }
+        },
+        "pointer": "touch"
        }
       },
       {
@@ -5514,7 +5534,9 @@
        "t": "h",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
        }
       }
      ]
@@ -5534,7 +5556,8 @@
        "t": "n",
        "detail": {
         "c": 6,
-        "r": 1
+        "r": 1,
+        "finger": 0
        }
       }
      ]
@@ -5554,7 +5577,8 @@
        "t": "h",
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "finger": 0
        }
       }
      ]
@@ -5568,7 +5592,8 @@
        "t": "h",
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "finger": 0
        }
       },
       {
@@ -5581,7 +5606,8 @@
          "r": 0,
          "w": 10,
          "h": 1
-        }
+        },
+        "pointer": "touch"
        }
       }
      ]
@@ -5654,7 +5680,8 @@
          "r": 1,
          "w": 10,
          "h": 1
-        }
+        },
+        "pointer": "touch"
        }
       }
      ]
@@ -11017,7 +11044,7 @@
    ]
   },
   {
-   "name": "click and press report area: the cells the element's border box covers, from the surface's top left cell; a press with no id has none",
+   "name": "click and press report area: the cells the element's border box covers, from the surface's top left cell; a press with no id has no area, only the kind of pointer",
    "steps": [
     {
      "send": {
@@ -11056,7 +11083,8 @@
          "r": 1,
          "w": 3,
          "h": 2
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11075,7 +11103,8 @@
          "r": 1,
          "w": 3,
          "h": 2
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11099,7 +11128,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11117,7 +11147,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11138,7 +11169,9 @@
        "e": "press",
        "s": "x",
        "t": null,
-       "detail": null
+       "detail": {
+        "pointer": "mouse"
+       }
       }
      ]
     },
@@ -11188,7 +11221,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11216,7 +11250,8 @@
          "r": 1,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11234,7 +11269,8 @@
          "r": 1,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11286,7 +11322,8 @@
          "r": 1,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11336,7 +11373,8 @@
          "h": 1
         },
         "c": 4,
-        "r": 1
+        "r": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -11371,7 +11409,8 @@
          "h": 3
         },
         "c": 7,
-        "r": 2
+        "r": 2,
+        "pointer": "mouse"
        }
       }
      ]
@@ -11407,7 +11446,8 @@
         },
         "c": 4,
         "r": 1,
-        "mods": 8
+        "mods": 8,
+        "pointer": "mouse"
        }
       }
      ],
@@ -11455,7 +11495,8 @@
          "h": 1
         },
         "c": 4,
-        "r": 1
+        "r": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -11623,7 +11664,8 @@
          "h": 1
         },
         "c": 4,
-        "r": 1
+        "r": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -11702,7 +11744,8 @@
          "h": 3
         },
         "c": 7,
-        "r": 2
+        "r": 2,
+        "pointer": "mouse"
        }
       }
      ]
@@ -11734,7 +11777,8 @@
          "h": 1
         },
         "c": 1,
-        "r": 4
+        "r": 4,
+        "pointer": "mouse"
        }
       }
      ]
@@ -11790,7 +11834,8 @@
          "r": 4,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -11841,7 +11886,8 @@
          "h": 1
         },
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -11915,7 +11961,8 @@
          "h": 1
         },
         "c": 4,
-        "r": 1
+        "r": 1,
+        "pointer": "touch"
        }
       }
      ]
@@ -11948,7 +11995,8 @@
          "h": 1
         },
         "c": 1,
-        "r": 4
+        "r": 4,
+        "pointer": "touch"
        }
       }
      ]
@@ -11979,7 +12027,8 @@
          "r": 4,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "touch"
        }
       }
      ]
@@ -13264,7 +13313,8 @@
          "r": 4,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -13356,7 +13406,8 @@
          "h": 1
         },
         "c": 9,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -13423,7 +13474,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -13472,7 +13524,8 @@
        "t": "d",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -13579,7 +13632,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -13608,7 +13662,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -13652,7 +13707,8 @@
        "t": "g",
        "detail": {
         "c": 2,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -13910,7 +13966,8 @@
          "r": 4,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ],
@@ -14044,7 +14101,8 @@
          "r": 4,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ],
@@ -14122,7 +14180,8 @@
          "h": 1
         },
         "c": 5,
-        "r": 4
+        "r": 4,
+        "pointer": "mouse"
        }
       }
      ],
@@ -14180,7 +14239,8 @@
        "t": "g",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ],
@@ -14236,7 +14296,8 @@
          "h": 1
         },
         "c": 5,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ],
@@ -14428,7 +14489,8 @@
        "detail": {
         "button": 1,
         "c": 6,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -14570,7 +14632,8 @@
          "r": 1,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       },
       {
@@ -14579,7 +14642,8 @@
        "t": "n",
        "detail": {
         "c": 3,
-        "r": 1
+        "r": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -14628,7 +14692,8 @@
        "detail": {
         "button": 3,
         "c": 1,
-        "r": 2
+        "r": 2,
+        "pointer": "mouse"
        }
       }
      ]
@@ -14700,7 +14765,8 @@
         "button": 1,
         "c": 4,
         "r": 0,
-        "x": 1
+        "x": 1,
+        "pointer": "mouse"
        }
       },
       {
@@ -14777,7 +14843,8 @@
        "detail": {
         "button": 1,
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -14918,7 +14985,8 @@
        "detail": {
         "button": 2,
         "c": 4,
-        "r": 1
+        "r": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -14960,7 +15028,8 @@
          "h": 1
         },
         "c": 13,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -15046,7 +15115,8 @@
          "h": 3
         },
         "c": 4,
-        "r": 1
+        "r": 1,
+        "pointer": "touch"
        }
       }
      ]
@@ -15107,7 +15177,8 @@
          "h": 3
         },
         "c": 4,
-        "r": 1
+        "r": 1,
+        "pointer": "mouse"
        }
       }
      ],
@@ -15168,7 +15239,8 @@
          "h": 1
         },
         "c": 3,
-        "r": 1
+        "r": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -15272,7 +15344,8 @@
          "h": 3
         },
         "c": 18,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -15888,7 +15961,8 @@
          "r": 4,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -15942,7 +16016,8 @@
          "r": 2,
          "w": 2,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16072,7 +16147,8 @@
          "r": 1,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16103,7 +16179,8 @@
          "r": 1,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16143,7 +16220,8 @@
          "r": 1,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16174,7 +16252,8 @@
          "r": 1,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16239,7 +16318,8 @@
          "r": 0,
          "w": 2,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16279,7 +16359,8 @@
          "r": 0,
          "w": 2,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16310,7 +16391,8 @@
          "r": 0,
          "w": 2,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16393,7 +16475,8 @@
          "r": 2,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16424,7 +16507,8 @@
          "r": 2,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16455,7 +16539,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16495,7 +16580,8 @@
          "r": 2,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16535,7 +16621,8 @@
          "r": 2,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16566,7 +16653,8 @@
          "r": 2,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16649,7 +16737,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16707,7 +16796,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16928,7 +17018,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16959,7 +17050,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -16996,7 +17088,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -17033,7 +17126,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -17196,7 +17290,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -17253,7 +17348,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -17285,7 +17381,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -17334,7 +17431,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -17375,7 +17473,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -22495,7 +22594,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -23782,7 +23882,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25449,7 +25550,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25494,7 +25596,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25560,7 +25663,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25777,7 +25881,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25802,7 +25907,8 @@
          "w": 3,
          "h": 1
         },
-        "count": 2
+        "count": 2,
+        "pointer": "mouse"
        }
       }
      ]
@@ -25832,7 +25938,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25857,7 +25964,8 @@
          "w": 3,
          "h": 1
         },
-        "count": 2
+        "count": 2,
+        "pointer": "mouse"
        }
       }
      ]
@@ -25879,7 +25987,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25927,7 +26036,8 @@
        "t": "row",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -25954,7 +26064,8 @@
          "r": 0,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -25969,7 +26080,8 @@
        "t": "row",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -25998,7 +26110,8 @@
          "w": 4,
          "h": 1
         },
-        "count": 2
+        "count": 2,
+        "pointer": "mouse"
        }
       }
      ]
@@ -27074,7 +27187,8 @@
          "r": 0,
          "w": 30,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -27111,7 +27225,8 @@
          "r": 0,
          "w": 30,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -27170,7 +27285,9 @@
        "e": "press",
        "s": "x",
        "t": null,
-       "detail": null
+       "detail": {
+        "pointer": "mouse"
+       }
       }
      ]
     },
@@ -27628,7 +27745,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       },
       {
@@ -27652,7 +27770,8 @@
          "r": 0,
          "w": 3,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -27959,7 +28078,8 @@
        "t": "d",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "mouse"
        }
       }
      ]
@@ -28170,7 +28290,8 @@
          "r": 0,
          "w": 10,
          "h": 1
-        }
+        },
+        "pointer": "touch"
        }
       },
       {
@@ -28179,7 +28300,9 @@
        "t": "h",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
        }
       }
      ]
@@ -28193,7 +28316,8 @@
        "t": "h",
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "finger": 0
        }
       }
      ]
@@ -28536,7 +28660,8 @@
          "r": 1,
          "w": 4,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -28598,7 +28723,8 @@
          "w": 3,
          "h": 2
         },
-        "mods": 1
+        "mods": 1,
+        "pointer": "mouse"
        }
       }
      ]
@@ -28621,7 +28747,8 @@
          "w": 3,
          "h": 2
         },
-        "mods": 3
+        "mods": 3,
+        "pointer": "mouse"
        }
       }
      ]
@@ -28639,7 +28766,8 @@
          "r": 1,
          "w": 3,
          "h": 2
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -28657,7 +28785,8 @@
          "r": 1,
          "w": 3,
          "h": 2
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -30098,6 +30227,1960 @@
       "re": "menu",
       "code": "EINVAL"
      }
+    }
+   ]
+  },
+  {
+   "name": "the pointer event, asked for by the query, comes first before what a press makes, the first time and then only when the kind changes; a move alone, a second press and a wheel of the same kind send none, and a press's and a click's detail carry the kind (SPEC \u00a79)",
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.10"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.10"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=b data-on=\"click\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">b</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "2",
+      "p": "1",
+      "q": "2"
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "b",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "mouse"
+       }
+      },
+      {
+       "e": "press",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "click",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": []
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      1
+     ],
+     "terminal": true,
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "the pointer event follows the kind: a touch sends it at the touch, before the tap's press and click, which carry touch; a mouse's press sends it again, and a touch that scrolls the terminal is a touch too (SPEC \u00a79)",
+   "requires": [
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.10"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.10"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=b data-on=\"click\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">b</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "2",
+      "p": "1",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "click",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "click",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "b",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "mouse"
+       }
+      },
+      {
+       "e": "press",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "click",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "s": "x",
+     "at": [
+      6,
+      1
+     ],
+     "terminal": true,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "each finger drags on its own, beside another's drag, each event with its finger, the lowest no finger down holds: a finger that touches once the first has lifted is 0 again (SPEC \u00a79.1)",
+   "requires": [
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">a</i><i id=a2 data-on=\"drag\" style=\"left:calc(5*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">a2</i><i id=b data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">b</i><i id=b2 data-on=\"drag\" style=\"left:calc(5*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">b2</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      1,
+      2
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      3,
+      2
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "c": 1,
+        "r": 2,
+        "pointer": "touch",
+        "finger": 1
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      5,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": "a2",
+       "detail": {
+        "c": 5,
+        "r": 0,
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      5,
+      2
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": "b2",
+       "detail": {
+        "c": 5,
+        "r": 2,
+        "finger": 1
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "a2",
+       "detail": {
+        "c": 5,
+        "r": 0,
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 2,
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 2,
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "b2",
+       "detail": {
+        "c": 5,
+        "r": 2,
+        "finger": 1
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 2,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 3,
+        "r": 0,
+        "finger": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a second finger that lifts before the slop while another drags is a tap: the host makes its press and its click, and the drag goes on; a finger that would pan beside a drag does nothing, and reaches no terminal (SPEC \u00a79.1)",
+   "requires": [
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=j data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">j</i><i id=j2 data-on=\"drag\" style=\"left:calc(5*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">j2</i><i id=fire data-on=\"click\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">fire</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "p": "1",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": "j",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 5,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "j",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      1,
+      2
+     ],
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": "fire",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 2,
+         "w": 5,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "click",
+       "s": "x",
+       "t": "fire",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 2,
+         "w": 5,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      6,
+      1
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      5,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": "j2",
+       "detail": {
+        "c": 5,
+        "r": 0,
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "j2",
+       "detail": {
+        "c": 5,
+        "r": 0,
+        "finger": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "two fingers on an element with gesture: gesturestart at the centre where both touched once one passes the slop, gesture with the spread's scale and the centre now, a third finger joins and leaves with nothing jumping, gestureend with the last values when fewer than two are left, and nothing more until every finger lifts (SPEC \u00a79.8)",
+   "requires": [
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=g data-on=\"gesture\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(3*var(--hotty-cell-h));touch-action:none\">g</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      2,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      4,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      6,
+      1
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "c": 3,
+        "r": 1,
+        "fingers": 2,
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "angle": 0.0,
+        "c": 4,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 2,
+     "s": "x",
+     "at": [
+      9,
+      1
+     ],
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "angle": 0.0,
+        "c": 6,
+        "r": 1,
+        "fingers": 3
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 2,
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "angle": 0.0,
+        "c": 4,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": [
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "angle": 0.0,
+        "c": 4,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      2,
+      2
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "a gesture's angle is the turn since the start in degrees, clockwise, counted on through it: two fingers turned half a turn at the same spread read 180 (SPEC \u00a79.8)",
+   "requires": [
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=g data-on=\"gesture\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(11*var(--hotty-cell-h));touch-action:none\">g</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "14",
+      "r": "12",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      6,
+      2
+     ],
+     "events": []
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      8,
+      4
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      10,
+      6
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "c": 7,
+        "r": 3,
+        "fingers": 2,
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "angle": 0.0,
+        "c": 8,
+        "r": 4,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      2,
+      6
+     ],
+     "terminal": false
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      6,
+      10
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "angle": 180.0,
+        "c": 4,
+        "r": 8,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": [
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "angle": 180.0,
+        "c": 4,
+        "r": 8,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "a gesture takes over a first finger's drag: its dragend comes with no t, the last cell and cut, before gesturestart, and its lift later makes no click; a second finger that lifts before the slop is a tap, a click, and the drag goes on to its own dragend and click (SPEC \u00a79.1, \u00a79.8)",
+   "requires": [
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=bd data-on=\"drag gesture click\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(3*var(--hotty-cell-h));touch-action:none\">bd</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "c": 1,
+        "r": 1,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      7,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      9,
+      1
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 3,
+        "r": 1,
+        "finger": 0,
+        "cut": true
+       }
+      },
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "c": 5,
+        "r": 1,
+        "fingers": 2,
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "scale": 1.5,
+        "angle": 0.0,
+        "c": 6,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": [
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "scale": 1.5,
+        "angle": 0.0,
+        "c": 6,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": []
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "c": 1,
+        "r": 1,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      7,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": [
+      {
+       "e": "click",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 12,
+         "h": 3
+        },
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      5,
+      1
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "c": 5,
+        "r": 1,
+        "finger": 0
+       }
+      },
+      {
+       "e": "click",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 12,
+         "h": 3
+        },
+        "pointer": "touch"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a touchpad's pinch over an element with gesture is a gesture of two fingers and the mouse's kind, from the platform's begin to its end, with no slop, its centre at the pointer; over any other element it is the host's (SPEC \u00a79.8)",
+   "requires": [
+    "pinch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=cv data-on=\"gesture\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\">cv</i><i id=o style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">o</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pinch": "begin",
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 3,
+        "r": 1,
+        "fingers": 2,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "update",
+     "scale": 1.5,
+     "angle": 0.0,
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 1.5,
+        "angle": 0.0,
+        "c": 3,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "update",
+     "scale": 0.5,
+     "angle": 30.0,
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 0.5,
+        "angle": 30.0,
+        "c": 3,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "end",
+     "events": [
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 0.5,
+        "angle": 30.0,
+        "c": 3,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      2
+     ],
+     "events": []
+    },
+    {
+     "pinch": "begin",
+     "events": []
+    },
+    {
+     "pinch": "update",
+     "scale": 2.0,
+     "angle": 0.0,
+     "events": []
+    },
+    {
+     "pinch": "end",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "a touchpad's pinch pans as it zooms where the platform says how its fingers move: the centre moves with them (SPEC \u00a79.8)",
+   "requires": [
+    "pinch",
+    "pinch-pan"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=cv data-on=\"gesture\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\">cv</i><i id=o style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">o</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pinch": "begin",
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 3,
+        "r": 0,
+        "fingers": 2,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "update",
+     "scale": 2.0,
+     "angle": 0.0,
+     "by": [
+      4,
+      1
+     ],
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 2.0,
+        "angle": 0.0,
+        "c": 7,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "end",
+     "events": [
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 2.0,
+        "angle": 0.0,
+        "c": 7,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a wheel over an element with wheel is its own: nothing scrolls or reaches the terminal, and wheel carries the CSS pixels it would have scrolled, the pointer's cell and step, the modifiers, Ctrl included, the mouse's kind, and whether the device scrolls by pixels; over any other element the wheel is the terminal's (SPEC \u00a79.9)",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=cv data-on=wheel data-steps=\"0 4\" style=\"left:0;top:0;width:calc(10*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\">cv</i><i id=n style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">n</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "10",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      2
+     ],
+     "precise": true,
+     "terminal": false,
+     "events": [
+      {
+       "e": "wheel",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "dx": 0.0,
+        "dy": 2.0,
+        "c": 3,
+        "r": 0,
+        "y": 1,
+        "pointer": "mouse",
+        "precise": true
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      -1
+     ],
+     "precise": false,
+     "terminal": false,
+     "events": [
+      {
+       "e": "wheel",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "dx": 0.0,
+        "dy": -1.0,
+        "c": 3,
+        "r": 0,
+        "y": 1,
+        "pointer": "mouse",
+        "precise": false
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      2,
+      0
+     ],
+     "precise": true,
+     "terminal": false,
+     "events": [
+      {
+       "e": "wheel",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "dx": 2.0,
+        "dy": 0.0,
+        "c": 3,
+        "r": 0,
+        "y": 1,
+        "pointer": "mouse",
+        "precise": true
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      1
+     ],
+     "precise": true,
+     "keys": [
+      "ctrl"
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "wheel",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "dx": 0.0,
+        "dy": 1.0,
+        "c": 3,
+        "r": 0,
+        "y": 1,
+        "mods": 4,
+        "pointer": "mouse",
+        "precise": true
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      2
+     ],
+     "events": []
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      1
+     ],
+     "terminal": true,
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "a first move as far across as down drags where the touch-action allows no pan along either axis, and pans where it allows one (SPEC \u00a79.1)",
+   "requires": [
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}div,i{position:absolute;display:block}div{top:0;width:calc(8*var(--hotty-cell-w));height:calc(4*var(--hotty-cell-w))}</style><div id=cv data-on=drag style=\"left:0;touch-action:none\"><i id=a style=\"left:calc(1*var(--hotty-cell-w));top:calc(0.25*var(--hotty-cell-w));width:var(--hotty-cell-w);height:var(--hotty-cell-w);pointer-events:none\"></i><i id=b style=\"left:calc(3*var(--hotty-cell-w));top:calc(2.25*var(--hotty-cell-w));width:var(--hotty-cell-w);height:var(--hotty-cell-w);pointer-events:none\"></i></div><div id=pn data-on=drag style=\"left:calc(9*var(--hotty-cell-w));touch-action:pan-y\"><i id=a2 style=\"left:calc(1*var(--hotty-cell-w));top:calc(0.25*var(--hotty-cell-w));width:var(--hotty-cell-w);height:var(--hotty-cell-w);pointer-events:none\"></i><i id=b2 style=\"left:calc(3*var(--hotty-cell-w));top:calc(2.25*var(--hotty-cell-w));width:var(--hotty-cell-w);height:var(--hotty-cell-w);pointer-events:none\"></i></div>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "18",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": "b",
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 3,
+        "r": 1,
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": "a2",
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": "b2",
+     "terminal": true,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "in a 0.9 session the events are 0.9's: no pointer event and no kind in a press's or a click's detail, and wheel in data-on is not read, so the wheel goes on to the terminal (SPEC \u00a715; HOST.md \u00a75)",
+   "requires": [
+    "speaks-0.9"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.9"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.9"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=b data-on=\"click\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">b</i><i id=cv data-on=\"wheel gesture\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(1*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">cv</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "2",
+      "p": "1",
+      "q": "2"
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "b",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "click",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        }
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "cv",
+     "events": []
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      1
+     ],
+     "terminal": true,
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "in a 0.9 session a touch's drag is 0.9's: no finger in its events, and a second finger ends it, with no t and no cut (SPEC \u00a715; HOST.md \u00a75)",
+   "requires": [
+    "speaks-0.9",
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.9"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.9"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">a</i><i id=a2 data-on=\"drag\" style=\"left:calc(5*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">a2</i><i id=b data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">b</i><i id=b2 data-on=\"drag\" style=\"left:calc(5*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">b2</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      1,
+      2
+     ],
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 3,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      3,
+      2
+     ],
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": []
     }
    ]
   }
@@ -36476,6 +38559,488 @@
       "re": "q"
      },
      "caps": null
+    }
+   ]
+  },
+  {
+   "name": "pointer is the kind of pointer, as it came, on a click, a press, a contextmenu and a dragstart, and none from the keyboard or on what follows a dragstart; finger is a touch's drag's, 0 a finger like any other, and none for a mouse's; cut is true on a dragend no release made, and false where absent (SPEC \u00a79, \u00a79.1)",
+   "seqs": [
+    "\u001b]7279;a=ev:s=g:e=click:t=ok;gqRhcmVhhKFjAKFyAKF3BKFoAadwb2ludGVypXRvdWNo\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=click:t=ok;gaRhcmVhhKFjAKFyAKF3BKFoAQ==\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=press:t=ok;gqRhcmVhhKFjAKFyAKF3BKFoAadwb2ludGVypW1vdXNl\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=contextmenu:t=row;hKRhcmVhhKFjAKFyAqF3CaFoAaFjA6FyAqdwb2ludGVyo3Blbg==\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=click:t=ok;gqRhcmVhhKFjAKFyAKF3BKFoAadwb2ludGVypmVyYXNlcg==\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=dragstart:t=fa;hKFjAaFyAKdwb2ludGVypXRvdWNopmZpbmdlcgE=\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=drag:t=fb;g6FjBaFyAKZmaW5nZXIA\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=dragend;hKFjA6FyAaZmaW5nZXIAo2N1dMM=\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=dragend:t=fb;gqFjBaFyAA==\u001b\\"
+   ],
+   "bodies": [
+    {
+     "area": {
+      "c": 0,
+      "r": 0,
+      "w": 4,
+      "h": 1
+     },
+     "pointer": "touch"
+    },
+    {
+     "area": {
+      "c": 0,
+      "r": 0,
+      "w": 4,
+      "h": 1
+     }
+    },
+    {
+     "area": {
+      "c": 0,
+      "r": 0,
+      "w": 4,
+      "h": 1
+     },
+     "pointer": "mouse"
+    },
+    {
+     "area": {
+      "c": 0,
+      "r": 2,
+      "w": 9,
+      "h": 1
+     },
+     "c": 3,
+     "r": 2,
+     "pointer": "pen"
+    },
+    {
+     "area": {
+      "c": 0,
+      "r": 0,
+      "w": 4,
+      "h": 1
+     },
+     "pointer": "eraser"
+    },
+    {
+     "c": 1,
+     "r": 0,
+     "pointer": "touch",
+     "finger": 1
+    },
+    {
+     "c": 5,
+     "r": 0,
+     "finger": 0
+    },
+    {
+     "c": 3,
+     "r": 1,
+     "finger": 0,
+     "cut": true
+    },
+    {
+     "c": 5,
+     "r": 0
+    }
+   ],
+   "results": [
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "click",
+      "t": "ok"
+     },
+     "event": {
+      "kind": "click",
+      "target": "ok",
+      "pointer": "touch",
+      "finger": null,
+      "cut": false
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "click",
+      "t": "ok"
+     },
+     "event": {
+      "kind": "click",
+      "target": "ok",
+      "pointer": ""
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "press",
+      "t": "ok"
+     },
+     "event": {
+      "kind": "press",
+      "pointer": "mouse"
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "contextmenu",
+      "t": "row"
+     },
+     "event": {
+      "kind": "contextmenu",
+      "pointer": "pen",
+      "c": 3,
+      "r": 2
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "click",
+      "t": "ok"
+     },
+     "event": {
+      "kind": "click",
+      "pointer": "eraser"
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "dragstart",
+      "t": "fa"
+     },
+     "event": {
+      "kind": "dragstart",
+      "target": "fa",
+      "drag": {
+       "c": 1,
+       "r": 0
+      },
+      "pointer": "touch",
+      "finger": 1,
+      "button": 0
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "drag",
+      "t": "fb"
+     },
+     "event": {
+      "kind": "drag",
+      "target": "fb",
+      "drag": {
+       "c": 5,
+       "r": 0
+      },
+      "pointer": "",
+      "finger": 0
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "dragend"
+     },
+     "event": {
+      "kind": "dragend",
+      "target": "",
+      "drag": {
+       "c": 3,
+       "r": 1
+      },
+      "finger": 0,
+      "cut": true
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "dragend",
+      "t": "fb"
+     },
+     "event": {
+      "kind": "dragend",
+      "target": "fb",
+      "drag": {
+       "c": 5,
+       "r": 0
+      },
+      "finger": null,
+      "cut": false
+     }
+    }
+   ]
+  },
+  {
+   "name": "a gesture's events carry the centre's cell and step, the fingers down, and from gesture on the scale and the angle as floats, 1 and 0 where gesturestart has none; gesturestart carries the kind and the modifiers; a scale that is no float makes the body undecodable, and the event carries no gesture (SPEC \u00a73.3, \u00a79.8)",
+   "seqs": [
+    "\u001b]7279;a=ev:s=g:e=gesturestart:t=map;h6FjBaFyAadmaW5nZXJzAqRtb2RzBKdwb2ludGVypXRvdWNooXgDoXkB\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=gesture:t=map;haVzY2FsZcs/+AAAAAAAAKVhbmdsZcvANoAAAAAAAKFjBqFyAadmaW5nZXJzAw==\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=gestureend:t=map;haVzY2FsZcs/4AAAAAAAAKVhbmdsZctAgOAAAAAAAKFjBqFyAadmaW5nZXJzAg==\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=gesture:t=map;haVzY2FsZQKlYW5nbGXLAAAAAAAAAAChYwahcgGnZmluZ2VycwI=\u001b\\"
+   ],
+   "bodies": [
+    {
+     "c": 5,
+     "r": 1,
+     "fingers": 2,
+     "mods": 4,
+     "pointer": "touch",
+     "x": 3,
+     "y": 1
+    },
+    {
+     "scale": 1.5,
+     "angle": -22.5,
+     "c": 6,
+     "r": 1,
+     "fingers": 3
+    },
+    {
+     "scale": 0.5,
+     "angle": 540.0,
+     "c": 6,
+     "r": 1,
+     "fingers": 2
+    },
+    {
+     "scale": 2,
+     "angle": 0.0,
+     "c": 6,
+     "r": 1,
+     "fingers": 2
+    }
+   ],
+   "results": [
+    "complete",
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "gesturestart",
+      "t": "map"
+     },
+     "event": {
+      "kind": "gesturestart",
+      "target": "map",
+      "mods": 4,
+      "pointer": "touch",
+      "gesture": {
+       "c": 5,
+       "r": 1,
+       "x": 3,
+       "y": 1,
+       "scale": 1.0,
+       "angle": 0.0,
+       "fingers": 2
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "gesture",
+      "t": "map"
+     },
+     "event": {
+      "kind": "gesture",
+      "target": "map",
+      "mods": 0,
+      "pointer": "",
+      "gesture": {
+       "c": 6,
+       "r": 1,
+       "x": null,
+       "y": null,
+       "scale": 1.5,
+       "angle": -22.5,
+       "fingers": 3
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "gestureend",
+      "t": "map"
+     },
+     "event": {
+      "kind": "gestureend",
+      "target": "map",
+      "gesture": {
+       "c": 6,
+       "r": 1,
+       "scale": 0.5,
+       "angle": 540.0,
+       "fingers": 2
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "gesture",
+      "t": "map"
+     },
+     "event": {
+      "kind": "gesture",
+      "target": "map",
+      "gesture": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "a wheel carries the CSS pixels as floats, the pointer's cell and step, the modifiers, the kind and precise, false where absent; the pointer event belongs to no surface and carries the kind; a dy that is no float makes the body undecodable (SPEC \u00a73.3, \u00a79, \u00a79.9)",
+   "seqs": [
+    "\u001b]7279;a=ev:s=g:e=wheel:t=cv;iKJkeMsAAAAAAAAAAKJkecvAREAAAAAAAKFjA6FyAKF5AaRtb2RzBKdwb2ludGVypW1vdXNlp3ByZWNpc2XD\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=wheel:t=cv;haJkeMtAIIAAAAAAAKJkecsAAAAAAAAAAKFjAaFyAadwb2ludGVypW1vdXNl\u001b\\",
+    "\u001b]7279;a=ev:e=pointer;gadwb2ludGVypXRvdWNo\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=wheel:t=cv;hqJkeMsAAAAAAAAAAKJkeQOhYwGhcgGncG9pbnRlcqVtb3VzZadwcmVjaXNlwg==\u001b\\"
+   ],
+   "bodies": [
+    {
+     "dx": 0.0,
+     "dy": -40.5,
+     "c": 3,
+     "r": 0,
+     "y": 1,
+     "mods": 4,
+     "pointer": "mouse",
+     "precise": true
+    },
+    {
+     "dx": 8.25,
+     "dy": 0.0,
+     "c": 1,
+     "r": 1,
+     "pointer": "mouse"
+    },
+    {
+     "pointer": "touch"
+    },
+    {
+     "dx": 0.0,
+     "dy": 3,
+     "c": 1,
+     "r": 1,
+     "pointer": "mouse",
+     "precise": false
+    }
+   ],
+   "results": [
+    "complete",
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "wheel",
+      "t": "cv"
+     },
+     "event": {
+      "kind": "wheel",
+      "target": "cv",
+      "mods": 4,
+      "pointer": "mouse",
+      "wheel": {
+       "dx": 0.0,
+       "dy": -40.5,
+       "c": 3,
+       "r": 0,
+       "x": null,
+       "y": 1,
+       "precise": true
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "wheel",
+      "t": "cv"
+     },
+     "event": {
+      "kind": "wheel",
+      "target": "cv",
+      "mods": 0,
+      "wheel": {
+       "dx": 8.25,
+       "dy": 0.0,
+       "c": 1,
+       "r": 1,
+       "x": null,
+       "y": null,
+       "precise": false
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "e": "pointer"
+     },
+     "event": {
+      "surface": null,
+      "kind": "pointer",
+      "target": "",
+      "pointer": "touch"
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "wheel",
+      "t": "cv"
+     },
+     "event": {
+      "kind": "wheel",
+      "target": "cv",
+      "wheel": null,
+      "pointer": ""
+     }
     }
    ]
   }

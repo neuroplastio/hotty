@@ -44,7 +44,8 @@ with `UseNumber`, Rust's `serde_json` (`is_f64`), and JavaScript's
 `JSON.parse` with a reviver that reads the source text.
 
 Each vector starts on a fresh host, with `mod` `ctrl` and the default
-edit shortcuts (SPEC §10.2, §10.4), whatever its platform. A vector with
+edit shortcuts (SPEC §10.2, §10.4), whatever its platform, speaking this
+file's version until a query in the vector answers in another. A vector with
 `"requires"` applies only to a host that has what it names, and others skip
 it. A list names several, all required:
 - a feature (SPEC §4): `"passthrough"` (§9.3), `"hover"` (§9.4),
@@ -61,6 +62,10 @@ it. A list names several, all required:
   §9, *The menu key*);
 - `"control-click"`, a host whose platform makes Control with the primary
   button a context click (macOS, SPEC §9);
+- `"pinch"`, a host whose platform reports a touchpad's pinch and turn
+  (SPEC §9.8), whose runner makes one (Pinch, below); `"pinch-pan"`, one
+  whose platform also says how the pinch's fingers move (GTK's does,
+  AppKit's does not);
 - `"paste-field"`, a host whose terminal's paste reaches the text field
   that has the keyboard (SPEC §11), a middle press's included. A browser
   host may not (HOST.md §3.2);
@@ -82,7 +87,7 @@ it. A list names several, all required:
   out, an SDK's test host (SDK.md §4.4), skips it. Nor do test hosts keep a
   history, so they skip `"undo"`.
 
-Its steps come in seven kinds.
+Its steps come in eight kinds.
 
 **Send** `{ "send": {control}, "payload": text?, "payload_b64": str?, "body":
 value?, "reply": …, "events": … }`: the command goes to the host as the
@@ -162,7 +167,13 @@ checked).
   a list of such moves, `[[c, r], …]`, made in order within that one
   gesture, each sent as events of its own that move in its direction,
   with no end of the gesture between them: a swipe that opens across and
-  turns down, or one turned back.
+  turns down, or one turned back. `"precise"`: `true` sends it as a
+  device that scrolls by pixels does, a touchpad's, `by` in a cell's
+  pixels; `false` as a notched wheel's lines, a row's height down and a
+  column's width across each (SPEC §9.9), as a browser's `WheelEvent` in
+  `DOM_DELTA_LINE`, or what makes those lines on a platform whose notch is
+  several; the host is told which, or guesses from what it is sent as it
+  would from the device. Absent: the runner's choice.
 - `"leave"` takes the pointer out of the terminal's window.
 - `"keys"`: the modifier keys held during the step (`shift`, `ctrl`, `alt`,
   `super`); none when absent.
@@ -194,17 +205,34 @@ checked).
   null`: the event names no element, SPEC §9), and `detail`, when present, with its body,
   decoded: equal as values, each of its type (Numbers, above), and `null`
   when the event has none. Absent: events are not checked.
+  - **Per frame.** How many frames a step spans is the runner's, so a run
+    of `gesture` events of one surface and `t`, with no other event
+    between them, is compared as its last, and a run of `wheel` events of
+    one surface, `t`, `mods` and `precise` as one, its `dx` and its `dy`
+    summed and the rest its last's.
+  - **A wheel's pixels** are written in cells, as a wheel step's `by` is: a
+    runner compares a `wheel`'s `dx` with the vector's times the host's
+    `cellcss` `w`, and its `dy` times `h` (SPEC §4).
+  - **Floats** in a detail (a gesture's `scale` and `angle`, a wheel's
+    `dx` and `dy`) match within 1% of the vector's value, or 0.01 of it
+    where it is under 1: a host may round them, and fingers move by
+    device pixels.
 
-**Touch** `{ "touch": "down" | "move" | "hold" | "up", "s": surface, "at": …,
-"keys": [ … ], "terminal": …, "mouse": …, "events": [ … ] }`: one finger,
-as the user would touch the terminal (SPEC §9.1, §9.6, §16). `"down"`
-touches surface `s` at `at`, a cell `[c, r]` as for a pointer step, or,
-without `s`, the cells: the screen's cell `[c, r]`, counted from 0 at its
-top left. `"move"` moves the finger to
+**Touch** `{ "touch": "down" | "move" | "hold" | "up", "finger": n, "s":
+surface, "at": …, "keys": [ … ], "terminal": …, "mouse": …, "events": [ …
+] }`: a finger, as the user would touch the terminal (SPEC §9.1, §9.6,
+§9.8, §16). `"finger"` says which, a label of the vector's own, 0 when
+absent: a `"down"` with a label no finger down has touches with another
+finger, and the others stay where they are. The host numbers its fingers
+itself (SPEC §9.1), which the events show. `"down"`
+touches surface `s` at `at`, an element's id or a cell `[c, r]` as for a
+pointer step, or, without `s`, the cells: the screen's cell `[c, r]`,
+counted from 0 at its top left. `"move"` moves the finger to
 `at`, in moves of a runner's choosing, along the straight line from where
-it was, so it passes the host's tap slop in that line's direction (the
-vectors move along a row or a column, so where the finger enters an
-element does not depend on those moves); `"up"`
+it was, so it passes the host's tap slop in that line's direction, a move
+as far across as down staying exactly so (the
+vectors end a move that enters an element in the cell where it enters,
+so what is reported does not depend on those moves); `"up"`
 lifts it. `"hold"` keeps the finger down where it is until the host takes
 the touch as a long press (SPEC §9.1); the events the long press makes are
 its `"events"`. A runner holds for its host's long-press time, or tells the
@@ -220,6 +248,17 @@ mouse's primary button for the step (§9.6), each `[kind, c, r]`, `kind`
 depends on the runner's moves, so a runner compares the two lists keeping
 only the last move of each run of moves in each. `"events"` as for a
 pointer step: what the step makes the host send.
+
+**Pinch** `{ "pinch": "begin" | "update" | "end", "scale": n, "angle": n,
+"by": [c, r], "keys": [ … ], "events": [ … ] }`: a touchpad's pinch where
+the pointer is, in a vector that requires `"pinch"` (SPEC §9.8, §16).
+`"begin"` and `"end"` begin and end it, as the platform's pinch does.
+`"update"` moves its fingers until the transform since the begin is
+`scale` and `angle` (degrees, clockwise), and, in a vector that requires
+`"pinch-pan"`, their centre `by` columns and rows from where it began,
+`[0, 0]` when absent. A runner gives the host what the platform would: a
+magnification and a rotation for AppKit, the scale, the angle and the
+deltas of GTK's touchpad pinch. `"events"` as for a pointer step.
 
 **Key** `{ "key": name, "keys": [ … ], "terminal": …, "events": [ … ] }`: a
 key pressed and released where the keyboard is (SPEC §10): on the surface
@@ -266,7 +305,13 @@ a terminal does on these.
 
 The documents of pointer steps size their elements in cells
 (`--hotty-cell-w`, `--hotty-cell-h`, SPEC §8), and point at centres that lie
-well inside a cell, so the cell reported is the same on every host. Wheels
+well inside a cell, so the cell reported is the same on every host. A
+vector that needs a move as far across as down sizes its marks in cells'
+widths alone, and the rows it reports then hold for a cell between 1.4
+and 2.7 times as high as it is wide, as monospace fonts are. A gesture's
+values come from where fingers end, in cell centres, so they hold
+whatever the cell's shape; a step whose values would not leaves its
+`"events"` out. Wheels
 and keys scroll a document to an end, or to the one snap position any step
 of theirs comes to rest on (SPEC §5.3), or bring an element into view where
 any alignment ends at the same offset, never by a distance: how far a
@@ -339,7 +384,9 @@ in order:
   `value`, `checked`, `rev`, `sel` as a list of two, `fields` as a list of `[name, value]`, `mods`, `link`
   with `href` and `url`, `fit_rows`, `drag` with `c`, `r`, `x`, `y`, `tx`
   and `ty`, `hover` with `c`, `r` and `out`, `area`, `count`, `button` (0 for a press whose detail has none, `null` for an `auxclick`'s), `c` and `r`
-  of a press, `view` with
+  of a press, `pointer` (`""` where the event has none), `finger`, `cut`,
+  `gesture` with `c`, `r`, `x`, `y`, `scale`, `angle` and `fingers`,
+  `wheel` with `dx`, `dy`, `c`, `r`, `x`, `y` and `precise`, `view` with
   `areas` and `at_end`, `command` with `name`, `key`, `text` and
   `has_text`);
 - `changed`: a `caps` event's `Changed`, with `fields` the names of

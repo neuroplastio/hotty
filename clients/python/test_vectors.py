@@ -233,6 +233,8 @@ def event_view(e):
     area = e.area()
     view = e.view()
     cmd = e.command()
+    g = e.gesture()
+    w = e.wheel()
     return {
         "command": {"name": cmd.name, "key": cmd.key, "text": cmd.text, "has_text": cmd.has_text} if cmd else None,
         "surface": e.surface,
@@ -253,6 +255,11 @@ def event_view(e):
         "button": e.button(),
         "c": e.c(),
         "r": e.r(),
+        "pointer": e.pointer(),
+        "finger": e.finger(),
+        "cut": e.cut(),
+        "gesture": {"c": g.c, "r": g.r, "x": g.x, "y": g.y, "scale": g.scale, "angle": g.angle, "fingers": g.fingers} if g else None,
+        "wheel": {"dx": w.dx, "dy": w.dy, "c": w.c, "r": w.r, "x": w.x, "y": w.y, "precise": w.precise} if w else None,
         "view": {
             "areas": {k: {"c": a.c, "r": a.r, "w": a.w, "h": a.h} for k, a in view.areas.items()},
             "at_end": view.at_end,
