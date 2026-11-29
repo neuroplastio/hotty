@@ -1502,7 +1502,11 @@ the program asked for it, and as often as this table says:
   `pointer` when the user presses, touches or scrolls anywhere in the
   program's screen, over its surfaces and its cells alike, with another
   kind than the one the program last heard of, or for the first time in
-  the session.
+  the session. Each query starts the session's again: the next input
+  sends `pointer` whatever kind the program heard before it, since a new
+  query is often a new program.
+  - **A detached surface** sends nothing (§5.5), `pointer` included:
+    input over it is not the program's.
   - **First.** It comes before everything the input itself makes: a
     `press`, a mouse report in the cells, a `wheel`.
   - **Input the terminal keeps counts too:** a touch that scrolls the
@@ -2177,8 +2181,9 @@ only the terminal's wheel, a cell at a time (§5.3).
     element with `data-steps`, `"x": int` and `"y": int`, its step there,
     measured against the element's box as a drag's are.
   - `mods`: the modifier keys held (§9).
-  - `pointer`: the kind (§9), `"mouse"` for a wheel and a touchpad.
-  - `precise`: `true` where the device scrolls by pixels, a touchpad or a
+  - `pointer`: the kind (§9), always `"mouse"`, for a wheel and a
+    touchpad alike.
+  - `precise`, always sent: `true` where the device scrolls by pixels, a touchpad or a
     mouse whose wheel turns freely, and `false` for a wheel's notches. A
     host that is not told guesses, as pages in a browser do, and keeps a
     gesture's first guess to its end, so that a canvas that zooms on

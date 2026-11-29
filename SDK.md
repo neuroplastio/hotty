@@ -629,7 +629,7 @@ carries, each absent when the event does not carry it:
 | `Pointer` | `pointer`: the kind of pointer that made the event (§3.1, SPEC.md §9), as it came, a later kind included; empty when absent: from the keyboard, and in a 0.9 session (§3.8) | `click`, `press`, `contextmenu`, `dragstart`, `gesturestart`, `wheel`, `pointer` |
 | `Finger` | `finger`: a touch's drag's finger, the lowest number no finger down held when it touched (SPEC.md §9.1); none for a mouse's or a pen's drag (−1 where the language has no absent int, since 0 is the first finger) | `dragstart`, `drag`, `dragend` |
 | `Cut` | `cut`: true when something other than the release or the lift ended the drag, a gesture among them (SPEC.md §9.1); false when absent | `dragend` |
-| `Gesture` | `C` and `R`, the centre's cell; `X` and `Y`, its steps, each absent when the detail has none; `Scale` and `Angle`, 1 and 0 when absent, as at the start; `Fingers`, how many are down (SPEC.md §9.8). Absent when the detail has no `c` or `r` | `gesturestart`, `gesture`, `gestureend` |
+| `Gesture` | `C` and `R`, the centre's cell; `X` and `Y`, its steps, each absent when the detail has none; `Scale` and `Angle`, 1 and 0 when absent, as at the start; `Fingers`, how many are down, 0 when absent (SPEC.md §9.8). Absent when the detail has no `c` or `r` | `gesturestart`, `gesture`, `gestureend` |
 | `Wheel` | `DX` and `DY`, the CSS pixels, 0 when absent; `C` and `R`, the pointer's cell; `X` and `Y`, its steps, each absent when the detail has none; `Precise`, false when absent (SPEC.md §9.9). Absent when the detail has no `c` or `r` | `wheel` |
 | `Link` | `href`, and `url` if present | `click` or `auxclick` on a link |
 | `FitRows` | `r` | `fit` |
@@ -1036,7 +1036,11 @@ A host that runs inside a test, so that a program's tests need no terminal.
   dragging with any button, dragging with several fingers, each with its
   `finger`, a gesture, a wheel over an element with `wheel`, a change of
   the pointer's kind, and any event the test makes up, each with the
-  `pointer` the test gives.
+  `pointer` the test gives (a wheel's always `"mouse"`). As with a drag,
+  it measures nothing: the test gives a wheel's or a gesture's cell and
+  its step, and the host clamps the step to the element's `data-steps`.
+  A click a drag makes by ending on its own element carries the drag's
+  kind.
 - **Inspection.** The test reads each surface: its document, an element's
   attributes and text, the focused element, whether it is detached, and
   where it is placed. It also reads the touch areas the program sent for
