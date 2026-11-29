@@ -8,6 +8,121 @@ path: changes
 
 # Changes
 
+## 0.10
+
+Unreleased.
+
+hotty's 0.10 hosts and SDKs speak 0.9 too, and no longer 0.8 (SPEC.md
+§15), so versions meet as follows (§4, §14):
+- a 0.9 program on a 0.10 host that speaks 0.9 is answered in 0.9, and
+  hears 0.9's events from then on: no `pointer` event, no `pointer`,
+  `finger` or `cut` in a detail, no `gesture` or `wheel` read from
+  `data-on`, and a touch's drag that a second finger ends (HOST.md §5).
+  Its surfaces' media features follow the device, as in every session;
+- a 0.10 program, whose query lists `0.9,0.10`, on a 0.9 host is
+  answered in 0.9, and hears none of 0.10's events there (SDK.md §3.8);
+- an 0.8 program meets a 0.10 host at `EVERSION`, as a host or a program
+  that speaks only 0.10 meets a 0.9 one, and the program falls back.
+
+Versions compare as numbers: 0.10 is after 0.9 (SPEC.md §4).
+
+### What changed
+
+- **The media features follow the device that draws** (SPEC.md §8;
+  HOST.md §4.2). `pointer`, `any-pointer`, `hover` and `any-hover` are the
+  drawing host's device's, in every session, and a change draws every
+  surface again, as `prefers-color-scheme` does. The program hears
+  nothing: `@media (pointer: coarse)` makes a phone's targets big with no
+  code of the program's.
+- **The kind of pointer** (SPEC.md §9). A `click`, `press`,
+  `contextmenu`, `dragstart`, `gesturestart` and `wheel` carry
+  `"pointer"`: `"mouse"`, `"pen"` or `"touch"`, Pointer Events' names; a
+  touchpad is `"mouse"`. None from the keyboard. A program takes a kind it
+  does not know as `"mouse"`.
+  - **`pointer`, an event of the terminal,** asked for by the query, says
+    the user pressed, touched or scrolled with another kind than the
+    program last heard of, before what the input makes. A move alone
+    sends none. A multiplexer sends each pane's own.
+- **A drag per finger** (SPEC.md §9.1). A finger that touches while
+  others drag or are undecided is decided on its own: it drags, taps or
+  long-presses, and never pans. Each touch drag's events carry `finger`,
+  the lowest number no finger down holds. A tap among fingers is a press
+  and a click the host makes. Once a finger pans, the rest are the
+  host's, as before.
+- **`cut`** on a `dragend` that something other than the release ended:
+  a gesture, a hide, a new document, a lost pointer (SPEC.md §9.1).
+- **Gestures** (SPEC.md §9.8). `gesture` in `data-on` makes two fingers
+  on the element a gesture: `gesturestart`, then `gesture` at most once a
+  frame with `scale`, `angle` (degrees, clockwise, counted on) and the
+  centre's cell and step, then `gestureend`. It takes over a first
+  finger's drag (with `cut`) or pan; a quick second finger is a tap; a
+  third joins. Over such an element a pinch is not the host's. A
+  touchpad's pinch over it is the same gesture, `"pointer": "mouse"`,
+  its centre moving where the platform says.
+- **The wheel for an element that asks** (SPEC.md §9.9). `wheel` in
+  `data-on` makes the wheel over the element its own: nothing scrolls,
+  and `wheel` carries `dx` and `dy` in CSS pixels, the pointer's cell and
+  step, `mods` (Ctrl included), `pointer`, and `precise`, whether the
+  device scrolls by pixels or by notches. Summed, at most one a frame.
+- **A tie drags where no pan is allowed** (SPEC.md §9.1): a first move
+  as far across as down pans only where the `touch-action` allows a pan
+  along an axis, and drags under `none`.
+- **A host may bounce and coast** (SPEC.md §5.3): a precise scroll past
+  an edge springs back, and a fling coasts, honouring
+  `overscroll-behavior` and reduced motion. The program hears nothing of
+  the bounce.
+
+### Upgrading from 0.9
+
+**A program:**
+- Ask for `v=0.10`, or `v=0.9,0.10` to speak both. Compare versions as
+  numbers.
+- Read `pointer` where it adapts to the device, and the `pointer` event
+  in the cells; take an unknown kind, and none, as the mouse. A press
+  with no `t` now has a detail, its `pointer`.
+- Key touch drags by `s` and `finger`, not by the surface alone: two
+  fingers may drag at once, on one element or two. Drop what a `dragend`
+  with `cut` ended.
+- Take pinches, turns and two-finger pans with `gesture`, and the wheel
+  in pixels with `wheel`. For a 0.9 host as well, offer another way to
+  zoom and pan.
+- Style for touch with `pointer` and `hover` media queries: no capability
+  says it.
+- Size what follows the cell from each `caps`: `cellcss` may change in a
+  session (SDK.md §4.8).
+
+**An SDK:**
+- `Version` is `"0.10"`, `Versions` `["0.9", "0.10"]`, and the copy of
+  the vectors moves with them (SDK.md Appendix I). An 0.8 host is no
+  longer one it takes.
+- Read the new kinds and fields: `Pointer`, `Finger`, `Cut`, `Gesture`,
+  `Wheel`, and the `PointerMouse`, `PointerPen` and `PointerTouch` names
+  (SDK.md §3.1, §3.9). The decode vectors check them.
+- The test host plays fingers, gestures, wheels and a kind (SDK.md
+  §4.4), and skips the `speaks-0.9` vectors where it speaks 0.10 only.
+
+**A host:**
+- Speak 0.10, and a host that also speaks 0.9 answers a 0.9 program in
+  0.9 with 0.9's events and `data-on` (HOST.md §5). An 0.8 program is
+  answered with `EVERSION`.
+- Match the media features to the device that draws, and draw again when
+  its pointers change (HOST.md §4.2).
+- Send `pointer` in the details and the `pointer` event; take each
+  finger on its own with `finger`; recognise gestures, a touchpad's pinch
+  included; take the wheel for `wheel`, with `precise`; send `cut`;
+  break a tie as §9.1 now has it.
+- Let §16's test interface touch with several fingers, pinch a touchpad
+  where the platform has one, and turn the wheel by pixels or by notches.
+  The runner declares `pinch` and `pinch-pan` where it has them, and
+  follows the vectors' new steps (conformance/README.md).
+- A bounce and a coast are optional, and say nothing.
+
+**A multiplexer:**
+- One that passes hotty through sends each pane's program its own
+  `pointer` event, for input in the pane's part of the terminal that
+  shows it (SPEC.md §9, §16). A surface it relays to two terminals matches
+  each one's device there, with nothing for it to do.
+
 ## 0.9
 
 Released on 2026-11-23.
