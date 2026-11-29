@@ -2084,7 +2084,8 @@ The names and the values are those of Safari's `GestureEvent`.
     is as §9.1 has it.
   - `gesture`, each time the transform changes, at most one a frame.
   - `gestureend`, once, when fewer than two fingers are left, or when
-    something ends it early: what ends a drag early (§9.1), but a gesture.
+    what ends a drag early (§9.1) ends the gesture too: its placement
+    going away, a new document, or the host losing a finger.
 - **The detail.**
   - `gesturestart`: `{"c": int, "r": int, "fingers": int, "mods": int,
     "pointer": str}`. `c` and `r` are the cell under the fingers' centre
