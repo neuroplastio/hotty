@@ -38,7 +38,7 @@ For lower-level protocol access or lightweight CLI commands, [**hotty-go**](http
 go get neuroplast.io/hotty-go@v0.10.0
 ```
 
-See the [hotty-go README](https://github.com/neuroplastio/hotty-go#readme).
+See the [hotty-go README](https://github.com/neuroplastio/hotty-go).
 
 ## TypeScript
 
