@@ -595,11 +595,12 @@ ESC ] 7279 ; a=place:s=<name>:c=<cols>[:r=<rows>|auto][:x=<col>][:y=<row>][:w=<c
     a scrollbar takes pixels inside the rectangle, never cells: the
     footprint stays the program's.
   - The user scrolls it with a wheel, a touchpad or a touch drag over its
-    window that drags no element (§9.1), and, while the surface has the
-    keyboard (§10), with the keys a browser scrolls with and those the
-    keymap binds to a scroll action (§10.2, *Keymaps*: the focused
-    element's, or with nothing focused the body's), but not those it gives
-    the program. A key a browser scrolls with that can move
+    window that drags no element (§9.1), makes no gesture (§9.8) and is
+    not over an element that takes the wheel (§9.9), and, while the
+    surface has the keyboard (§10), with the keys a browser scrolls with
+    and those the keymap binds to a scroll action (§10.2, *Keymaps*: the
+    focused element's, or with nothing focused the body's), but not those
+    it gives the program. A key a browser scrolls with that can move
     nothing goes on to the program, as every key the surface does not use
     does. Focus scrolls an element into view.
   - A gesture scrolls the innermost element under the pointer that can
@@ -647,6 +648,17 @@ ESC ] 7279 ; a=place:s=<name>:c=<cols>[:r=<rows>|auto][:x=<col>][:y=<row>][:w=<c
     of cells, each row `scroll-snap-align: start` under `scroll-snap-type: y
     mandatory`, comes to rest with a whole row at its top, unless it is
     scrolled as far as it goes.
+  - **A bounce and a coast.** A host **MAY** let a precise scroll, a
+    touchpad's or a touch's pan, go on past an edge where it stops, with a
+    resistance that grows with the distance, and spring back once the
+    gesture ends; and let a fling coast on after the fingers lift, slowing
+    as it goes, as browsers on touch devices do. A notched wheel neither
+    bounces nor coasts. `overscroll-behavior` holds: `none` gives its box
+    no bounce, and `contain` keeps a bounce or a coast from chaining
+    outward. Under `prefers-reduced-motion: reduce` (§8) there is neither.
+    The host sends nothing of the bounce: no offset the program hears of
+    (§9.5) is past the edge, and a coast is a scroll like any other, whose
+    `view` comes once it rests.
   - Scrolling is local: the program hears of it only where it asks, which
     elements are in view (§9.5), and moves it only by focus (§10.1), by
     bringing an element into view (`reveal`, §6.1), or by the steps a
@@ -1163,6 +1175,24 @@ button:enabled, input:is([type=button], [type=submit], [type=reset]):enabled {
   terminal runs on: `reduce` when they asked it for less motion,
   `no-preference` otherwise, and when the host cannot tell. When the
   setting changes, the host draws every surface again, as for a new theme.
+- **`pointer`, `any-pointer`, `hover` and `any-hover`** follow the
+  pointers of the device the host draws on, as a browser's follow its
+  own: the primary pointer's accuracy and whether it hovers, and those of
+  any pointer the device has. A phone is `pointer: coarse` and `hover:
+  none`; a laptop with a touchpad and a touchscreen is `pointer: fine` and
+  `hover: hover`, with `any-pointer: coarse`; a device with no pointer is
+  `none` in each. When the host cannot tell, they are a mouse's: `fine`
+  and `hover`. When the device's pointers change, a mouse plugged in or a
+  tablet docked, the host draws every surface again, as for a new theme.
+  - **The program hears nothing of them.** What a surface looks like
+    follows the device it is drawn on, in every session (§15), and what
+    the program hears follows the input as it comes (`pointer`, §9). So a
+    document makes its targets big enough for a thumb with `@media
+    (pointer: coarse)`, and needs to know nothing of where it is shown.
+  - **A surface shown on two devices at once,** where a multiplexer
+    relays it to two terminals, matches each device in the host that
+    draws it there: thumb-sized rows on the phone and fine ones at the
+    desk, from one document.
 - **The palette dresses the controls.** Fields, buttons, checks, focus,
   links and selected text take the terminal's colours, not the engine's,
   so they look the same on every host and like the terminal around them.
@@ -1206,17 +1236,21 @@ reads hotty messages from its input. A detached surface sends none (§5.5).
 
 | `e` | when | detail |
 | --- | --- | --- |
-| `click` | activating a `button`; an `a` or `summary`; an `input` of type `button`, `submit` or `reset`; or any element with `data-on~=click` | `{"area": area, "mods": int}`, the element's cells and the modifier keys held (below); with `"href": str` and `"url": str` for links (below), `"value": str` when the element has a `value` attribute, and `"count": int` for a repeated click (below) |
+| `click` | activating a `button`; an `a` or `summary`; an `input` of type `button`, `submit` or `reset`; or any element with `data-on~=click` | `{"area": area, "mods": int, "pointer": str}`, the element's cells, the modifier keys held and the kind of pointer that clicked (below), with no `pointer` from the keyboard; with `"href": str` and `"url": str` for links (below), `"value": str` when the element has a `value` attribute, and `"count": int` for a repeated click (below) |
 | `change` | a checkbox or radio button toggled, or an option of a `select` picked (§10.2), at once; a text control or `textarea` whose value changed, when the change is committed: Enter in a text `input`, or focus leaving it (including when the surface loses the keyboard, and focus fixup, §10.1) | `{"checked": bool, "value": str, "rev": int}` for checkboxes and radio buttons, `{"value": str, "rev": int}` otherwise: with the control's `rev` (§6.4) |
 | `input` | every edit of a control with `data-on~=input` | `{"value": str, "rev": int}`, with `"sel": [int, int]`, the selection after it, in a text field with `data-on~=caret` (below) |
 | `caret` | in a text field with `data-on~=caret`, the user moved the selection, and no `input` says so: a move, a click, or an edit in a field without `data-on~=input` | `{"sel": [int, int], "rev": int}`: the selection, its anchor then its caret, as `a=field` counts them (§6.4) |
 | `submit` | a form submitted (a submit button, or Enter in a text field, after the `change` it commits) | `{"fields": [[str, str]]}`: the form's fields, each its name and its value, in tree order, the submitter's included; `[]` for a form with none |
-| `press` | the primary button pressed, a tap, or a touch that becomes a drag (§9.1), anywhere in the window of a surface whose `p` is on (§5.2); except a mouse's or a pen's press with Alt held (§9.2), Control with the primary button on macOS, a context click (below), where the pointer passes through (§9.3), and on a backdrop (§5.2). No other button makes one (below) | `{"area": area, "mods": int}`: the cells of the element `t` names (below), and the modifier keys held; no `area` without `t` |
-| `contextmenu` | a gesture for a context menu (below): a mouse's secondary button where no element with `rightbutton` takes it, a pen's barrel button, a touch's long press, the primary button with Control held on macOS, or the menu key where the host reports it, on an element with `contextmenu` in its `data-on`; except a pointer's with Shift or Alt held (§9.2), where the pointer passes through (§9.3), and on a backdrop (§5.2) | `{"area": area, "c": int, "r": int, "mods": int}`: the cells of the element `t` names, the pointer's cell (§9.1), and the modifier keys held; no `c` and `r` from the menu key, and no `area` without `t` |
+| `press` | the primary button pressed, a tap, or a touch that becomes a drag (§9.1), anywhere in the window of a surface whose `p` is on (§5.2); except a mouse's or a pen's press with Alt held (§9.2), Control with the primary button on macOS, a context click (below), where the pointer passes through (§9.3), and on a backdrop (§5.2). No other button makes one (below) | `{"area": area, "mods": int, "pointer": str}`: the cells of the element `t` names (below), the modifier keys held, and the kind of pointer (below); no `area` without `t` |
+| `contextmenu` | a gesture for a context menu (below): a mouse's secondary button where no element with `rightbutton` takes it, a pen's barrel button, a touch's long press, the primary button with Control held on macOS, or the menu key where the host reports it, on an element with `contextmenu` in its `data-on`; except a pointer's with Shift or Alt held (§9.2), where the pointer passes through (§9.3), and on a backdrop (§5.2) | `{"area": area, "c": int, "r": int, "mods": int, "pointer": str}`: the cells of the element `t` names, the pointer's cell (§9.1), the modifier keys held, and the kind of pointer (below); no `c`, `r` and `pointer` from the menu key, and no `area` without `t` |
 | `auxclick` | another button (below), pressed on an element with `aux` in its `data-on`, or the secondary button on one with `rightbutton`, and released where it was pressed, without a drag (§9.1) | `{"button": int, "area": area, "c": int, "r": int, "mods": int}`: as a `click`'s, with `"href": str` and `"url": str` when the element is a link and `"value": str` when it has a `value` attribute, but no `count`; with the button, and the pointer's cell and the modifier keys held at the release; no `area` without `t`, but a link's |
-| `dragstart` | a mouse's or a pen's primary button pressed, or a touch that drags (§9.1), on an element with `data-on~=drag`, without Alt (§9.2); or another button (below) moved past the slop on one with `aux` as well, or the secondary button on one with `rightbutton` as well (§9.1) | `{"c": int, "r": int, "mods": int}`: the pointer's cell and the modifier keys held, with `"x": int` and `"y": int`, its step, on an element with `data-steps`, and `"button": int` in another button's drag (§9.1) |
-| `drag` | during a drag, the element under the pointer changed, or the pointer's step in the dragged element or in `t` (§9.1) | the same, with `"tx": int` and `"ty": int`, the step in `t`, where `t` has `drop` in its `data-on` and `data-steps` (§9.1) |
-| `dragend` | the drag ended: the button released or the finger lifted, wherever the pointer is (§9.1) | as for `drag` |
+| `dragstart` | a mouse's or a pen's primary button pressed, or a touch that drags (§9.1), on an element with `data-on~=drag`, without Alt (§9.2); or another button (below) moved past the slop on one with `aux` as well, or the secondary button on one with `rightbutton` as well (§9.1) | `{"c": int, "r": int, "mods": int, "pointer": str}`: the pointer's cell, the modifier keys held and the kind of pointer, with `"x": int` and `"y": int`, its step, on an element with `data-steps`, `"finger": int` in a touch's drag, and `"button": int` in another button's drag (§9.1) |
+| `drag` | during a drag, the element under the pointer changed, or the pointer's step in the dragged element or in `t` (§9.1) | `{"c": int, "r": int, "mods": int}`, with `x`, `y` and `finger` as for `dragstart`, and `"tx": int` and `"ty": int`, the step in `t`, where `t` has `drop` in its `data-on` and `data-steps` (§9.1) |
+| `dragend` | the drag ended: the button released or the finger lifted, wherever the pointer is, or something ended it early (§9.1) | as for `drag`, with `"cut": true` where something other than the release or the lift ended it (§9.1) |
+| `gesturestart` | two fingers on an element with `data-on~=gesture`, one of them past the tap slop, or a touchpad's pinch over it (§9.8) | `{"c": int, "r": int, "fingers": int, "mods": int, "pointer": str}`: the cell under the fingers' centre, how many fingers are down, the modifier keys held, and the kind of pointer, with `"x": int` and `"y": int`, the centre's step, on an element with `data-steps` (§9.8) |
+| `gesture` | the gesture's transform changed (§9.8) | `{"scale": float, "angle": float, "c": int, "r": int, "fingers": int}`, with `x` and `y` as for `gesturestart`: the spread over the spread at the start, the turn since the start in degrees, clockwise, and where the centre is now (§9.8) |
+| `gestureend` | fewer than two fingers are left, the touchpad's pinch ended, or something ended the gesture early (§9.8) | as for `gesture`, with the transform at the end |
+| `wheel` | a wheel or a touchpad's scroll over an element with `data-on~=wheel` (§9.9) | `{"dx": float, "dy": float, "c": int, "r": int, "mods": int, "pointer": str, "precise": bool}`: the CSS pixels it would have scrolled, the pointer's cell, the modifier keys held, the kind of pointer, and whether the device scrolls by pixels, with `"x": int` and `"y": int`, the pointer's step, on an element with `data-steps` (§9.9) |
 | `focus` | the user focuses an element: the surface gains the keyboard, or its focus moves to another of its elements (§10.1); `t` names the element focused | none |
 | `blur` | the surface loses the keyboard (§10) | none |
 | `fit` | on a surface whose `f` is on (§5.2), the rows the document needs at the placement's width changed | `{"r": int}`: the rows `r=auto` would choose now |
@@ -1224,17 +1258,28 @@ reads hotty messages from its input. A detached surface sends none (§5.5).
 | `view` | which elements with `data-on~=view` are in view, or where they are, changed, or whether the document shows its end (§9.5) | `{"in": {str: area}, "end": bool}`: each element in view by its id, with its cells (below) |
 | `command` | a key of an edit command the program takes, a menu of the terminal (§10.6), or a pick from the program's menu (§10.7) | `{"name": str, "key": str}`, with `"text": str` for a paste |
 | `caps` | a capability changed (§4) | the fields that changed, as the capabilities have them. One that became absent comes as its type's empty value: `"edit": {}`, the host takes no edit commands now (§10.6), and `"features": []`, it has none of them |
+| `pointer` | the user pressed, touched or scrolled in the program's screen, surfaces and cells alike, with another kind of pointer than the program last heard of, or for the first time (below) | `{"pointer": str}`: the kind (below) |
 
 - **`t` names an element**, by its id, and is absent where none is meant:
   in a `blur`, a `fit` and a `view`, a `hover` that says the pointer left,
   and where the element found has no id (below).
-- **Events of the terminal,** `command` and `caps`, belong to no surface,
-  and have neither `s` nor `t`.
+- **Events of the terminal,** `command`, `caps` and `pointer`, belong to
+  no surface, and have neither `s` nor `t`.
 - **Modifiers.** `mods` is the modifier keys held, as bits: 1 `shift`,
   2 `alt`, 4 `ctrl` and 8 `super` (§10.4), left out when none is. A press,
-  a `contextmenu` and a drag's events carry those held at that moment, a
-  click and an `auxclick` those held at its release, or with the key that
-  clicked.
+  a `contextmenu`, a drag's events, a `gesturestart` and a `wheel` carry
+  those held at that moment, a click and an `auxclick` those held at its
+  release, or with the key that clicked.
+- **The kind of pointer.** `pointer`, in a `click`, a `press`, a
+  `contextmenu`, a `dragstart`, a `gesturestart` and a `wheel`, is what
+  made it, by the names Pointer Events give `pointerType`: `"mouse"`,
+  `"pen"` or `"touch"`. A touchpad is `"mouse"`, its clicks, its scrolls
+  and its pinches, as in the DOM. It is absent from what the keyboard
+  makes: a click by Enter or Space, a `contextmenu` by the menu key. The
+  events that follow from one of these, a drag's `drag` and `dragend`, a
+  gesture's `gesture` and `gestureend`, belong to it and carry none. A
+  program **MUST** take a kind it does not know as `"mouse"`: later
+  versions may add kinds.
 
 **What asks for each event, and how often.** An event is sent only where
 the program asked for it, and as often as this table says:
@@ -1245,6 +1290,8 @@ the program asked for it, and as often as this table says:
 | `caret` | the element: `caret` in its `data-on` | while it has it | each change, at most one a frame, and before any other event of its field |
 | `focus`, `blur` | nothing: the keyboard is always told | — | each time |
 | `dragstart`, `drag`, `dragend` | the element: `drag` in its `data-on`, with `aux` for another button's and `rightbutton` for the secondary button's, and `drop` for a target (§9.1) | from a press to its release | for each element, cell or step crossed (§9.1) |
+| `gesturestart`, `gesture`, `gestureend` | the element: `gesture` in its `data-on` (§9.8) | from its start until fewer than two fingers are left, or the touchpad's pinch ends | `gesture` each change, at most one a frame (§9.8) |
+| `wheel` | the element: `wheel` in its `data-on` (§9.9) | while it has it | summed, at most one a frame (§9.9) |
 | `press` | `p=1` on the surface (§5.2) | until `p=0` | each press |
 | `contextmenu` | the element: `contextmenu` in its `data-on` | while it has it | each gesture |
 | `auxclick` | the element: `aux` in its `data-on`, and `rightbutton` for the secondary button | while it has it | each release where it was pressed |
@@ -1253,13 +1300,14 @@ the program asked for it, and as often as this table says:
 | `view` | the element: `view` in its `data-on` (§9.5) | while it has it | once a scroll rests, else at most one a frame |
 | `command` | `a=edit` (§10.6), and an item with a name in the program's menu (§10.7) | until the program takes others, or sends another menu, or leaves the screen | each key, each pick |
 | `caps` | the query (§4) | the session | each change |
+| `pointer` | the query (§4) | the session | each change of kind (below) |
 
-- **What needs a window.** A surface's `press`, drags, `hover`, `fit` and
-  `view` need a placement the host draws: a surface hidden (§5.4), or
-  placed and scrolled out of view, sends none of them. When it is drawn
-  again, it reports how what it would say differs from what the program
-  last heard: the rows (counted from the placement's own, §5.2), the
-  element under the pointer, the elements in view.
+- **What needs a window.** A surface's `press`, drags, gestures, `wheel`,
+  `hover`, `fit` and `view` need a placement the host draws: a surface
+  hidden (§5.4), or placed and scrolled out of view, sends none of them.
+  When it is drawn again, it reports how what it would say differs from
+  what the program last heard: the rows (counted from the placement's
+  own, §5.2), the element under the pointer, the elements in view.
 - **Detached** (§5.5), a surface sends none, and what the program last
   heard stays as it was: once a document makes the surface the program's
   again, it hears how that differs.
@@ -1442,6 +1490,27 @@ the program asked for it, and as often as this table says:
     `auxclick` whose `button` it does not use, and a drag whose
     `dragstart` has one: later versions report more buttons.
   - **Shift and Alt** make it the terminal's or the program's (§9.2).
+- **The kind changed: `pointer`.** A program that draws in its cells,
+  whose mouse reports carry no kind, or one that adapts before any element
+  asks, hears which kind of pointer the user is using now. The host sends
+  `pointer` when the user presses, touches or scrolls anywhere in the
+  program's screen, over its surfaces and its cells alike, with another
+  kind than the one the program last heard of, or for the first time in
+  the session.
+  - **First.** It comes before everything the input itself makes: a
+    `press`, a mouse report in the cells, a `wheel`.
+  - **Input the terminal keeps counts too:** a touch that scrolls the
+    scrollback is a touch, and a press with Alt held is a press (§9.2). A
+    move alone counts for nothing, a pen's hover included, since platforms
+    make mouse moves of touches. The keyboard is no pointer.
+  - **Until the first one,** a program knows nothing of the user's
+    pointer, and draws for a mouse. What a surface shows has its media
+    features from its first frame (§8).
+  - **A multiplexer** that passes hotty through sends each pane's program
+    its own: for input in the pane's part of whichever terminal shows it,
+    with another kind than that program last heard of. It knows the kind
+    from the `pointer` events of the terminal that shows the pane, and
+    sends the pane's before it passes on what the input made.
 - **Links.** A link's detail carries `href`, the program's value, and `url`,
   the `href` resolved against the document's base URL (§7.3). `url` is
   absent when it would be under `https://hotty.invalid/`.
@@ -1476,10 +1545,11 @@ the program asked for it, and as often as this table says:
   - selecting text, where CSS `user-select` allows it (§11).
 - **Gestures that scroll are the terminal's,** except over a document that
   scrolls (§5.3), which takes them while it can move that way, and past
-  its edge on the alternate screen keeps those along its axes (§5.3). A
-  wheel, a touchpad's scroll, or a touch drag over any other surface,
-  unless it drags an element (§9.1), does what it would do over the cells
-  beneath it. That is scrollback, or on the alternate screen, the
+  its edge on the alternate screen keeps those along its axes (§5.3), and
+  over an element that takes the wheel (§9.9). A wheel, a touchpad's
+  scroll, or a touch drag over any other surface, unless it drags an
+  element (§9.1) or makes a gesture (§9.8), does what it would do over the
+  cells beneath it. That is scrollback, or on the alternate screen, the
   program's wheel input.
   The host **MUST** pass them on, with the position of the pointer or the
   finger. Taps and long presses, and clicks and drags (§9.1) that do not
@@ -1487,8 +1557,7 @@ the program asked for it, and as often as this table says:
   program can take a finger's drag as the mouse's (§9.6).
 - **The detail** is a msgpack map (§3.3), base64-encoded. Values are the
   program's (§7): an `href` is reported as the document has it. A detail
-  that would have no field is left out, with no payload: a `press` with no
-  `t` and no modifier held.
+  that would have no field is left out, with no payload.
 - **Unknown kinds.** A program **MUST** ignore an event whose kind it does
   not know: later versions add kinds (§15).
 
@@ -1531,8 +1600,10 @@ let go. An element that is only a place to drop on opts in with `drop`
 - **The detail** of each is `{"c": int, "r": int, "mods": int}`, with
   `"x": int` and `"y": int` on an element with steps, in `drag` and
   `dragend`, `"tx": int` and `"ty": int` where `t` is a drop target with
-  steps (below), and in another button's `dragstart`, `"button": int`, its
-  number (§9):
+  steps (below), in a touch's drag `"finger": int` (below), in
+  `dragstart`, `"pointer": str`, the kind of pointer (§9), and in another
+  button's, `"button": int`, its number (§9); and in a `dragend` that ends
+  a drag early, `"cut": true` (below):
   - `c` and `r` are the column and the row of the surface under the
     pointer, counted from 0 at the surface's top left cell, not its
     window's (§5.2). They go on counting outside the surface: negative
@@ -1596,11 +1667,12 @@ let go. An element that is only a place to drop on opts in with `drop`
   element that scrolls (§5.3), as the document's CSS sets them: what a host
   sets for its own handling of touch does not count. The host takes the
   first move once the touch has gone past its tap slop, along the larger of
-  the two deltas, a tie counting as a pan. `pan-x` allows a horizontal pan,
-  `pan-y` a vertical one, and `auto` and `manipulation` both; `pan-left`
-  and `pan-right`, or `pan-up` and `pan-down`, count as their axis where
-  the host's CSS engine parses them, which not every engine does. Any
-  other value, `none` and `pinch-zoom` included, allows neither. Elsewhere
+  the two deltas. A tie, a move as far across as down, counts as a pan
+  where the value allows a pan along either axis, and otherwise as a drag.
+  `pan-x` allows a horizontal pan, `pan-y` a vertical one, and `auto` and
+  `manipulation` both; `pan-left` and `pan-right`, or `pan-up` and
+  `pan-down`, count as their axis where the host's CSS engine parses them,
+  which not every engine does. Any other value, `none` and `pinch-zoom` included, allows neither. Elsewhere
   `touch-action` changes nothing: a touch that does not drag pans as §5.3
   and §9 say.
   - Where the value allows both pans, as the initial `auto` does, nothing
@@ -1624,6 +1696,35 @@ let go. An element that is only a place to drop on opts in with `drop`
   - **Alt.** A touch that begins with Alt held is never a drag. `mods` are
     the modifier keys held on a keyboard when the finger touched, and as
     for a mouse after.
+- **A drag per finger.** A finger that touches while others are down is
+  decided on its own, as a first finger is (above), while every other
+  finger down drags or is still undecided:
+  - **It drags** where the element it touched opts in and its
+    `touch-action` allows no pan along its first move, the element
+    another finger drags included, on this surface or another. It taps,
+    or is held as a long press, as a first finger does. **It never pans:**
+    a finger that would pan beside one that drags does nothing until it
+    lifts, and neither scrolls nor reaches the terminal. So a game's
+    joystick takes one thumb while its fire button takes the other, and a
+    mixer's two faders a finger each.
+  - **`finger`** is in each event of a touch's drag: a small number the
+    host gives the finger when it touches, the lowest that no finger down
+    holds, so `0` for the first. A program pairs a `dragstart`, its `drag`
+    and its `dragend` by it, and by `s`, since each finger's events go to
+    the surface it touched. A mouse's and a pen's drags have none.
+  - **Its press** is a press as any other (Order, below): it moves focus,
+    and on a placement with `p` on sends `press`. A finger that lifts
+    before going past the slop while another is down is a tap, and the
+    host makes it one, with its press at the lift and the `click` of what
+    it touched (§9), since a browser makes no click of a tap among other
+    fingers.
+  - **Once a finger pans,** every other finger is the host's, as the pan
+    is: a finger that touches while one pans, and one still undecided
+    when another begins to pan, does nothing on any surface, and the
+    surface hears nothing more of either until every finger lifts. What
+    the host does with them, a pinch or a two-finger pan, is its own.
+  - **On an element with `gesture`,** two fingers are a gesture instead,
+    whatever the first was doing (§9.8).
 - **Another button's drag** begins once the pointer, with the button
   held, goes past the host's slop from where it was pressed: the distance
   a click may wander, as for a touch. Its `dragstart` then has the
@@ -1651,15 +1752,21 @@ let go. An element that is only a place to drop on opts in with `drop`
   anywhere else reports no `click`. So does a touch's: one that lifts on
   the element it began on reports `click` after `dragend`.
 - **What ends a drag early.** The host sends `dragend` at once, with no
-  `t` and the last cell the pointer was on, when before the release:
+  `t`, the last cell the pointer was on, and `"cut": true`, when before
+  the release:
   - the surface's placement goes away (`a=hide`, or its line leaving the
     screen);
   - a new document replaces the surface's (`a=doc`);
-  - the host loses the pointer;
-  - or, in a touch's drag, a second finger touches. The surface hears
-    nothing more of the gesture until every finger lifts, and what the
-    host does with it is its own. A second finger before a touch drags
-    makes it no drag.
+  - the host loses the pointer, or a finger: the platform cancels its
+    touch;
+  - or, in a touch's drag, a gesture takes it over (§9.8).
+
+  The first two end every drag of the surface, each finger's; the last
+  two the drag of that pointer or that finger. `cut` tells such a
+  `dragend` from one at a release off every element, which has no `t`
+  either: a whiteboard drops a stroke a pinch cut short, and keeps one
+  the user let go of. A `dragend` at the release or the lift has no
+  `cut`.
 
   A surface that is detached or deleted during a drag reports nothing more
   (§5.5). Nothing else ends a drag: neither a delta nor a new placement
@@ -1788,8 +1895,8 @@ program draws itself, such as cells it lit while the pointer was over them.
   `change`, `focus`, `blur`). A window the pointer is then in, another one
   included, reports it at the pointer's next move. A press itself sends no
   `hover`.
-- **Mouse and pen.** A touch's moves scroll (§9), or drag (§9.1), and
-  hover nothing. At a tap's release, or the lift that ends a touch's drag,
+- **Mouse and pen.** A touch's moves scroll (§9), drag (§9.1), or make a
+  gesture (§9.8), and hover nothing. At a tap's release, or the lift that ends a touch's drag,
   a host **MAY** report what the finger was on, as browsers leave `:hover`
   on what a tap touched.
 - **Not the keyboard's.** Focus moving, to the surface or away from it,
@@ -1959,6 +2066,125 @@ hears nothing (§9.1), so nothing turns the cell into the row beneath it.
 - **Errors:** `ENOENT` for no such surface, `EDETACHED` for a detached one
   (§5.5), and `ENOTERM` from a multiplexer with no terminal attached, which
   never keeps one (§3.6).
+
+### 9.8 Gestures
+
+An element opts in to gestures with `gesture` in its `data-on`. Two or
+more fingers on it are a **gesture**: one transform, from which the program
+takes what it needs, a pinch's scale, a rotation's angle, or the moving
+centre of a two-finger pan. A touchpad's pinch over it is one too (below).
+The names and the values are those of Safari's `GestureEvent`.
+
+- **Three events:**
+  - `gesturestart`, once a second finger has touched the element, or an
+    element inside it, while the first is still down, and one of the two
+    has gone past the tap slop since. `t` is the element: the nearest one
+    with `gesture` in its `data-on`, from the one the first finger touched
+    outward. Where it has no `id`, there is no gesture, and each finger
+    is as §9.1 has it.
+  - `gesture`, each time the transform changes, at most one a frame.
+  - `gestureend`, once, when fewer than two fingers are left, or when
+    something ends it early: what ends a drag early (§9.1), but a gesture.
+- **The detail.**
+  - `gesturestart`: `{"c": int, "r": int, "fingers": int, "mods": int,
+    "pointer": str}`. `c` and `r` are the cell under the fingers' centre
+    where they were when the second touched, counted from the surface's
+    top left cell as a drag's are (§9.1), on past its edges; `fingers`, how
+    many are down; `mods`, the modifier keys held (§9); `pointer`, the
+    kind (§9): `"touch"`, or `"mouse"` for a touchpad. On an element with
+    `data-steps`, `"x": int` and `"y": int` are the centre's step in it,
+    measured against its box as a drag's steps are against the element
+    dragged, and clamped.
+  - `gesture`: `{"scale": float, "angle": float, "c": int, "r": int,
+    "fingers": int}`, with `x` and `y` as for `gesturestart`. `scale` is
+    the fingers' spread over their spread at the start, 2 for fingers twice
+    as far apart. `angle` is how far they have turned since the start, in
+    degrees, clockwise as the user sees it, and counted on past a whole
+    turn: a turn and a half is 540. `c`, `r`, `x` and `y` are where their
+    centre is now. The centre is the mean of the fingers down, and the
+    spread and the turn are between the first two of them.
+  - `gestureend`: as `gesture`, with the transform when it ended, whether
+    or not a `gesture` reported it.
+- **It takes over.** A first finger that drags or pans when the gesture
+  starts ends that first: its drag ends early, with a `dragend` with `cut`
+  (§9.1), or its scroll stops where it is, with no momentum. Then
+  `gesturestart`. So a map pans with one finger and pinches with two, and
+  a whiteboard's one finger draws until a second lands.
+- **A quick second finger is a tap.** One that lifts before either finger
+  has gone past the slop since it touched is a tap (§9.1), and makes no
+  gesture. The first finger goes on as it was.
+- **More fingers.** A third finger that touches the element joins the
+  gesture, and a finger that lifts leaves it while two are left;
+  `fingers` follows. `scale` and `angle` go on from where they were, the
+  spread and the turn measured from then on between the first two fingers
+  down, so neither jumps. A finger that touches outside the element does
+  nothing until it lifts.
+- **After it.** With one finger left, the surface hears nothing more of
+  the touch until every finger lifts: the finger left neither drags nor
+  pans.
+- **The host gives it up.** Over an element with `gesture`, two fingers
+  are never the host's: a pinch does not zoom and a two-finger pan does not
+  scroll (§5.3), as `touch-action: none` keeps a pinch from a browser.
+  Elsewhere they are the host's, as §9.1 says.
+- **One finger is unchanged.** `touch-action` still decides what a single
+  finger does on the element (§9.1): `pan-y` on a chart with `gesture`
+  scrolls the page up and down with one finger, and pinches the chart with
+  two.
+- **A touchpad.** A touchpad's pinch or rotation over the element, where
+  the platform reports one (a trackpad's magnify and rotate on macOS, a
+  touchpad's pinch on Linux), is the same gesture, with `fingers` 2 and
+  `"pointer": "mouse"`. `t` is found from the element under the pointer.
+  It starts when the platform's pinch begins, with no slop, and ends when
+  it ends. Its centre starts at the pointer, and moves as the fingers move
+  where the platform says how they move; where it does not, the centre
+  stays. Until it ends, the pointer is the gesture's, as in a drag (§9.1).
+  Over any other element, the pinch is the host's.
+- **Across surfaces,** there is no gesture: fingers on two surfaces are
+  each as §9.1 has them.
+
+### 9.9 The wheel
+
+An element opts in to the wheel with `wheel` in its `data-on`, as a canvas
+does that pans and zooms what it draws: the wheel over it is the
+program's, in pixels, where elsewhere a program that does not scroll hears
+only the terminal's wheel, a cell at a time (§5.3).
+
+- **What it takes.** A wheel or a touchpad's scroll over the element, or
+  an element inside it, is the element's: `t` is the nearest element with
+  `wheel` in its `data-on`, from the one under the pointer outward.
+  Nothing scrolls, the document around it included (§5.3), and nothing
+  reaches the terminal. Where the element has no `id`, nothing is
+  reported. The wheel with Ctrl held is the element's too, whatever the
+  host does with it elsewhere, such as a zoom: a browser reports a
+  touchpad's pinch to a page as Ctrl with the wheel. A touch is no wheel:
+  a finger's pan over the element is as §9.1 and §9.8 say.
+- **The event.** `wheel`, with `t`, carries `{"dx": float, "dy": float,
+  "c": int, "r": int, "mods": int, "pointer": str, "precise": bool}`:
+  - `dx` and `dy`: the CSS pixels the wheel would have scrolled, positive
+    to the right and down. A wheel that the platform gives in lines counts
+    a line as a cell's height down and a cell's width across (§4,
+    `cellcss`), and one in pages counts a page as the element's height or
+    width.
+  - `c` and `r`: the pointer's cell, counted as a drag's are (§9.1); on an
+    element with `data-steps`, `"x": int` and `"y": int`, its step there,
+    measured against the element's box as a drag's are.
+  - `mods`: the modifier keys held (§9).
+  - `pointer`: the kind (§9), `"mouse"` for a wheel and a touchpad.
+  - `precise`: `true` where the device scrolls by pixels, a touchpad or a
+    mouse whose wheel turns freely, and `false` for a wheel's notches. A
+    host that is not told guesses, as pages in a browser do, and keeps a
+    gesture's first guess to its end, so that a canvas that zooms on
+    notches and pans on pixels does not switch in the middle of a swipe.
+- **Summed, at most one a frame.** The host adds up the wheel's moves and
+  sends them at most once a frame. One event never sums two elements, two
+  values of `mods` or of `precise`: a change sends what was summed first.
+- **A gesture's route** (§5.3) holds: a wheel gesture that began over the
+  element stays the element's until it ends, and one that began elsewhere
+  does not become its.
+- **No momentum of the host's.** What the platform sends after a fling, a
+  touchpad's momentum, is reported as it comes, and the host adds none: a
+  program that wants its canvas to coast after a flick of the touchpad
+  hears that from the platform's moves.
 
 ## 10. Keyboard and focus
 
@@ -3000,7 +3226,7 @@ A host conforms to hotty version 0.10 when:
 - it passes `conformance/vectors.json` (`conformance/README.md`).
 
 The vectors check replies, error codes, every delta op, morph, context
-parsing, `a=field` and revisions, resources, drags and their steps, presses with Alt, context menus, other buttons and their drags, long presses, `fit`, hover,
+parsing, `a=field` and revisions, resources, drags and their steps, presses with Alt, context menus, other buttons and their drags, long presses, a drag per finger, gestures, the wheel, the kind of pointer, `fit`, hover,
 `area`, scrolling and scroll snapping, `reveal`, `scroll` and `view`, `hit`, touch in the
 cells, backdrops, focus fixup, prefixes, edit commands, menus, keymaps and the envelope,
 and their `keys`, `keymap` and `edit` sections a host's key names (§10.4), keymaps and
@@ -3012,7 +3238,9 @@ a host with a terminal that takes edit commands (§10.6), those marked
 those marked `"middle-paste"` to a host whose terminal's middle press
 pastes (§9), those marked `"menu-key"` to a host that reports the menu
 key (§9), those marked `"control-click"` to a host on a platform where
-Control with the primary button is a context click (§9), and those marked `"paste-field"` to a host whose terminal's
+Control with the primary button is a context click (§9), those marked
+`"pinch"` to a host whose platform reports a touchpad's pinch (§9.8), and
+`"pinch-pan"` where it also says how the fingers move, and those marked `"paste-field"` to a host whose terminal's
 paste reaches the text field that has the keyboard (§11).
 
 To be tested, a host exposes a way to *inspect* an element, reporting:
@@ -3023,12 +3251,15 @@ To be tested, a host exposes a way to *inspect* an element, reporting:
 
 It also lets a test move a mouse's pointer to the centre of an element, or
 of a cell of a surface, press and release its primary button there, or press and
-release its secondary button and its other buttons (the middle, back and forward), with modifier keys held, turn its wheel there, take the pointer out of the
+release its secondary button and its other buttons (the middle, back and forward), with modifier keys held, turn its wheel there, by pixels or by
+a notched wheel's lines, take the pointer out of the
 terminal's window, and press keys where the keyboard is. A host that takes
 touch also lets a test touch a cell of a surface, or of the screen, with
-one finger, move it, hold it where it is until the host takes it as a long
-press, and lift it, and tells it whether a touch went on to
-the terminal as a scroll. One whose terminal reports the mouse also tells
+one finger or several, each on its own, move each, hold one where it is
+until the host takes it as a long press, and lift each, and tells it
+whether a touch went on to the terminal as a scroll. One whose platform
+reports a touchpad's pinch lets a test pinch and turn it where the
+pointer is, and move its fingers where the platform would say so. One whose terminal reports the mouse also tells
 the test what the terminal reported of the mouse's primary button for a
 touch in the cells (§9.6), and of the mouse's buttons for each press and
 release. A host
@@ -3046,7 +3277,8 @@ fields (SDK.md §4.6).
 
 A multiplexer that is a host itself (§2) conforms as a host. One that
 passes hotty through conforms when it does what this document says of
-one (§2, §3.6, §4, §5.2 to §5.4, §7.1, §9.6, §9.7, §10.5 to §10.7, §13).
+one (§2, §3.6, §4, §5.2 to §5.4, §7.1, §9's `pointer`, §9.6, §9.7, §10.5 to
+§10.7, §13).
 The vectors do not test it.
 
 ---
@@ -3298,9 +3530,8 @@ program → ESC 7  ESC [ 1 ; 1 H  ESC ] 7279 ; a=place:s=canvas:c=80:r=24:b=1:C=
     drag scrolls (below): a surface that took every touch drag would trap
     the finger. `touch-action` is the web's switch for it, which maps,
     sliders and canvases already use, so the trap is per element and only
-    over its area, a swipe the element still allows scrolls, and a second
-    finger always gives the gesture back to the host. A tap is still a
-    click.
+    over its area, and a swipe the element still allows scrolls. A tap is
+    still a click.
   - **No text selection,** because one gesture cannot select both text and
     cells.
   - **In a browser's order:** the press is reported before the focus moves,
@@ -3550,8 +3781,89 @@ program → ESC 7  ESC [ 1 ; 1 H  ESC ] 7279 ; a=place:s=canvas:c=80:r=24:b=1:C=
   - **Room for touch and pens:** `button` means the same on every device,
     as in Pointer Events. A touch makes only the primary, its long press
     being a `contextmenu`; a pen makes the primary, its barrel makes a
-    `contextmenu`, and its eraser would be 5. A later field naming the
-    device needs no change to it.
+    `contextmenu`, and its eraser would be 5. `pointer` names the device
+    beside it, with no change to it.
+- **Why the kind of pointer, and no capability.** A program on a phone
+  should show touch hints ("hold for options") and big rows, and one on a
+  laptop with a touchscreen should follow what the user just used. A
+  capability would say what the terminal was when the program asked, but a
+  pane moves: a multiplexer sends it to a phone and back to the desk with
+  no relaunch, and both may show it at once. So nothing is a capability.
+  - **The look follows the device that draws.** The media features are
+    the drawing host's, as a browser's are its own, so a pane on the phone
+    has the phone's from its first frame there, and one shown on two
+    devices has each device's. A program that only styles its surfaces
+    needs nothing more, and hears nothing.
+  - **What the program hears follows the input.** `pointer` on the events
+    that a press, a touch or a wheel makes says what made each, by the
+    DOM's names, as `button` took the DOM's numbers. The `pointer` event
+    serves a program that draws in its cells, whose mouse reports carry
+    no kind, and one that changes its look before any element asks. It
+    counts presses, touches and scrolls, never moves alone, because some
+    platforms make mouse moves of touches, which would flip it back at
+    once.
+  - **A touchpad is a mouse,** as in the DOM. A program that must tell
+    them apart has `precise` and `fingers`, and no touch before them.
+- **Why not every finger.** The browser's model, every touch point on
+  every move (Touch Events, or one Pointer Events stream per finger), is
+  the most general, but every move would be a message over the TTY, and
+  every program would grow its own gesture engine on the far side of an
+  SSH link, a round trip for each move. A drag per finger and a gesture
+  cover what programs ask for: two thumbs at once, two faders, a pinch, a
+  turn, one finger that draws while two pan. A single finger's every point
+  is there already: a drag of an element with `data-steps` sends an event
+  for each step, so a canvas with `data-steps="1000 1000"` reads a stroke.
+  - **`finger` is a small number,** the lowest free, as a program would
+    number its own: a mixer indexes its faders by it, and no number
+    grows for the life of the session.
+  - **Each finger on its own,** where 0.9 ended a drag at the second
+    finger, because a game's two thumbs and a mixer's two faders are two
+    drags. A finger beside one that drags never pans, because a page
+    scrolling under a held fader moves the fader's target from under it.
+  - **A tap among fingers is the host's to make,** because a browser makes
+    no click of one, and the fire button under the other thumb must still
+    fire.
+- **Why a gesture is a few numbers.** A pinch, a turn and a two-finger
+  pan are one transform of the fingers, and a program takes from it what
+  it needs: a chart its scale about the centre, a photo its angle, a board
+  the moving centre. The values are Safari's `GestureEvent`'s, which a
+  trackpad gives too, so a touchpad's pinch is the same gesture. At most
+  one a frame, as hover and `fit` are: the program answers with a delta,
+  and a transform at each frame is all it draws.
+  - **The gesture takes over,** because a second finger on a map or a
+    whiteboard means the user has stopped panning or drawing with the
+    first. The drag it ends says so with `cut`.
+  - **The centre where both touched,** in `gesturestart`, as `dragstart`
+    has where the press was: where the fingers were when the slop passed
+    depends on each host's slop.
+  - **A touchpad's centre moves** where the platform says so, since a
+    two-finger scroll comes axis-locked from libinput, and a pinch is then
+    the only free pan a Linux touchpad has.
+- **Why `cut`.** A `dragend` that a gesture, a hide or a new document
+  ends looks like one released off every element: both have no `t`. A
+  whiteboard that drops a stroke a pinch cut short, and keeps one the user
+  let go of off the board, would have to hold every such `dragend` for a
+  frame to see whether a `gesturestart` follows. `cut` says it at once.
+- **Why a tie drags where no pan is allowed.** A move as far across as
+  down counted as a pan, and under `touch-action: none` a pan does
+  nothing: about one stroke in a dozen on a whiteboard did nothing at all.
+  Where the value allows a pan along an axis, the tie still pans, as
+  before.
+- **Why `wheel`, and `precise`.** A canvas that pans and zooms needs the
+  wheel in pixels over it, which a program that does not scroll never had:
+  only the terminal's wheel, a cell at a time, with no element. The
+  element asks, as for every other event, and everywhere else the wheel
+  scrolls as it did. Ctrl with the wheel is the element's too, because a
+  browser reports a touchpad's pinch to a page that way, and an element
+  that asked for the wheel is a canvas that zooms. `precise` lets a canvas
+  zoom on a wheel's notches and pan on a touchpad's two fingers, as
+  drawing programs do; the host knows it, or guesses as pages do.
+- **Why a bounce says nothing.** A rubber band past a scroll's edge and a
+  coast after a fling are how scrolling feels on touch devices, and they
+  are the host's, as scrollbars and snapping are (§5.3). Browsers fire no
+  scroll events for a bounce, and the program never sees an offset past
+  the edge, so no program needs to know. A host may do it, so hosts
+  agree on what is said and not on the physics.
 - **Why an identical resend may change nothing.** A program that keeps
   no record of what the host holds, such as a multiplexer switching tabs,
   sends its stylesheet again, and each surface that links it is styled
