@@ -30356,7 +30356,7 @@
    ]
   },
   {
-   "name": "the pointer event follows the kind: a touch sends it at the touch, before the tap's press and click, which carry touch; a mouse's press sends it again, and a touch that scrolls the terminal is a touch too (SPEC \u00a79)",
+   "name": "the pointer event follows the kind: a touch sends it at the touch, before the tap's press and click, which carry touch (a second tap on another element, so no platform counts it a double tap); a mouse's press sends it again, and a touch that scrolls the terminal is a touch too (SPEC \u00a79)",
    "requires": [
     "touch"
    ],
@@ -30382,7 +30382,7 @@
       "s": "x",
       "q": "2"
      },
-     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=b data-on=\"click\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">b</i>"
+     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=b data-on=\"click\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">b</i><i id=d data-on=\"click\" style=\"left:calc(10*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(2*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">d</i>"
     },
     {
      "send": {
@@ -30449,7 +30449,7 @@
      "touch": "down",
      "s": "x",
      "at": [
-      1,
+      11,
       0
      ],
      "events": []
@@ -30460,12 +30460,12 @@
       {
        "e": "press",
        "s": "x",
-       "t": "b",
+       "t": "d",
        "detail": {
         "area": {
-         "c": 0,
+         "c": 10,
          "r": 0,
-         "w": 10,
+         "w": 2,
          "h": 1
         },
         "pointer": "touch"
@@ -30474,12 +30474,12 @@
       {
        "e": "click",
        "s": "x",
-       "t": "b",
+       "t": "d",
        "detail": {
         "area": {
-         "c": 0,
+         "c": 10,
          "r": 0,
-         "w": 10,
+         "w": 2,
          "h": 1
         },
         "pointer": "touch"
