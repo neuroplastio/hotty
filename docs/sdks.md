@@ -11,23 +11,23 @@ An SDK handles host detection, `OSC 7279` encoding/decoding, delta generation, a
 
 | SDK | Best for | Included |
 | --- | --- | --- |
-| [Go](#go) | Full-screen apps, CLIs, and tests | `hotty-surf` UI framework (`templ`, 42 widgets, `surftui` fallback) + `hotty-go` wire/CLI/test packages |
+| [Go](#go) | Full-screen apps, CLIs, and tests | `hotty-surf` UI framework (`templ`, components, a pan-and-zoom canvas, `surftui` fallback) + `hotty-go` wire/CLI/test packages |
 | [TypeScript](#typescript) | Node and Bun apps | Wire codec, terminal helper, session, test host |
 | [Rust](#rust) | CLIs, ratatui apps, and hosts | Wire codec, terminal helper, `hotty-ratatui` widget, `hotty::host` |
 | [Lua](#lua) | Neovim plugins and `plx` scripts | Lua 5.1 wire codec, `hotty.nvim`, `hotty.plx` |
 | [Python](#python) | Prototyping and examples | Single-file, zero-dependency client |
 
-All official SDKs speak hotty 0.9 and 0.8 and pass the SDK [conformance vectors](../conformance/README.md) (the Python and Lua implementations count code points rather than grapheme clusters per `SDK.md §4.6`).
+All official SDKs speak hotty 0.10 and 0.9 and pass the SDK [conformance vectors](../conformance/README.md) (the Python and Lua implementations count code points rather than grapheme clusters per `SDK.md §4.6`).
 
 ## Go
 
-For full-screen interactive apps, start with [**hotty-surf**](https://github.com/neuroplastio/hotty-surf) (`v0.8.3`). It pairs `templ` templates with 42 `surfui/*` component packages, `surfmd` Markdown rendering, scoped Hotty 0.9 keymaps, automatic DOM diffing, and built-in `surftui` character-cell fallback:
+For full-screen interactive apps, start with [**hotty-surf**](https://github.com/neuroplastio/hotty-surf). It pairs `templ` templates with its `surfui/*` component packages, `surfmd` Markdown rendering, scoped hotty keymaps, automatic DOM diffing, and built-in `surftui` character-cell fallback. Its `Drag`, `Gesture` and `Wheel` handlers take fingers, pinches and the wheel, and `surfui/canvas` is a view that pans and zooms the app's own drawing:
 
 ```sh
-go get neuroplast.io/hotty-surf@v0.8.3
+go get neuroplast.io/hotty-surf@latest
 ```
 
-For lower-level protocol access or lightweight CLI commands, [**hotty-go**](https://github.com/neuroplastio/hotty-go) (`v0.9.0`) provides:
+For lower-level protocol access or lightweight CLI commands, [**hotty-go**](https://github.com/neuroplastio/hotty-go) (`v0.10.0`) provides:
 
 - `hotty` — wire protocol encoder, decoder, and capability detection
 - `hottyterm` — print cards, forms, or live charts into scrollback from CLI tools
@@ -35,10 +35,10 @@ For lower-level protocol access or lightweight CLI commands, [**hotty-go**](http
 - `hottyvt` / `hottytest` — in-process virtual terminal and test host for `go test`
 
 ```sh
-go get neuroplast.io/hotty-go@v0.9.0
+go get neuroplast.io/hotty-go@v0.10.0
 ```
 
-See the [Go quick start](https://github.com/neuroplastio/hotty-go/blob/main/docs/quickstart.md).
+See the [hotty-go README](https://github.com/neuroplastio/hotty-go#readme).
 
 ## TypeScript
 

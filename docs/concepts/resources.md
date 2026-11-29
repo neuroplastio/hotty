@@ -117,7 +117,7 @@ on remote URLs, and fall back to in-band `a=res` uploads when the host does not
 grant the required origin:
 
 ```text
-host → ESC ] 7279 ; a=ok:n=1:re=q ; {"v": "0.9", …, "net": {"img-src": ["https://example.com"]}} ST
+host → ESC ] 7279 ; a=ok:n=1:re=q ; {"v": "0.10", …, "net": {"img-src": ["https://example.com"]}} ST
 ```
 
 Hosts should fetch without sending a `Referer` header or credentials (such as

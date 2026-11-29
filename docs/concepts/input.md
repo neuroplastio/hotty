@@ -38,12 +38,17 @@ events are enabled on the placement. Unrequested events are never sent:
 | `caret` | `caret` in a text field's `data-on` | on selection change, at most once per frame |
 | `press` | `p=1` on the placement | on every press |
 | `dragstart`, `drag`, `dragend` | `drag` in `data-on` (and `drop` for drop targets) | per element, cell, or step crossed |
+| `gesturestart`, `gesture`, `gestureend` | `gesture` in `data-on` ([Pointers and touch](pointers.md#gestures)) | `gesture` at most once per frame |
+| `wheel` | `wheel` in `data-on` ([Pointers and touch](pointers.md#the-wheel)) | summed, at most once per frame |
+| `contextmenu` | `contextmenu` in `data-on` | on each context-menu gesture: a right click, a long press, a pen's barrel button |
+| `auxclick` | `aux` in `data-on` (`rightbutton` for the secondary button) | on each release where the button was pressed |
 | `hover` | `v=1` on the placement | on target change, at most once per frame |
 | `view` | `view` in `data-on` | once scrolling settles, otherwise at most once per frame |
 | `fit` | `f=1` on the placement | at most once per frame |
 | `focus`, `blur` | always enabled (keyboard state is always reported) | on every change |
 | `command` | `a=edit`, or a named item in the program's menu | on each matching key or menu selection |
 | `caps` | capability query | on each capability change |
+| `pointer` | capability query | when the user switches to another kind of pointer ([Pointers and touch](pointers.md#the-pointer-event)) |
 
 Events are opt-in because they are written to the terminal's input stream. If a
 document remained active after its program exited, clicks or edits would inject
@@ -63,10 +68,13 @@ scrolled out of view does not emit `press`, drag events, `hover`, `fit`, or
 `view`. When the surface becomes visible again, the host reports any pending
 changes.
 
-`click`, `press`, and drag events include `mods`, a bitmask of held modifier
-keys: `1` (`shift`), `2` (`alt`), `4` (`ctrl`), and `8` (`super`). `mods` is
-omitted when no modifiers are held. Ignore unrecognized event types, as future
-protocol versions may add new ones.
+`click`, `press`, drag, `gesturestart`, and `wheel` events include `mods`, a
+bitmask of held modifier keys: `1` (`shift`), `2` (`alt`), `4` (`ctrl`), and
+`8` (`super`). `mods` is omitted when no modifiers are held. The same events,
+but for `drag` and `dragend`, carry `pointer`, the kind of pointer that made
+them: `"mouse"`, `"pen"`, or `"touch"`
+([Pointers and touch](pointers.md#the-kind-of-pointer)). Ignore unrecognized
+event types and fields, as future protocol versions may add new ones.
 
 ## Clicks
 
@@ -240,7 +248,8 @@ sliders.
 - **`dragend`** fires once on release, regardless of where the pointer is.
 
 Every drag event includes `c` and `r`, the pointer's cell coordinates relative
-to the surface's top-left corner. Coordinates continue outside the surface and
+to the surface's top-left corner. A touch's drag also carries `finger`, so two
+fingers can drag at once ([Pointers and touch](pointers.md#a-drag-per-finger)). Coordinates continue outside the surface and
 can be negative above or to the left. Because `drag` fires on target or step
 changes rather than every pixel moved, event traffic stays low.
 
@@ -282,9 +291,10 @@ before, inside, and after.
 - **Click fallback:** if the pointer is released on the same element where the
   drag started, and that element also has `click` in `data-on`, the host emits
   `click` after `dragend`.
-- **Cancellation:** if the placement is removed, the document is replaced, or
-  the host loses pointer capture, the drag ends early with a `dragend` event
-  that omits `t`. Deltas and re-placements do not cancel an active drag.
+- **Cancellation:** if the placement is removed, the document is replaced, the
+  host loses pointer capture, or a gesture takes the finger over, the drag ends
+  early with a `dragend` event that omits `t` and carries `"cut": true`. Deltas
+  and re-placements do not cancel an active drag.
 
 ## What a cell holds
 
@@ -323,13 +333,17 @@ the element explicitly disables panning along the drag axis:
   panning in the initial direction of movement.
 - **`pan-y`** on a horizontal slider lets horizontal swipes drag the slider
   while vertical swipes still scroll. `none` enables dragging in any direction.
-  The default (`auto`) always scrolls.
+  The default (`auto`) always scrolls. A first move as far across as down
+  scrolls where a pan is allowed either way, and drags under `none`.
 - **Event order:** when a touch becomes a drag, the host emits `press` (if
   enabled) followed by `dragstart`, both at the touch start coordinates.
 - **Taps and long presses:** a tap emits `press` on lift. A long press never
   becomes a drag.
-- **Multi-touch:** a second finger cancels an active drag, and the host owns the
-  gesture until all fingers lift.
+- **Multi-touch:** each finger drags, taps, or long-presses on its own, while
+  the others drag. Two fingers on an element with `gesture` in `data-on` are a
+  pinch the program hears; elsewhere, once a finger pans, the host owns the
+  rest until all fingers lift
+  ([Pointers and touch](pointers.md#fingers-and-drags)).
 
 Touch with Alt held never starts a drag, and touch movement does not trigger
 `hover`. A host may optionally report hover on the target touched at the end of

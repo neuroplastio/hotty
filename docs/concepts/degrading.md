@@ -40,7 +40,7 @@ At startup, the program sends a hotty query immediately followed by a
 standard terminal query ([§4](../../SPEC.md#4-detection-and-capabilities)):
 
 ```text
-program → ESC ] 7279 ; a=q:n=1:v=0.8,0.9 ST  CSI c
+program → ESC ] 7279 ; a=q:n=1:v=0.9,0.10 ST  CSI c
 ```
 
 `CSI c` requests Primary Device Attributes (DA1), which every terminal
@@ -75,8 +75,8 @@ selects the highest mutually supported version. If no version overlaps, the
 host replies with `EVERSION` and lists its supported versions in `detail`:
 
 ```text
-program → ESC ] 7279 ; a=q:n=1:v=0.8,0.9 ST  CSI c
-host    → ESC ] 7279 ; a=err:n=1:re=q ; {"code": "EVERSION", "detail": "0.7"} ST  CSI ? 62 ; 22 c
+program → ESC ] 7279 ; a=q:n=1:v=0.9,0.10 ST  CSI c
+host    → ESC ] 7279 ; a=err:n=1:re=q ; {"code": "EVERSION", "detail": "0.8"} ST  CSI ? 62 ; 22 c
 ```
 
 The program treats `EVERSION` as no host and falls back to cell rendering.
@@ -85,14 +85,20 @@ unrequested version. Prior to 1.0, protocol versions may change message
 semantics, so mismatched versions never interoperate
 ([§15](../../SPEC.md#15-versioning-and-extensions)).
 
-Current SDKs support 0.8 and 0.9, so programs built with them work on hosts
-running either version and fall back to cells on 0.7 hosts. The `detail`
+Current SDKs support 0.9 and 0.10, so programs built with them work on hosts
+running either version and fall back to cells on 0.8 hosts. The `detail`
 field allows a program to inform the user which versions the terminal
-supports.
+supports. Compare versions as numbers, not as strings: 0.10 comes after 0.9.
+
+A session speaks the version the host answered in. A program that lists only
+0.9 hears 0.9's events from a 0.10 host, and a 0.10 program on a 0.9 host
+hears none of 0.10's: no gestures, no `wheel`, no `pointer`, and one finger's
+drag at a time ([Pointers and touch](pointers.md#in-a-09-session)). Offer
+another way to zoom and pan there, such as keys or buttons.
 
 ## Features
 
-A 0.9 host implements the full 0.9 specification except for explicitly
+A 0.10 host implements the full 0.10 specification except for explicitly
 optional features ([§4](../../SPEC.md#4-detection-and-capabilities)). The
 `features` list in the capabilities payload advertises which optional
 features are available so programs can adapt when one is absent:
@@ -109,7 +115,8 @@ Ignore unrecognized feature names, as future versions may introduce new
 ones. Cell-level edit commands require the `edit` capability
 ([Keyboard and focus](keyboard.md#edit-commands-in-the-cells)). Touch
 regions require no feature check: hosts without touch support accept
-`a=touch` and ignore it.
+`a=touch` and ignore it. Nor do the kind of pointer, gestures, and the wheel:
+a host without a touchscreen or a touchpad simply never sends them.
 
 The capabilities payload may also identify the host software and its version.
 Use these fields only to work around known bugs in specific host versions,
@@ -124,7 +131,7 @@ as after a reboot): initial detection finds no host, but a host terminal may
 attach later.
 
 ```text
-program  → ESC ] 7279 ; a=q:n=1:v=0.8,0.9:late=1 ST  CSI c
+program  → ESC ] 7279 ; a=q:n=1:v=0.9,0.10:late=1 ST  CSI c
 terminal → CSI ? 62 ; 22 c                                    (no host yet: the program draws in cells)
 host     → ESC ] 7279 ; a=ok:n=1:re=q ; <the capabilities> ST   (later: a host attached)
 ```

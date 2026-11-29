@@ -93,6 +93,13 @@ all surfaces automatically—documents using the palette adapt with no protocol
 traffic. The host emits a `caps` event only if `scheme` itself flips between
 `dark` and `light`.
 
+## The device
+
+`@media (pointer: coarse)`, `(hover: none)`, and their `any-` forms match the
+device the host draws on, as in a browser: a phone is coarse with no hover, a
+desktop fine with hover. Use them to give touch bigger targets; your program
+hears nothing of them ([Pointers and touch](pointers.md#styling-for-touch)).
+
 ## Sizes in cells
 
 `--hotty-cell-w` and `--hotty-cell-h` expose the size of a single terminal cell
@@ -109,7 +116,8 @@ A surface's viewport is its placed size (`c` by `r` cells)
 `vh`) evaluate against that viewport, allowing responsive layouts within the
 placed region.
 
-When the terminal font changes, cell dimensions in CSS pixels change as well.
+When the terminal font changes, cell dimensions in CSS pixels change as well,
+and on some hosts so can moving the window to a display of another density.
 The host reflows all surfaces with updated `--hotty-cell-*` values and emits
 `caps` with the new `cellcss`. Placements keep their cell dimensions, and
 placements with `f=1` emit `fit` if the reflow changed their required row count
@@ -171,7 +179,7 @@ Certain CSS properties control host behavior in addition to rendering:
 | `scroll-snap-type`, `scroll-snap-align`, `scroll-padding` | snaps scroll positions on rest, as in a browser (new in 0.6) |
 | `cursor` | sets the pointer cursor over the element |
 | `user-select` | `none` prevents starting a text selection on the element |
-| `touch-action` | on elements with `data-on="drag"`, determines whether touch gestures drag or scroll ([Input](input.md#touch-on-a-surface)) |
+| `touch-action` | on elements with `data-on="drag"`, determines whether touch gestures drag or scroll ([Pointers and touch](pointers.md#fingers-and-drags)) |
 
 ## What CSS a host handles
 

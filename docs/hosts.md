@@ -19,11 +19,25 @@ A **host** is the terminal (or proxy) that parses `OSC 7279` sequences and rende
 
 ### Version compatibility
 
-A hotty 0.9 program requires a 0.9 host (or 0.8, as official hosts and SDKs negotiate both). If a host only supports an older incompatible version, the probe falls back cleanly to character-cell rendering.
+A hotty 0.10 program requires a 0.10 host, or a 0.9 one, since the official hosts and SDKs speak both. If a host only supports an older version, such as 0.8, the probe falls back cleanly to character-cell rendering.
+
+### Touch, touchpads and pens
+
+hotty 0.10 adds the kind of pointer, a drag per finger, two-finger gestures, and the wheel in pixels ([Pointers and touch](concepts/pointers.md)). What each host does with them depends on its platform:
+
+| | hottyterm on Linux (GTK) | hottyterm on macOS | Browser (xterm.js) |
+| --- | --- | --- | --- |
+| Touchscreen | each finger on its own, gestures | — (no touchscreen Macs) | each finger on its own, gestures |
+| Touchpad pinch | a gesture, `pointer` `"mouse"` | a gesture (magnify and rotate), untested | Ctrl with the wheel, as the browser reports it |
+| Touchpad scroll | `wheel` with `precise`, from GTK's scroll events | `wheel` with `precise` and the trackpad's phases, untested | `wheel`, `precise` guessed as browsers do |
+| Pen | `pointer` `"pen"` | `pointer` `"pen"` for a tablet's pen, untested | `pointer` `"pen"` |
+| `pointer` and `hover` media | from the seat's devices | a trackpad's: `fine`, `hover` | the browser's own |
+
+On macOS, the trackpad and pen support is built but has not yet been tried on a Mac.
 
 ## hottyterm
 
-[hottyterm](https://github.com/neuroplastio/hottyterm) is a fork of [Ghostty](https://ghostty.org) with `hotty-blitz` built in. Surfaces render alongside terminal text with full zoom sharpness, theme matching, and selectable text. Typing in inputs, hovering, and scrolling happen locally in the terminal without round-tripping to the program.
+[hottyterm](https://github.com/neuroplastio/hottyterm) is a fork of [Ghostty](https://ghostty.org) with `hotty-blitz` built in. Surfaces render alongside terminal text with full zoom sharpness, theme matching, and selectable text. Typing in inputs, hovering, and scrolling happen locally in the terminal without round-tripping to the program. On Linux it takes touchscreens and touchpad pinches; on macOS, trackpad scrolls and pinches (not yet tried on a Mac).
 
 ```sh
 brew install --cask neuroplastio/tap/hottyterm   # macOS (Apple silicon)
@@ -34,7 +48,7 @@ For other Linux distributions and Ghostty configuration options, see [Installing
 
 ## A browser
 
-[xterm-addon-hotty](https://github.com/neuroplastio/xterm-addon-hotty) adds hotty support to [xterm.js](https://xtermjs.org). Each surface renders in a sandboxed `<iframe>` aligned to the terminal's cell grid, working with both WebAssembly programs and remote PTYs over WebSockets.
+[xterm-addon-hotty](https://github.com/neuroplastio/xterm-addon-hotty) adds hotty support to [xterm.js](https://xtermjs.org). Each surface renders in a sandboxed `<iframe>` aligned to the terminal's cell grid, working with both WebAssembly programs and remote PTYs over WebSockets. On a phone or tablet, each finger drags on its own and two fingers make gestures. A touchpad's pinch reaches the page as Ctrl with the wheel, so a canvas hears it as a `wheel` event, not a gesture.
 
 ```sh
 npm install @neuroplastio/xterm-addon-hotty @xterm/xterm

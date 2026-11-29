@@ -52,7 +52,7 @@ makes probing for a host safe.
 A program queries the terminal at startup (§4):
 
 ```text
-program → ESC ] 7279 ; a=q:n=1:v=0.9 ST  CSI c
+program → ESC ] 7279 ; a=q:n=1:v=0.10 ST  CSI c
 host    → ESC ] 7279 ; a=ok:n=1:re=q ; <the capabilities> ST  CSI ? 62 ; 22 c
 ```
 

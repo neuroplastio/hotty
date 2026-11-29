@@ -73,7 +73,7 @@ A URL is fetched only when allowed by both halves of the policy:
   tag. Without it, the document requests no network access.
 
 ```text
-host    → ESC ] 7279 ; a=ok:n=1:re=q ; {"v": "0.9", …, "net": {"img-src": ["https://example.com"]}} ST
+host    → ESC ] 7279 ; a=ok:n=1:re=q ; {"v": "0.10", …, "net": {"img-src": ["https://example.com"]}} ST
 program → ESC ] 7279 ; a=doc:s=post ; <meta name="hotty-network" content="img-src https://example.com"> <img src="https://example.com/cover.png"> ST
 ```
 

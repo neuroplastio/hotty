@@ -220,6 +220,11 @@ web page:
 - Scroll gestures target the innermost scrollable element that can move in
   that direction, chaining outward to ancestors and eventually to the
   terminal unless stopped by `overscroll-behavior`.
+- An element with `wheel` in `data-on` takes the wheel itself, and nothing
+  scrolls over it ([Pointers and touch](pointers.md#the-wheel)).
+- A host may bounce a touchpad's or a finger's scroll at an edge and let a
+  fling coast, as on a phone; the program hears nothing of the bounce
+  ([Pointers and touch](pointers.md#bounce-and-coast)).
 
 Scrollbars occupy pixels inside the surface rectangle rather than extra
 terminal cells, preserving the cell footprint. Standard CSS properties
