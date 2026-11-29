@@ -3304,7 +3304,7 @@ fields (SDK.md §4.6).
 A multiplexer that is a host itself (§2) conforms as a host. One that
 passes hotty through conforms when it does what this document says of
 one (§2, §3.6, §4, §5.2 to §5.4, §7.1, §9's `pointer`, §9.6, §9.7, §10.5 to
-§10.7, §13).
+§10.7, §13, and §15's multiplexer).
 The vectors do not test it.
 
 ---
