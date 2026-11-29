@@ -65,7 +65,7 @@ hotty run -- python3 examples/dash.py
 hotty run -- ssh server program   # host runs locally; server needs nothing installed
 ```
 
-Clicks, keys, and scrolling still reach surfaces, but rasterized images cannot be selected as text and blur when zoomed. `hotty run` is currently built from source; see [The polyfill](https://github.com/neuroplastio/hotty-blitz/blob/main/docs/polyfill.md).
+Clicks, keys, and scrolling still reach surfaces, but rasterized images cannot be selected as text and blur when zoomed. The terminal underneath reports only a mouse, so programs get no fingers or gestures there, and the wheel comes in notches. `hotty run` is currently built from source; see [Try it](https://github.com/neuroplastio/hotty-blitz#try-it).
 
 ## Without a host
 
