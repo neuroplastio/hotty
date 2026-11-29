@@ -2104,7 +2104,8 @@ The names and the values are those of Safari's `GestureEvent`.
     centre is now. The centre is the mean of the fingers down, and the
     spread and the turn are between the first two of them.
   - `gestureend`: as `gesture`, with the transform when it ended, whether
-    or not a `gesture` reported it.
+    or not a `gesture` reported it, and the fingers that made it: `fingers`
+    counts the one that lifted.
 - **It takes over.** A first finger that drags or pans when the gesture
   starts ends that first: its drag ends early, with a `dragend` with `cut`
   (§9.1), or its scroll stops where it is, with no momentum. Then

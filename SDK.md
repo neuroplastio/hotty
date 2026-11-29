@@ -202,8 +202,12 @@ An SDK **MUST** provide every component of this section.
 And these sets, each value under its canonical name:
 - **event kinds**: `click`, `change`, `input`, `caret`, `submit`, `press`,
   `contextmenu` (`EventContextMenu`), `auxclick`, `focus`, `blur`, `fit`,
-  `hover`, `view`, `dragstart`, `drag`, `dragend`, `command`, `caps`
-  (SPEC.md §9);
+  `hover`, `view`, `dragstart`, `drag`, `dragend`, `gesturestart`
+  (`EventGestureStart`), `gesture`, `gestureend` (`EventGestureEnd`),
+  `wheel`, `command`, `caps`, `pointer` (SPEC.md §9, §9.8, §9.9);
+- **kinds of pointer**, as Pointer Events name them: `PointerMouse`
+  `"mouse"`, `PointerPen` `"pen"`, `PointerTouch` `"touch"` (SPEC.md §9;
+  a later kind has no name, and a program takes it as `PointerMouse`);
 - **features**: `passthrough`, `hover`, `count`, `menu`, `backdrop`
   (SPEC.md §4);
 - **buttons**, as the DOM numbers them: `ButtonPrimary` 0, `ButtonMiddle` 1,
@@ -621,7 +625,12 @@ carries, each absent when the event does not carry it:
 | `Rev` | `rev`: the control's revision (SPEC.md §6.4), which `SetField` sends back | `change`, `input`, `caret` |
 | `Sel` | `sel`: the selection, its anchor and its caret, in bytes of the value's UTF-8 (SPEC.md §6.4) | `input`, `caret` |
 | `Fields` | `fields`: the pairs of a name and a value, in order (SPEC.md §9) | `submit` |
-| `Mods` | `mods`: the modifier bits (§3.1), 0 when absent | `click`, `press`, `contextmenu`, `auxclick`, `dragstart`, `drag`, `dragend` |
+| `Mods` | `mods`: the modifier bits (§3.1), 0 when absent | `click`, `press`, `contextmenu`, `auxclick`, `dragstart`, `drag`, `dragend`, `gesturestart`, `wheel` |
+| `Pointer` | `pointer`: the kind of pointer that made the event (§3.1, SPEC.md §9), as it came, a later kind included; empty when absent: from the keyboard, and in a 0.9 session (§3.8) | `click`, `press`, `contextmenu`, `dragstart`, `gesturestart`, `wheel`, `pointer` |
+| `Finger` | `finger`: a touch's drag's finger, the lowest number no finger down held when it touched (SPEC.md §9.1); none for a mouse's or a pen's drag (−1 where the language has no absent int, since 0 is the first finger) | `dragstart`, `drag`, `dragend` |
+| `Cut` | `cut`: true when something other than the release or the lift ended the drag, a gesture among them (SPEC.md §9.1); false when absent | `dragend` |
+| `Gesture` | `C` and `R`, the centre's cell; `X` and `Y`, its steps, each absent when the detail has none; `Scale` and `Angle`, 1 and 0 when absent, as at the start; `Fingers`, how many are down (SPEC.md §9.8). Absent when the detail has no `c` or `r` | `gesturestart`, `gesture`, `gestureend` |
+| `Wheel` | `DX` and `DY`, the CSS pixels, 0 when absent; `C` and `R`, the pointer's cell; `X` and `Y`, its steps, each absent when the detail has none; `Precise`, false when absent (SPEC.md §9.9). Absent when the detail has no `c` or `r` | `wheel` |
 | `Link` | `href`, and `url` if present | `click` or `auxclick` on a link |
 | `FitRows` | `r` | `fit` |
 | `Drag` | `c` and `r`; the steps `x` and `y` in the element dragged, and `tx` and `ty` in a `t` with `drop` (as `TX` and `TY` where the language capitalises), each absent when the detail has none (SPEC.md §9.1) | `dragstart`, `drag`, `dragend` |
@@ -651,6 +660,14 @@ the `dragend`. It ignores a `Button` it does not use, and the drag a
 `dragstart` with one begins: a later version may report more. An
 `auxclick` and a `dragstart` the SDK decodes give it any `Button` they
 carry, a later one included.
+
+A drag's `drag` and `dragend` carry no `Pointer`: they belong to their
+`dragstart`, as they carry no `Button`, and a program pairs them by
+`Surface` and `Finger` (SPEC.md §9.1), which is none for every drag that is
+not a touch's. A `gesture` and a `gestureend` belong to their
+`gesturestart` in the same way, by `Surface` and `Target`. `Scale` and
+`Angle` are floats, and a detail where either is an int does not decode
+(SPEC.md §3.3), as `cellcss` does not; so are `DX` and `DY`.
 
 The detail is read by the event's kind, so a form field named `value` is in
 `Fields` and nowhere else. An event of a kind the SDK does not know carries
@@ -1016,7 +1033,10 @@ A host that runs inside a test, so that a program's tests need no terminal.
   has a host take it, clicking, filling a field, checking a box, choosing
   an option, submitting, pressing, opening a context menu
   (`contextmenu`), pressing and releasing another button (an `auxclick`),
-  dragging with any button, and any event the test makes up.
+  dragging with any button, dragging with several fingers, each with its
+  `finger`, a gesture, a wheel over an element with `wheel`, a change of
+  the pointer's kind, and any event the test makes up, each with the
+  `pointer` the test gives.
 - **Inspection.** The test reads each surface: its document, an element's
   attributes and text, the focused element, whether it is detached, and
   where it is placed. It also reads the touch areas the program sent for
@@ -1144,6 +1164,57 @@ menu: SPEC.md Appendix B says why.
   host acts on it (a focus, a checkbox). The SDK drops only what the
   program would have done with it.
 
+### 4.8 Fingers, gestures and the wheel
+
+For a program that adapts to how the user points, and for one that draws
+a canvas: a whiteboard, a map, a chart that pinches, a mixer's faders.
+None of it is a capability (SPEC.md Appendix B): an SDK reads what comes,
+and the program never asks what the device is.
+
+- **The look is CSS.** A document that wants thumb-sized targets on a
+  phone writes `@media (pointer: coarse)`, and one that hides what only a
+  hover shows writes `@media (hover: none)`. The host that draws the
+  surface matches its own device, in every session (SPEC.md §8), so the
+  SDK adds nothing and sends nothing.
+- **The kind is the last `pointer` heard.** A program in the cells keeps
+  the kind from the `pointer` events (SPEC.md §9), `PointerMouse` until
+  the first, and draws its hints by it: "hold for options" for a touch,
+  "right-click" for a mouse. A session (§4.3) that keeps the capabilities
+  keeps the kind beside them. A kind it does not know is `PointerMouse`.
+- **The words of `data-on`.** An element asks with the words, and an SDK
+  that writes attributes for the program writes them together, space
+  separated, in any order:
+  - `drag`, with `touch-action: none` or a `pan-*` value that leaves the
+    other way to the page (SPEC.md §9.1), for what a finger drags;
+  - `gesture` for what two fingers pinch, turn or pan (SPEC.md §9.8), on
+    the element itself or one around it;
+  - `wheel` for what takes the wheel in pixels (SPEC.md §9.9);
+  - and `click`, `aux` or `rightbutton` as before. A whiteboard is
+    `data-on="drag gesture wheel aux"` with `touch-action: none`.
+- **Drags by finger.** A program keys a drag by `Surface` and `Finger`,
+  none for the mouse's and a pen's, from its `dragstart` to its
+  `dragend`, and gives each finger its own stroke or fader. A `dragend`
+  with `Cut` was cut short: a whiteboard drops the stroke, where a
+  `dragend` without it is the user letting go.
+- **Gestures by element.** A `gesturestart` names the element in
+  `Target`; each `gesture` after it carries the whole transform since the
+  start, never a step, so a program that misses one loses nothing: it
+  applies `Scale` about the centre where the gesture began, `Angle`, and
+  the centre's move, to the view it had at the start.
+- **The wheel.** `DX` and `DY` are CSS pixels, summed over a frame. A
+  canvas zooms on a `Wheel` that is not `Precise` and on one with
+  `ModCtrl` (a browser's touchpad pinch), and pans on a `Precise` one, by
+  its own sensitivity: a touchpad's two fingers are slow at 1:1.
+- **A surface's size follows `caps`.** `cellcss` can change in a
+  session (SPEC.md §4): with the terminal's font, which the user zooms,
+  and on some hosts when the window moves to a display of another
+  density. A program that sizes a surface, its steps or a canvas in pixels
+  from `CellCSS` takes the new one from each `caps` (`Caps.Merge`) and
+  draws again; one that sized them from the first capabilities draws off
+  the pointer from then on.
+- **A 0.9 host** sends none of this (§3.8). A canvas there offers keys or
+  controls to zoom and pan, and a stroke ends at the second finger.
+
 ## 5. Conformance
 
 ### 5.1 Vector sections
@@ -1228,6 +1299,9 @@ The canonical names, in each language's case.
 | `Button`, `C`, `R` | `Button`, `At` (`*hotty.Cell{Col, Row}`, nil when absent) | `button`, `c`, `r` | as Python | as Python | `button`, `c`, `r` |
 | `ModShift`, `ModAlt`, `ModCtrl`, `ModSuper` | `hotty.ModShift`, … | `MOD_SHIFT`, … | `MOD_SHIFT`, … | `MOD_SHIFT`, … | `MOD_SHIFT`, … |
 | `ButtonPrimary`, `ButtonMiddle`, `ButtonSecondary`, `ButtonBack`, `ButtonForward` | `hotty.ButtonPrimary`, … | `BUTTON_PRIMARY`, … | `BUTTON_PRIMARY`, … | `BUTTON_PRIMARY`, … | `BUTTON_PRIMARY`, … |
+| `PointerMouse`, `PointerPen`, `PointerTouch` | `hotty.PointerMouse`, … | `POINTER_MOUSE`, … | `POINTER_MOUSE`, … | `POINTER_MOUSE`, … | `POINTER_MOUSE`, … |
+| `Pointer`, `Finger`, `Cut` | `Pointer`, `Finger` (`*int`, nil when absent), `Cut` | `pointer`, `finger` (`None` when absent), `cut` | as Python | as Python, `finger` an `Option` | `pointer`, `finger` (`undefined` when absent), `cut` |
+| `Gesture`, `Wheel` and their fields | `Event.Gesture`, a `*hotty.Gesture{C, R, X, Y, Scale, Angle, Fingers}`; `Event.Wheel`, a `*hotty.Wheel{DX, DY, C, R, X, Y, Precise}`, `X` and `Y` as `*int` | `e.gesture()`, `Gesture(c, r, x, y, scale, angle, fingers)`; `e.wheel()`, `Wheel(dx, dy, c, r, x, y, precise)`, absent as `None` | tables with those keys | `Option<Gesture>`, `Option<Wheel>`, each step an `Option` | `{ c, r, x?, y?, scale, angle, fingers }`, `{ dx, dy, c, r, x?, y?, precise }` |
 | a message as a `Reply` or an `Event`, `Err` | `hotty.ReplyOf(m)`, `hotty.EventOf(m)`, `hotty.Err(r)` | `m.reply()`, `m.event()`, `r.err()` | `m:reply()`, `m:event()`, `r:err()` | methods | `m.reply()`, `m.event()`, `r.err()` |
 | `Has`, `Light`, `Merge` | `hotty.HasFeature(c, feature)` (`hotty.Has` asks a control), `hotty.Light(c)`, `hotty.Merge(c, changed)` | `c.has(feature)`, `c.light()`, `c.merge(changed)` | `c:has(feature)`, … | methods | `c.has(feature)`, … |
 | `Command`, `Changed` | `Event.Command`, `Event.Changed` | `e.command`, `e.changed` | as Python | methods | `e.command`, `e.changed` |
@@ -1495,3 +1569,17 @@ places a port goes wrong:
   compared as a string, or as a float, puts 0.10 before 0.9 (SPEC.md §4).
 - **A test host** that speaks 0.10 only skips the `speaks-0.9` vectors
   (§4.4).
+- **The new kinds and fields** (§3.1, §3.9): `gesturestart`,
+  `gesture`, `gestureend`, `wheel` and `pointer`, and `Pointer`,
+  `Finger`, `Cut`, `Gesture` and `Wheel`, with the `PointerMouse`,
+  `PointerPen` and `PointerTouch` names. `Finger` is absent for the mouse
+  and 0 for the first finger, so a language without an absent int needs
+  −1, not 0. `Scale`, `Angle`, `DX` and `DY` are floats: a body with an
+  int there does not decode.
+- **The vectors' new runner work** (conformance/README.md): a decode
+  vector's `pointer`, `finger`, `cut`, `gesture` and `wheel`. A test host
+  plays them as the user (§4.4), and skips the host vectors with touch,
+  pinch and wheel steps, which need a layout.
+- **A program's drags** are keyed by finger as well as surface, and a
+  `dragend` with `Cut` drops what it ended (§4.8). A program that sized
+  its surfaces from the first `caps` follows each `caps` now (§4.8).
