@@ -10,7 +10,7 @@ path: changes
 
 ## 0.10
 
-Unreleased.
+Released on 2026-11-30.
 
 hotty's 0.10 hosts and SDKs speak 0.9 too, and no longer 0.8 (SPEC.md
 §15), so versions meet as follows (§4, §14):
