@@ -8,6 +8,86 @@ path: changes
 
 # Changes
 
+## 0.11
+
+Not released yet.
+
+hotty's 0.11 hosts and SDKs speak 0.10 too, and no longer 0.9 (SPEC.md
+§15), so versions meet as follows (§4, §14):
+- a 0.10 program on a 0.11 host that speaks 0.10 is answered in 0.10, and
+  hears 0.10's events from then on: nothing paced, no `path` or `move`
+  read from `data-on`, no steps on clicks, no `times` (HOST.md §5);
+- a 0.11 program, whose query lists `0.10,0.11`, on a 0.10 host is
+  answered in 0.10, and sends it no `a=ready` (SDK.md §3.8);
+- a 0.9 program meets a 0.11 host at `EVERSION`, and falls back.
+
+### What changed
+
+- **Paced events** (SPEC.md §9.10). A surface placed with `pace=1` has
+  its frequent events paced by the program's answers: while a round of
+  its events is out, the host holds the next `drag`, `move`, `wheel`,
+  `gesture`, `hover`, `caret`, `view`, `fit` and `input`, merges them
+  without losing a point, and sends them as one round when the program
+  answers. A slow program, or one far away over SSH, gets fewer, merged
+  events instead of a queue, and the screen never trails the hand by more
+  than an answer.
+  - **Answers carry `ack`:** every command that names a surface carries
+    how many of its events the program is done with, counted from the
+    `a=doc` that created it. `a=ready` answers when nothing changed. A
+    count pairs answers with rounds exactly, whatever the program's reads
+    and writes, and a multiplexer translates it per hop (§15).
+  - **A window of rounds:** a host may keep several rounds out on a far
+    link, by its own estimate (HOST.md §6).
+  - **Order is kept:** anything else the host sends, an event or a key's
+    bytes, sends what is held first.
+- **Precise drags** (SPEC.md §9.1). `path` beside `drag` in `data-on`
+  gives each `drag` and `dragend` `pts`, every point the platform
+  reported since the event before, `[x, y, ms]` with the milliseconds
+  since `dragstart`, and a pen's `pressure` at each.
+- **Where the pointer hovers** (SPEC.md §9.4). `move` in `data-on` sends
+  `move` with the pointer's cell, steps and `mods` while no button is
+  held, at most once a frame, and `{"out": true}` when it leaves.
+- **Where a tap or a right click landed** (SPEC.md §9). On an element with
+  `data-steps`, a pointer's `click`, `press`, `auxclick` and
+  `contextmenu` carry `x` and `y`.
+- **Held keys' repeats** (SPEC.md §10.6). An `a=edit` with `pace=1` paces
+  the terminal's events the same way, and merges a held key's repeats
+  into one `command` with `times`.
+
+### Upgrading from 0.10
+
+**A program:**
+- Ask for `v=0.11`, or `v=0.10,0.11` to speak both.
+- Place a surface that drags, scrolls or types with `pace=1`, and answer
+  every round: through an SDK's Session, which stamps `ack` and sends
+  `a=ready` for you, or a Terminal's `Ready()` (SDK.md §4.9). A paced
+  surface that is never answered holds its drags.
+- Ask for `path` where a stroke needs every point, and draw through
+  `pts`; ask for `move` where the pointer's place matters between clicks.
+- Do a `command` `times` times.
+
+**An SDK:**
+- `Version` is `"0.11"`, `Versions` `["0.10", "0.11"]` (SDK.md Appendix
+  J). A 0.9 host is no longer one it takes.
+- Build `Ready`, `Pace` and `Ack`; keep `Acks` and stamp what the SDK
+  layer sends; read `Move`, `Step`, `Points`, `Pressure` and `Times`. The
+  `build`, `decode` and new `pace` vectors check them.
+- The test host paces with a window of one, and skips the `speaks-0.10`
+  vectors where it speaks 0.11 only.
+
+**A host:**
+- Speak 0.11, and a host that also speaks 0.10 answers a 0.10 program in
+  0.10 (HOST.md §5). A 0.9 program is answered with `EVERSION`.
+- Pace as §9.10 says, count what it sends each surface and the terminal's
+  stream, and size its window as HOST.md §6 suggests. Keep the
+  platform's move times and a pen's pressure for `pts`.
+- Let §16's test interface keep the window at one.
+
+**A multiplexer:**
+- Relay `pace`, the events and the answers, translating each `ack` per
+  hop: it is the host toward each program, with counts of its own, and
+  asks its terminal for pacing once for all of them (SPEC.md §15).
+
 ## 0.10
 
 Released on 2026-11-30.
