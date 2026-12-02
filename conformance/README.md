@@ -149,7 +149,9 @@ checked).
   the window, outside the surface, and over another surface. Moving onto
   another surface `s`, with no button down, takes the pointer off the one
   it was on, as a terminal does: that one is left first (SPEC §9.4).
-- `"down"` and `"up"` press and release a button where the pointer is.
+- `"down"` and `"up"` press and release a button where the pointer is:
+  on the surface the last `"move"` named, at the place it gave there,
+  wherever that surface has been placed since.
   `"button"` is the button, as the DOM numbers it (0 the primary, 1 the
   middle, 2 the secondary, 3 back, 4 forward, SPEC §9); 0 when absent. A
   runner presses it as the host's platform would: GTK's button 3 for the
