@@ -8,7 +8,7 @@ path: sdk-design
 
 # hotty SDKs
 
-    Version:  0.10, with SPEC.md 0.10
+    Version:  0.11, with SPEC.md 0.11
     Status:   Draft. It changes with SPEC.md (§15 there).
     Licence:  CC BY 4.0
 
@@ -38,7 +38,7 @@ The SDKs that follow it are listed in the documentation, not here
 4. The SDK layer
 5. Conformance
 
-Appendices: A. Names · B. Rationale · C–I. Moving from 0.2 to 0.9
+Appendices: A. Names · B. Rationale · C–J. Moving from 0.2 to 0.10
 
 ---
 
@@ -195,14 +195,14 @@ An SDK **MUST** provide every component of this section.
 | `Chunk` | 4096, the most base64 bytes in one sequence |
 | `MaxSize` | 1000, the most columns or rows of a surface |
 | `MaxName` | 64, the longest surface name |
-| `Version` | `"0.10"`, the newest protocol version the SDK speaks (SPEC.md §4) |
-| `Versions` | `["0.9", "0.10"]`, every version the SDK speaks, which its query lists (§3.8) |
+| `Version` | `"0.11"`, the newest protocol version the SDK speaks (SPEC.md §4) |
+| `Versions` | `["0.10", "0.11"]`, every version the SDK speaks, which its query lists (§3.8) |
 | `DefaultMax` | 16777216 (16 MiB), the most bytes a Decoder decodes one message to unless its `Max` says otherwise (§3.6) |
 
 And these sets, each value under its canonical name:
 - **event kinds**: `click`, `change`, `input`, `caret`, `submit`, `press`,
   `contextmenu` (`EventContextMenu`), `auxclick`, `focus`, `blur`, `fit`,
-  `hover`, `view`, `dragstart`, `drag`, `dragend`, `gesturestart`
+  `hover`, `move`, `view`, `dragstart`, `drag`, `dragend`, `gesturestart`
   (`EventGestureStart`), `gesture`, `gestureend` (`EventGestureEnd`),
   `wheel`, `command`, `caps`, `pointer` (SPEC.md §9, §9.8, §9.9);
 - **kinds of pointer**, as Pointer Events name them: `PointerMouse`
@@ -293,9 +293,10 @@ which SPEC.md leaves to the program; these are the levels every SDK uses.
 | `Detach` | `a=detach:s` | surface | 2 |
 | `Focus` | `a=focus:s[:t]`; `t` only when given | surface, target | 2 |
 | `Blur` | `a=blur:s` | surface | 2 |
+| `Ready` | `a=ready:s`, or `a=ready` with no surface for the terminal's stream; with `Ack`, the count it answers (SPEC.md §9.10) | surface | 2 |
 | `Sync` | `CSI ? 2026 h`, the commands, `CSI ? 2026 l` (SPEC.md §6.3) | commands | — |
 | `WithdrawLate` | `a=q:q=2`: withdraws a query that asked for a late answer (SPEC.md §4) | — | — |
-| `Edit` | `a=edit:take=<names>`, the names joined by `,`, in the order given; `take=` empty takes none (SPEC.md §10.6) | names | 2 |
+| `Edit` | `a=edit:take=<names>`, the names joined by `,`, in the order given; `take=` empty takes none; `pace=1` with the `Pace` option (SPEC.md §10.6) | names | 2 |
 | `Menu` | `a=menu` and the menu as msgpack (below); with no menu, no payload, which leaves the program none (SPEC.md §10.7) | menu | 2 |
 | `MenuShow` | `a=menu:show=1` and `{"seq": [str]}`, the keys typed; with none, no payload, which shows the top level (SPEC.md §10.7) | keys | 2 |
 | `MenuHide` | `a=menu:show=0` | — | 2 |
@@ -345,8 +346,9 @@ A `Placement` says where and how a surface is shown (SPEC.md §5.2):
 | `Fit` | `f` | absent | as `Press` |
 | `Hover` | `v` | absent | as `Press` |
 | `KeepCursor` | `C=1` | false | when true |
+| `Pace` | `pace` | absent | as `Press`, after `v` |
 
-`Press`, `Fit` and `Hover` belong to the surface (SPEC.md §5.2), so each is
+`Press`, `Fit`, `Hover` and `Pace` belong to the surface (SPEC.md §5.2), so each is
 absent, on or off: a placement that leaves them absent leaves them as they
 were (Appendix A gives each language's three).
 
@@ -356,8 +358,8 @@ every time. It goes out whatever the host: a program sets it only where
 `Has(backdrop)` (§3.9; SPEC.md §5.2), since a host without the feature
 ignores `b` and draws the surface over the text.
 
-`Backdrop` is the last of the fields (Appendix A), though `b` goes out
-after `z`. A language that takes the fields by position, as Python's
+`Backdrop` is the last of the fields but `Pace` (Appendix A), though `b`
+goes out after `z`, and `pace` after `v`. A language that takes the fields by position, as Python's
 constructor does, then gives a caller's arguments the meaning they had
 before 0.6.
 
@@ -377,6 +379,12 @@ carries `q=2`, and `Doc` with `N(4)` carries `n=4` alone.
 
 `Query` takes one option of its own, **`Late`** (`late=1`): the program
 asks for a late answer (SPEC.md §4).
+
+**`Ack(n)`** (`ack=<n>`, SPEC.md §9.10) is taken by every builder that
+names a surface, and by `Ready` and `Edit` for the terminal's stream: the
+events of the surface, or of the stream, the program is done with. It
+goes out last, after `n` and `q`. A program seldom gives it: the SDK
+layer keeps the count and gives it for the program (§4.9).
 
 Each key goes out once. `Doc` also takes **`Detached`** (`d=1`) and
 **`Scroll(axes)`** (`scroll=<axes>`, SPEC.md §5.1): a bitmask of
@@ -518,34 +526,30 @@ by step.
   `Tick` next, or none once done.
 - **Every input first lets the time pass**: whatever was due at or before
   `now` happens before the input is taken.
-- **It speaks both 0.9 and 0.10.** An SDK of 0.10 lists `0.9,0.10` in its
-  query (`Versions`), and takes the host that answers in either (SPEC.md
-  §4, §15). Versions compare as numbers, the minor too: 0.10 is after 0.9,
-  where a comparison of strings would put it before.
-  - **A 0.9 host** sends no `pointer` event, and no `Pointer`, `Finger`
-    or `Cut` in any event (§3.9). It reads no `gesture` and no `wheel` in
-    `data-on`, so it sends no `gesturestart`, `gesture`, `gestureend` or
-    `wheel`: a pinch over such an element is its own, and a wheel scrolls
-    or goes to the terminal as over any other. A second finger ends a
-    touch's drag, and the surface hears nothing more until every finger
-    lifts. Its media features may be its engine's defaults rather than the
-    device's (SPEC.md §8).
-  - **A program that may meet one** offers a canvas another way to zoom
-    and pan, keys or controls, where it hears no gesture and no wheel; it
-    takes an event with no `Pointer` as the mouse's or the keyboard's, as
-    SPEC.md §9 has it take a kind it does not know. Or it writes its
+- **It speaks both 0.10 and 0.11.** An SDK of 0.11 lists `0.10,0.11` in
+  its query (`Versions`), and takes the host that answers in either
+  (SPEC.md §4, §15). Versions compare as numbers, the minor too: 0.10 is
+  after 0.9, where a comparison of strings would put it before.
+  - **A 0.10 host** paces nothing (SPEC.md §9.10): the SDK sends it no
+    `Ready`, and no `Ack` or `Pace`, which it would ignore, but for
+    `Ready`, which it answers `EINVAL`. It reads no `path` and no `move`
+    in `data-on`, so its drags carry no `Points` or `Pressure` and it
+    sends no `move`; a `click`, `press`, `auxclick` and `contextmenu`
+    carry no `Step`, and a `command` no `Times`.
+  - **A program that may meet one** hears every step of a drag as it
+    comes, and takes a tap's or a right click's place from what it has
+    instead: a `press`'s or a `contextmenu`'s cell. Or it writes its
     documents by `Caps.V`.
   - **Which version it met** is the capabilities' `V`, in `Caps`, which the
     program reads when it must tell them apart. The host speaks that
     version from then on.
-  - A 0.10 host that speaks 0.9 too answers `v=0.9,0.10` in 0.10, and a
-    0.9 host answers it in 0.9. A host that speaks only 0.10 answers
-    `v=0.9` with `EVERSION`, and an 0.8 host answers `v=0.9,0.10` so: the
-    terminal is `text` (§3.8's second rule).
-  - **A 0.9 program on a 0.10 host** that speaks 0.9 too hears 0.9's
-    events, with 0.9's fields, and its `data-on` is read as 0.9 read it
-    (HOST.md §5). Its surfaces' media features follow the device, as in
-    every session.
+  - A 0.11 host that speaks 0.10 too answers `v=0.10,0.11` in 0.11, and a
+    0.10 host answers it in 0.10. A host that speaks only 0.11 answers
+    `v=0.10` with `EVERSION`, and a 0.9 host answers `v=0.10,0.11` so:
+    the terminal is `text` (§3.8's second rule).
+  - **A 0.10 program on a 0.11 host** that speaks 0.10 too hears 0.10's
+    events, with 0.10's fields, and its `data-on` is read as 0.10 read it
+    (HOST.md §5).
 
 The rules, with their times:
 
@@ -625,22 +629,24 @@ carries, each absent when the event does not carry it:
 | `Rev` | `rev`: the control's revision (SPEC.md §6.4), which `SetField` sends back | `change`, `input`, `caret` |
 | `Sel` | `sel`: the selection, its anchor and its caret, in bytes of the value's UTF-8 (SPEC.md §6.4) | `input`, `caret` |
 | `Fields` | `fields`: the pairs of a name and a value, in order (SPEC.md §9) | `submit` |
-| `Mods` | `mods`: the modifier bits (§3.1), 0 when absent | `click`, `press`, `contextmenu`, `auxclick`, `dragstart`, `drag`, `dragend`, `gesturestart`, `wheel` |
-| `Pointer` | `pointer`: the kind of pointer that made the event (§3.1, SPEC.md §9), as it came, a later kind included; empty when absent: from the keyboard, and in a 0.9 session (§3.8) | `click`, `press`, `contextmenu`, `dragstart`, `gesturestart`, `wheel`, `pointer` |
+| `Mods` | `mods`: the modifier bits (§3.1), 0 when absent | `click`, `press`, `contextmenu`, `auxclick`, `dragstart`, `drag`, `dragend`, `gesturestart`, `wheel`, `move` |
+| `Pointer` | `pointer`: the kind of pointer that made the event (§3.1, SPEC.md §9), as it came, a later kind included; empty when absent, as from the keyboard | `click`, `press`, `contextmenu`, `dragstart`, `gesturestart`, `wheel`, `move`, `pointer` |
 | `Finger` | `finger`: a touch's drag's finger, the lowest number no finger down held when it touched (SPEC.md §9.1); none for a mouse's or a pen's drag (−1 where the language has no absent int, since 0 is the first finger) | `dragstart`, `drag`, `dragend` |
 | `Cut` | `cut`: true when something other than the release or the lift ended the drag, a gesture among them (SPEC.md §9.1); false when absent | `dragend` |
 | `Gesture` | `C` and `R`, the centre's cell; `X` and `Y`, its steps, each absent when the detail has none; `Scale` and `Angle`, 1 and 0 when absent, as at the start; `Fingers`, how many are down, 0 when absent (SPEC.md §9.8). Absent when the detail has no `c` or `r` | `gesturestart`, `gesture`, `gestureend` |
 | `Wheel` | `DX` and `DY`, the CSS pixels, 0 when absent; `C` and `R`, the pointer's cell; `X` and `Y`, its steps, each absent when the detail has none; `Precise`, false when absent (SPEC.md §9.9). Absent when the detail has no `c` or `r` | `wheel` |
 | `Link` | `href`, and `url` if present | `click` or `auxclick` on a link |
 | `FitRows` | `r` | `fit` |
-| `Drag` | `c` and `r`; the steps `x` and `y` in the element dragged, and `tx` and `ty` in a `t` with `drop` (as `TX` and `TY` where the language capitalises), each absent when the detail has none (SPEC.md §9.1) | `dragstart`, `drag`, `dragend` |
+| `Drag` | `c` and `r`; the steps `x` and `y` in the element dragged, and `tx` and `ty` in a `t` with `drop` (as `TX` and `TY` where the language capitalises), each absent when the detail has none; `Points`, from `pts`, each a `Point` of `X`, `Y` and `MS`, oldest first, none when absent; `Pressure`, from `pressure`, floats, none when absent (SPEC.md §9.1) | `dragstart`, `drag`, `dragend` |
 | `Hover` | `c` and `r`, or `out` | `hover` |
+| `Move` | `C` and `R`, the pointer's cell; `X` and `Y`, its steps, each absent when the detail has none; `Out`, true when the pointer left the element (SPEC.md §9.4). Its `Mods` and `Pointer` are the event's | `move` |
+| `Step` | `x` and `y`: the pointer's step in `t` (SPEC.md §9, *Steps*), each absent when the detail has none | `click`, `press`, `auxclick`, `contextmenu` |
 | `Area` | `area`: `c`, `r`, `w` and `h`, the element's cells | `click`, `press`, `contextmenu`, `auxclick` |
 | `Button` | `button`: the DOM's number for the button (SPEC.md §9), 1, 2, 3, 4, or 6 and up; on an `auxclick`, none when absent (0 where the language has no absent int), and on a `dragstart`, 0 when absent, the primary button's or a touch's. On a `press`, read where present, as an 0.8 host sent it for the secondary button (2), and none when absent | `auxclick`, `dragstart`, `press` |
 | `C`, `R` | `c` and `r`: the pointer's cell on a `contextmenu` and at an `auxclick`'s release, each absent when the detail has none, as on a `contextmenu` from the menu key (SPEC.md §9); on a `press`, read where present, as `Button` is | `contextmenu`, `auxclick`, `press` |
 | `Count` | `count`: the click's place in its run of clicks (SPEC.md §9), 2 for the second click of a double click; 1 for a click whose detail has none | `click` |
 | `View` | `Areas`, from `in`: each id in view to its cells as `Area` holds them, leaving out one whose area lacks a field, and none when `in` is absent; and `AtEnd`, from `end`, false when absent (SPEC.md §9.5) | `view` |
-| `Command` | `Name`, `Key` and `Text`, from `name`, `key` and `text`, each empty when absent, and `HasText`, whether `text` is there (SPEC.md §10.6); absent when the detail has no `name` | `command` |
+| `Command` | `Name`, `Key` and `Text`, from `name`, `key` and `text`, each empty when absent, `HasText`, whether `text` is there, and `Times`, from `times`, 1 when absent (SPEC.md §10.6); absent when the detail has no `name` | `command` |
 | `Changed` | the capabilities that changed, a `Caps` with only the fields the detail has (SPEC.md §4) | `caps` |
 
 A handler of `press` hears the primary button only (SPEC.md §9), as
@@ -667,7 +673,9 @@ A drag's `drag` and `dragend` carry no `Pointer`: they belong to their
 not a touch's. A `gesture` and a `gestureend` belong to their
 `gesturestart` in the same way, by `Surface` and `Target`. `Scale` and
 `Angle` are floats, and a detail where either is an int does not decode
-(SPEC.md §3.3), as `cellcss` does not; so are `DX` and `DY`.
+(SPEC.md §3.3), as `cellcss` does not; so are `DX` and `DY`, and each
+value of `Pressure`. A `Point` is an array of three ints, and a `pts`
+holding anything else does not decode.
 
 The detail is read by the event's kind, so a form field named `value` is in
 `Fields` and nowhere else. An event of a kind the SDK does not know carries
@@ -878,7 +886,12 @@ documents and exits, one that asks a question, a chart that streams.
   name: for a document that stays in the scrollback among the program's
   output.
 - **Writing.** `Send(commands…)` writes commands in one write, so that
-  nothing the program prints lands between them.
+  nothing the program prints lands between them. It stamps them first
+  (§4.9).
+- **Answers.** It counts each event as it hands it to the program (§4.9).
+  `Ready()` sends `Ready` for each paced surface, and the terminal's
+  stream where it is paced, whose count rose since the last `ack` that
+  went there: a program that sends nothing after what it read calls it.
 - **Names.** `Surface(name)` makes a surface name of the program's own: a
   prefix, a dash and the name, made valid. The prefix is the program's name
   and a number unique on the terminal (its process id), or what the
@@ -939,18 +952,24 @@ same responsibilities.
 - **Layout.** With each frame, the program says which surfaces it wants
   where: name, rectangle on the screen, an optional clip (the part of the
   screen the surface shows in, such as a scrolling region), `Keep`, `Z`,
-  `Press`, `Fit`, `Hover`, `Scroll` (the axes the host scrolls the document
+  `Press`, `Fit`, `Hover`, `Pace`, `Scroll` (the axes the host scrolls the document
   along, §3.4.2), and a function that returns the document. The Session
   sends only what changed:
   - a document once, attached, with its `Scroll`, and again only when the
     host has lost it or its `Scroll` changed;
   - a placement (`PlaceAt`) when its rectangle, window or options changed,
-    with `Press`, `Fit` and `Hover` only when they differ from what the
+    with `Press`, `Fit`, `Hover` and `Pace` only when they differ from what the
     surface has (SPEC.md §5.2), on or off; a surface clipped to nothing is
     as good as not wanted;
   - for a surface no longer wanted, `Hide` if `Keep`, else `Del`.
 - **Order.** Its commands go out with the framework's frames, in the same
   stream, so that a placement lands with the cells around it.
+- **Answers.** It counts the events it hands the program and stamps every
+  command it sends (§4.9). Once the framework has handled the messages of
+  one read, it sends `Ready` for each paced surface whose count rose and
+  that it sent nothing to since: a program that says `Pace` on its
+  surfaces needs no code of its own to answer. A document it sends again
+  after a loss starts its surface's count again.
 - **Relayout.** A framework's renderer erases, scrolls and switches screens
   on its own, and a host drops placements with them (SPEC.md §5.4). The
   Session watches the output on its way out, and asks the program for a new
@@ -1008,8 +1027,11 @@ A host that runs inside a test, so that a program's tests need no terminal.
   passes the host vectors' `send`, `inspect` and `key` steps. It speaks
   the SDK's `Version` only: it answers a query that lists it with its
   capabilities, in it, and any other with `EVERSION` (SPEC.md §4). The
-  vectors that need a host that speaks 0.9 as well (`speaks-0.9`,
-  conformance/README.md) are skipped by it, unless it does. It lays
+  vectors that need a host that speaks 0.10 as well (`speaks-0.10`,
+  conformance/README.md) are skipped by it, unless it does. It paces a
+  surface placed with `pace=1` as SPEC.md §9.10 has a host do, with a
+  window of one round, so that a test sees what a program that does not
+  answer would be held to. It lays
   nothing out: `r=auto` gets an estimate the test may replace, nothing in
   it scrolls, so a key bound to a scroll action goes on as if its keymap
   did not bind it (SPEC.md §10.2), and it sends no `view`. Nor can it
@@ -1034,11 +1056,12 @@ A host that runs inside a test, so that a program's tests need no terminal.
   an option, submitting, pressing, opening a context menu
   (`contextmenu`), pressing and releasing another button (an `auxclick`),
   dragging with any button, dragging with several fingers, each with its
-  `finger`, a gesture, a wheel over an element with `wheel`, a change of
-  the pointer's kind, and any event the test makes up, each with the
+  `finger`, a precise drag with the points the test gives, a gesture, a
+  wheel over an element with `wheel`, a move over an element with `move`,
+  a change of the pointer's kind, and any event the test makes up, each with the
   `pointer` the test gives (a wheel's always `"mouse"`). As with a drag,
-  it measures nothing: the test gives a wheel's or a gesture's cell and
-  its step, and the host clamps the step to the element's `data-steps`.
+  it measures nothing: the test gives a wheel's, a gesture's, a move's or
+  a click's cell and its step, and the host clamps the step to the element's `data-steps`.
   A click a drag makes by ending on its own element carries the drag's
   kind.
 - **Inspection.** The test reads each surface: its document, an element's
@@ -1078,6 +1101,14 @@ Until then, what the protocol already asks of one:
   edge, and those along an axis its document does not scroll, so the relay
   needs no word of which: the placement and the document's `scroll`, which
   it relays already, are enough.
+- **Pacing** (SPEC.md §9.10, §15). It passes `pace` and the events on,
+  paces nothing itself, and counts per hop: what it sends each program,
+  and what each terminal sent it. A program's `ack` becomes, toward each
+  terminal, the count of that terminal's events the program's covers; an
+  event it drops or merges with another counts as read for its terminal
+  at once. It asks the terminal for `pace=1` while any program does, and
+  keeps each program's terminal stream counted apart. `AckOf(message)`
+  reads a command's `ack`, and `WithAck(control, n)` sets it.
 - **A `hit`** (SPEC.md §9.7) it passes on with the host's name for the
   surface, and the cell as the program counts it, since the surface's top
   left cell is the same for both. It answers `ENOENT` for a surface it
@@ -1193,8 +1224,11 @@ and the program never asks what the device is.
   - `gesture` for what two fingers pinch, turn or pan (SPEC.md §9.8), on
     the element itself or one around it;
   - `wheel` for what takes the wheel in pixels (SPEC.md §9.9);
+  - `path` beside `drag` for a stroke that needs every point (SPEC.md
+    §9.1), and `move` for where the pointer hovers (SPEC.md §9.4);
   - and `click`, `aux` or `rightbutton` as before. A whiteboard is
-    `data-on="drag gesture wheel aux"` with `touch-action: none`.
+    `data-on="drag path move gesture wheel aux click"` with
+    `touch-action: none` and `data-steps` at its pixels.
 - **Drags by finger.** A program keys a drag by `Surface` and `Finger`,
   none for the mouse's and a pen's, from its `dragstart` to its
   `dragend`, and gives each finger its own stroke or fader. A `dragend`
@@ -1216,8 +1250,51 @@ and the program never asks what the device is.
   from `CellCSS` takes the new one from each `caps` (`Caps.Merge`) and
   draws again; one that sized them from the first capabilities draws off
   the pointer from then on.
-- **A 0.9 host** sends none of this (§3.8). A canvas there offers keys or
-  controls to zoom and pan, and a stroke ends at the second finger.
+- **A stroke's points.** `Drag.Points` are every move since the event
+  before, with their `MS` from the `dragstart` and a pen's `Pressure`: a
+  brush draws through them all, smooths them, and widens with speed by
+  their times. A `dragend` carries the stroke's tail.
+- **A tap and a right click** carry `Step` on an element with
+  `data-steps` (SPEC.md §9): a canvas selects what lies under a tap, and
+  opens its menu where the right click was.
+- **A 0.10 host** sends none of `Points`, `Move` or `Step` (§3.8).
+
+### 4.9 Pacing
+
+For a program whose surfaces are paced (SPEC.md §9.10), which is any that
+places them with `Pace`: the counts it must answer with, the SDK keeps for
+it.
+
+- **`Acks`** keeps, for each surface, how many of its events the program
+  has read, and one count for the terminal's stream, the events with no
+  surface:
+  - `Read(event)` counts one, under its surface or the stream, as the
+    event is handed to the program, before any handler runs: an event the
+    program then drops is read.
+  - `Stamp(commands)` puts `ack` on each command in the bytes given, in
+    its control, on a chunked command's first chunk: a command that names
+    a surface gets that surface's count, and one with none, but the
+    query, gets the stream's. An `ack` already there stays. In a 0.10
+    session (§3.8) it stamps nothing.
+  - **When a count starts.** A surface's count starts at 0 at the `Doc`
+    that creates it: its first, and its first after a `Del` of it, which
+    `Stamp` sees go out and forgets the surface for. `Reset(surface)`
+    starts it again for a document sent again after a loss (§4.3), which
+    the host takes as new; without it every `ack` is past what the host
+    sent, and answers everything. `ResetStream()` starts the stream's at a
+    new answer to the query: a late answer, or a terminal that attaches.
+- **On every command.** The SDK layer's components that send for the
+  program stamp what they send (§4.1, §4.3), so a timer's delta answers
+  too. The reply option `Ack` (§3.4.2) is there for a program or a relay
+  that builds a command with its own count.
+- **`Ready`** answers when nothing else does. A `Session` sends it for the
+  program; a program on a `Terminal` that sends nothing after what it read
+  calls `Ready()` (§4.1). No `Ready` goes to a surface none of whose
+  events were read, nor to one that is not paced: the SDK knows which are
+  from the placements and `Edit`s it stamps.
+- **Merged events** come as one, with what they merged: a drag's
+  `Points`, a command's `Times`. A program does a command `Times` times,
+  or what that many would do (SPEC.md §10.6).
 
 ## 5. Conformance
 
@@ -1238,9 +1315,11 @@ and the program never asks what the device is.
 | `keys` | key names and `DecodeKeys` (§3.10, SPEC.md §10.4) | hosts and SDKs |
 | `keymap` | `ParseKeymap`, `Resolve`, `Lookup`, `Program`, `Scroll` and `TerminalKeys` (§3.10, SPEC.md §10.2) | hosts and SDKs |
 | `edit` | the actions on a value: a Field (§4.6) | hosts, and SDKs with a Field |
+| `pace` | `Acks`: what it counts, what it stamps, and when a count starts (§4.9) | SDKs with `Acks` |
 
 An SDK conforms when it meets every **MUST** of this document and passes
-every SDK section, `edit` where it provides a Field.
+every SDK section, `edit` where it provides a Field, and `pace` where it
+provides `Acks` (§4.9).
 
 ### 5.2 Runners
 
@@ -1249,8 +1328,8 @@ every SDK section, `edit` where it provides a Field.
   what keeps SDKs aligned.
 - **`requires`.** A vector that needs something an SDK may not have yet
   names it in `requires`. A runner declares what it implements, and skips
-  the vectors whose `requires` it lacks (the host sections' `speaks-0.9`
-  among them, for a test host that speaks 0.10 only), so the list of what an
+  the vectors whose `requires` it lacks (the host sections' `speaks-0.10`
+  among them, for a test host that speaks 0.11 only), so the list of what an
   SDK lacks is its runner's, not a list kept by hand.
 - **A copy, checked.** An SDK keeps a copy of `vectors.json` in its tests,
   a way to refresh it from a checkout of this repository, and a test that
@@ -1290,9 +1369,11 @@ The canonical names, in each language's case.
 | `Hit`, and `Reply`'s `Hit` with its fields | `hotty.Hit`; `Reply.Hit`, a `*hotty.HitCell{T, TX, TY}`, `TX` and `TY` as `*int` | `hit`; `Reply.hit`, a `HitCell(t, tx, ty)`, absent as `None` | `hit`; `reply.hit`, a table with those keys | `hit`; `Reply.hit`, an `Option<HitCell { t, tx, ty }>`, each step an `Option` | `hit`; `reply.hit`, `{ t, tx?, ty? }` |
 | `Touch`, `TouchArea` and its fields | `hotty.Touch`, `hotty.TouchArea{C, R, W, H, Drag}` | `touch`, `TouchArea(c, r, w, h, drag)` | `touch`, tables with those keys | `touch`, `TouchArea { c, r, w, h, drag }` | `touch`, `{ c, r, w, h, drag }` |
 | `MenuTree`, `MenuItem` and their fields | `hotty.MenuTree{Label, Items}`, `hotty.MenuItem{Key, Label, Name, Enabled, Items}` | `MenuTree(label, items)`, `MenuItem(key, label, name, enabled, items)` | tables with those keys | `MenuTree { label, items }` | `{ label, items }` |
-| `Placement` and its fields | `Placement{Cols, Rows, Window, Z, Press, Fit, Hover, KeepCursor, Backdrop}` | `Placement(cols, rows, window, z, press, fit, hover, keep_cursor, backdrop)` | a table with those keys | `Placement { cols, rows, … }` | `{ cols, rows, window, z, press, fit, hover, keepCursor, backdrop }` |
-| a flag on, off or absent (`Press`, `Fit`, `Hover`) | `hotty.On`, `hotty.Off`, the zero value | `True`, `False`, `None` | `true`, `false`, `nil` | `Option<bool>` | `true`, `false`, `undefined` |
-| `N`, `Q`, `Detached`, `Scroll`, `Plain`, `Late` | `hotty.N(n)`, `hotty.Q(q)`, `hotty.Detached()`, `hotty.Scroll(axes)`, `hotty.Plain()`, `hotty.Late()` | `n=`, `q=`, `detached=`, `scroll=`, `plain=`, `late=` | `{ n = …, q = …, detached = …, scroll = …, plain = …, late = … }` | builder methods | `{ n, q, detached, scroll, plain, late }` |
+| `Placement` and its fields | `Placement{Cols, Rows, Window, Z, Press, Fit, Hover, KeepCursor, Backdrop, Pace}` | `Placement(cols, rows, window, z, press, fit, hover, keep_cursor, backdrop, pace)` | a table with those keys | `Placement { cols, rows, … }` | `{ cols, rows, window, z, press, fit, hover, keepCursor, backdrop, pace }` |
+| a flag on, off or absent (`Press`, `Fit`, `Hover`, `Pace`) | `hotty.On`, `hotty.Off`, the zero value | `True`, `False`, `None` | `true`, `false`, `nil` | `Option<bool>` | `true`, `false`, `undefined` |
+| `N`, `Q`, `Detached`, `Scroll`, `Plain`, `Late`, `Ack`, `Pace` (`Edit`'s) | `hotty.N(n)`, `hotty.Q(q)`, `hotty.Detached()`, `hotty.Scroll(axes)`, `hotty.Plain()`, `hotty.Late()`, `hotty.Ack(n)`, `hotty.Pace()` | `n=`, `q=`, `detached=`, `scroll=`, `plain=`, `late=`, `ack=`, `pace=` | `{ n = …, q = …, detached = …, scroll = …, plain = …, late = …, ack = …, pace = … }` | builder methods | `{ n, q, detached, scroll, plain, late, ack, pace }` |
+| `Ready` | `hotty.Ready` | `ready` | `ready` | `ready` | `ready` |
+| `Acks`, `Read`, `Stamp`, `Reset`, `ResetStream`, `AckOf`, `WithAck` | `hotty.Acks`, `(*Acks).Read`, `.Stamp`, `.Reset`, `.ResetStream`, `hotty.AckOf`, `hotty.WithAck` | `Acks`, `.read`, `.stamp`, `.reset`, `.reset_stream`, `ack_of`, `with_ack` | `acks`, `:read`, `:stamp`, `:reset`, `:reset_stream`, `ack_of`, `with_ack` | as Python | `Acks`, `.read`, `.stamp`, `.reset`, `.resetStream`, `ackOf`, `withAck` |
 | `ScrollVertical`, `ScrollHorizontal` | `hotty.ScrollVertical`, `hotty.ScrollHorizontal` | `SCROLL_VERTICAL`, `SCROLL_HORIZONTAL` | `SCROLL_VERTICAL`, `SCROLL_HORIZONTAL` | `SCROLL_VERTICAL`, `SCROLL_HORIZONTAL` | `SCROLL_VERTICAL`, `SCROLL_HORIZONTAL` |
 | `Decoder.Feed`, `Invalid`, `Max` | `(*Decoder).Feed`, `.Invalid`, `.Max` | `Decoder.feed`, `.invalid`, `.max` | `decoder:feed`, `.invalid`, `hotty.decoder({ max = … })` | `Decoder::feed`, `.invalid`, `.max` | `Decoder.feed`, `.invalid`, `.max` |
 | `DefaultMax` | `hotty.DefaultMax` | `DEFAULT_MAX` | `DEFAULT_MAX` | `DEFAULT_MAX` | `DEFAULT_MAX` |
@@ -1309,6 +1390,7 @@ The canonical names, in each language's case.
 | a message as a `Reply` or an `Event`, `Err` | `hotty.ReplyOf(m)`, `hotty.EventOf(m)`, `hotty.Err(r)` | `m.reply()`, `m.event()`, `r.err()` | `m:reply()`, `m:event()`, `r:err()` | methods | `m.reply()`, `m.event()`, `r.err()` |
 | `Has`, `Light`, `Merge` | `hotty.HasFeature(c, feature)` (`hotty.Has` asks a control), `hotty.Light(c)`, `hotty.Merge(c, changed)` | `c.has(feature)`, `c.light()`, `c.merge(changed)` | `c:has(feature)`, … | methods | `c.has(feature)`, … |
 | `Command`, `Changed` | `Event.Command`, `Event.Changed` | `e.command`, `e.changed` | as Python | methods | `e.command`, `e.changed` |
+| `Move`, `Step`, `Point`, `Points`, `Pressure`, `Times` | `Event.Move`, a `*hotty.Move{Col, Row, X, Y, HasX, HasY, Out}`; `Event.Step`, a `*hotty.Step{X, Y, HasX, HasY}`; `hotty.Point{X, Y, MS}`, `Drag.Points`, `Drag.Pressure`; `Command.Times` | `e.move()`, `Move(c, r, x, y, out)`; `e.step()`, `Step(x, y)`; `Point(x, y, ms)`, `drag.points`, `drag.pressure`; `command.times` | tables with those keys | `Option<Move>`, `Option<Step>`, each step an `Option`; `Point { x, y, ms }`, `Vec<Point>`, `Vec<f64>`; `times` | `{ c, r, x?, y?, out }`, `{ x?, y? }`, `{ x, y, ms }`, `points`, `pressure`, `times` |
 | a control's `get` and `with` | `hotty.Get(ctl, k)`, `hotty.With(ctl, k, v)` | the SDK's own | the SDK's own | the SDK's own | the SDK's own |
 | `ParseKey`, `DecodeKeys`, `KeyText` | `hotty.ParseKey`, `hotty.DecodeKeys`, `hotty.KeyText` | `parse_key`, `decode_keys`, `key_text` | as Python | as Python | `parseKey`, `decodeKeys`, `keyText` |
 | `Keymap`, `ParseKeymap`, `Resolve`, `Binds`, `Lookup`, `Program`, `Prefix`, `Scroll`, `Format` | `hotty.Keymap`, `hotty.ParseKeymap`, `hotty.Resolve`, `(Keymap).Binds`, `.Lookup`, `.Program`, `.Prefix`, `.Scroll`, `.Format` | `Keymap`, `parse_keymap`, `resolve`, `Keymap.binds`, `.lookup`, `.program`, `.prefix`, `.scroll`, `.format` | `parse_keymap`, `resolve`, `keymap:binds`, `:lookup`, `:program`, `:prefix`, `:scroll`, `:format` | as Python | `Keymap`, `parseKeymap`, `resolve`, `.binds`, `.lookup`, `.program`, `.prefix`, `.scroll`, `.format` |
@@ -1587,3 +1669,31 @@ places a port goes wrong:
 - **A program's drags** are keyed by finger as well as surface, and a
   `dragend` with `Cut` drops what it ended (§4.8). A program that sized
   its surfaces from the first `caps` follows each `caps` now (§4.8).
+
+## Appendix J. Moving from 0.10
+
+Informative. hotty 0.11 breaks 0.10 (SPEC.md §15) only for a host or a
+program that speaks one of them: the SDKs speak both (§3.8). These are the
+places a port goes wrong:
+
+- **`Version` is `"0.11"`, `Versions` `["0.10", "0.11"]`,** and the
+  runner's copy of the vectors moves with them (§5.2). A 0.9 host is no
+  longer one the SDK takes.
+- **A test host** that speaks 0.11 only skips the `speaks-0.10` vectors
+  (§4.4), and paces with a window of one.
+- **The new kind and fields** (§3.1, §3.9): `move`, and `Move`, `Step`,
+  `Drag.Points`, `Drag.Pressure` and `Command.Times`. A `Point`'s `MS`
+  counts from the `dragstart`, not from the point before. `Pressure` is
+  floats: a body with an int there does not decode, as `Scale` does not.
+  `Times` is 1 when absent, never 0.
+- **`Ack` is stamped, not built** (§4.9): the builders stay pure, and the
+  bytes a component sends are stamped on their way out, so the `build`
+  vectors are unchanged but for `Ready`, `Pace` and `Ack`.
+- **The vectors' new runner work** (conformance/README.md): a decode
+  vector's `move`, `step`, `points`, `pressure` and `times`, and the `pace`
+  section. A test host plays a precise drag's points and a move as the
+  user, and skips the host vectors that measure steps.
+- **A program's answers.** A program on a `Session` that places with
+  `Pace` answers through the Session. One on a `Terminal` calls `Ready()`
+  after what it read where it sent nothing. One that never answers holds
+  its own drags: the host waits for it.
