@@ -2598,7 +2598,7 @@ def ack_of(message):
     """A command's ack (SPEC §9.10), or None where it has none, or one
     that is no whole number."""
     v = message.control.get("ack") if isinstance(message, Message) else dict(message).get("ack")
-    if v is None or not re.fullmatch(r"[0-9]+", v) or int(v) > MAX_INT:
+    if v is None or not re.fullmatch(r"0|[1-9][0-9]*", v) or int(v) > MAX_INT:
         return None
     return int(v)
 

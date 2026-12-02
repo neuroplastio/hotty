@@ -2349,8 +2349,8 @@ browser aligns `pointermove` to its frames and keeps every point in
     a relay that miscounts must not stall a surface. An `ack` to a
     surface that is not paced, or an `a=ready` to one, does nothing and is
     no error.
-  - `ack` is a whole number from 0 to 2^53 − 1 (§3.3), in decimal, in the
-    control, which a chunked command carries in its first chunk (§3.4);
+  - `ack` is a whole number from 0 to 2^53 − 1 (§3.3), in decimal without
+    leading zeros, in the control, which a chunked command carries in its first chunk (§3.4);
     the command answers at its last chunk. Any other value is `EINVAL`,
     and the command is not applied. A malformed or aborted message (§3.7)
     answers nothing.

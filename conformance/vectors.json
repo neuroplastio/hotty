@@ -33503,7 +33503,7 @@
    ]
   },
   {
-   "name": "an ack that is not a whole number from 0 to 2^53 \u2212 1 in decimal is EINVAL, and its command is not applied: a delta changes nothing, a placement turns nothing on, on a surface paced or not (SPEC \u00a79.10)",
+   "name": "an ack that is not a whole number from 0 to 2^53 \u2212 1 in decimal, without leading zeros, is EINVAL, and its command is not applied: a delta changes nothing, a placement turns nothing on, on a surface paced or not (SPEC \u00a79.10)",
    "steps": [
     {
      "send": {
@@ -33681,6 +33681,29 @@
       "a": "err",
       "re": "delta",
       "n": "7",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "delta",
+      "s": "x",
+      "n": "10",
+      "ack": "07"
+     },
+     "body": {
+      "ops": [
+       {
+        "op": "text",
+        "t": "p",
+        "v": "1"
+       }
+      ]
+     },
+     "reply": {
+      "a": "err",
+      "re": "delta",
+      "n": "10",
       "code": "EINVAL"
      }
     },
