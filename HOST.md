@@ -406,7 +406,7 @@ the version it answered in.
     `a=edit`, and `ack` on any command, are keys 0.10 does not have, and
     are ignored; `a=ready` is an unknown action, `EINVAL`.
   - No `path` and no `move` in `data-on`: neither word is read, so a drag
-    carries no `pts` or `pr`, and no `move` is sent (SPEC.md §9.1, §9.4).
+    carries no `pts` or `pressure`, and no `move` is sent (SPEC.md §9.1, §9.4).
   - No `x` or `y` on a `click`, `press`, `auxclick` or `contextmenu`, and
     no `times` on a `command` (SPEC.md §9, §10.6).
 - **The rest is drawn, not told,** in every session, a 0.10 one included:
@@ -429,10 +429,15 @@ programs slower than their link:
 - **The base** is a low quantile of the recent latencies, not their
   least: the 4th shortest of the last 32, the least while there are fewer.
   A single quick answer then does not read as the link.
-- **The pace** is the gap between answers to rounds that were out
-  together, taken only from answers later than the base by more than a
-  frame: those whose round waited in the program. Answers that waited
-  none say the program keeps up, and give no pace.
+- **The pace** is measured from answers to rounds that were out together:
+  an answer whose oldest round was already out when the answer before it
+  came gives the gap between the two answers as a sample, and a round
+  sent after the answer before gives none. The pace is the median of the
+  last 8 samples, once there are 3. A program that keeps up answers such
+  rounds a frame or less apart; a slow one at its own pace. (Taking only
+  answers later than the base misses a slow program's waits once they are
+  in the base itself: 20 ms away, at 60 ms a read, the base climbs to
+  120 ms.)
 - **The window** is the base over the larger of the pace and a frame, from
   1 to 16. While no answer waited lately, it grows by one an answer, from
   2 on a link longer than a frame, up to that bound; it shrinks at once.

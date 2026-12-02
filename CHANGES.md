@@ -43,7 +43,7 @@ hotty's 0.11 hosts and SDKs speak 0.10 too, and no longer 0.9 (SPEC.md
 - **Precise drags** (SPEC.md §9.1). `path` beside `drag` in `data-on`
   gives each `drag` and `dragend` `pts`, every point the platform
   reported since the event before, `[x, y, ms]` with the milliseconds
-  since `dragstart`, and a pen's `pressure` at each.
+  since the press, and a pen's `pressure` at each.
 - **Where the pointer hovers** (SPEC.md §9.4). `move` in `data-on` sends
   `move` with the pointer's cell, steps and `mods` while no button is
   held, at most once a frame, and `{"out": true}` when it leaves.

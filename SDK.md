@@ -966,8 +966,9 @@ same responsibilities.
   stream, so that a placement lands with the cells around it.
 - **Answers.** It counts the events it hands the program and stamps every
   command it sends (§4.9). Once the framework has handled the messages of
-  one read, it sends `Ready` for each paced surface whose count rose and
-  that it sent nothing to since: a program that says `Pace` on its
+  one read, it sends `Ready` for each paced surface, and the terminal's
+  stream where it is paced, whose count rose and that it sent nothing to
+  since: a program that says `Pace` on its
   surfaces needs no code of its own to answer. A document it sends again
   after a loss starts its surface's count again.
 - **Relayout.** A framework's renderer erases, scrolls and switches screens
@@ -1001,7 +1002,7 @@ same responsibilities.
   the host set, a new surface waits for room.
 - **Messages.** What the host sends comes back to the program as the
   framework's messages: ready (the mode is known), an event, an error (a
-  command refused), an ack (the ok of a numbered command), relayout, and
+  command refused), an ok (the answer to a numbered command), relayout, and
   pong (a round trip timed). Everything else passes as it was.
 - **Closing.** `Close()` deletes the surfaces the Session sent;
   `DetachAll()` detaches them instead, for a program that leaves them on
@@ -1106,8 +1107,11 @@ Until then, what the protocol already asks of one:
   and what each terminal sent it. A program's `ack` becomes, toward each
   terminal, the count of that terminal's events the program's covers; an
   event it drops or merges with another counts as read for its terminal
-  at once. It asks the terminal for `pace=1` while any program does, and
-  keeps each program's terminal stream counted apart. `AckOf(message)`
+  at once, and so does one it passes to a program whose stream or surface
+  is not paced, or whose session is 0.10. One it passes to several
+  programs is read once every paced one has read it. It asks the terminal
+  for `pace=1` while any program does, and keeps each program's terminal
+  stream counted apart. `AckOf(message)`
   reads a command's `ack`, and `WithAck(control, n)` sets it.
 - **A `hit`** (SPEC.md §9.7) it passes on with the host's name for the
   surface, and the cell as the program counts it, since the surface's top
@@ -1272,13 +1276,15 @@ it.
     event is handed to the program, before any handler runs: an event the
     program then drops is read.
   - `Stamp(commands)` puts `ack` on each command in the bytes given, in
-    its control, on a chunked command's first chunk: a command that names
+    its control, on a chunked command's first chunk, after every other
+    key and before `o` and `m`: a command that names
     a surface gets that surface's count, and one with none, but the
     query, gets the stream's. An `ack` already there stays. In a 0.10
     session (§3.8) it stamps nothing.
   - **When a count starts.** A surface's count starts at 0 at the `Doc`
-    that creates it: its first, and its first after a `Del` of it, which
-    `Stamp` sees go out and forgets the surface for. `Reset(surface)`
+    that creates it: its first, and its first after a `Del` of it, a
+    `DelAll`, or a full reset seen in the output, which `Stamp` sees go
+    out and forgets the surfaces for. `Reset(surface)`
     starts it again for a document sent again after a loss (§4.3), which
     the host takes as new; without it every `ack` is past what the host
     sent, and answers everything. `ResetStream()` starts the stream's at a

@@ -1682,16 +1682,17 @@ let go. An element that is only a place to drop on opts in with `drop`
   `"pts": [[x, y, ms], …]`: each move the platform reported since the
   event before, as the step it was at, oldest first, the last one at `x`
   and `y`.
-  - `ms` is the whole milliseconds since the drag's `dragstart`, by the
-    times the platform gave its moves, or the host's clock where it gave
-    none. Counted from the start, it never drifts as small gaps rounded
+  - `ms` is the whole milliseconds since the drag's press (a touch's
+    touch-down), all on one clock: the platform's where it times the
+    press and the moves, else the host's. Counted from the start, it never drifts as small gaps rounded
     would, and a brush whose width follows its speed reads it.
   - A pen's drag also carries `"pressure": [float, …]`, the pen's
     pressure at each point, from 0 to 1: one value for each point of
     `pts`, or none. A mouse's and a touch's carry none, nor does a host
     that cannot read it.
   - The steps are the element's own (above), so a brush asks for fine
-    ones, `data-steps="4000 3000"`. Without steps, `path` adds nothing.
+    ones, `data-steps="4000 3000"`. An axis without steps is 0 in each
+    point; with no steps on either axis, `path` adds nothing.
   - A touch's drag per finger (below) takes its element's `path`.
 - **A place to drop on.** An element with `drop` in its `data-on` and an
   `id` can be `t` without being dragged. A press on it starts no drag of it
@@ -1983,8 +1984,9 @@ program draws itself, such as cells it lit while the pointer was over them.
     `{"out": true}`: onto an element outside it, onto the cells or another
     window, out of the terminal's window, to a part that lets it through
     (§9.3), or when a button is pressed, before the press's own events.
-    It needs the feature `hover` (below). A button held holds `move`, as it
-    holds `hover`, and the press's own events say where the pointer is.
+    It needs the feature `hover` (below). While a button is down no
+    `move` is sent, as no `hover` is (below), and the press's own events
+    say where the pointer is.
     After the release, the next move over an element with `move` sends
     one.
   - **A mouse and a pen.** A pen that hovers moves the pointer, and a
@@ -2283,9 +2285,9 @@ browser aligns `pointermove` to its frames and keeps every point in
 - **Rounds.** The host sends a paced surface's events in rounds. A round
   is one or more events it sends the surface at once, and it is **out**
   from when the host sends it until the program answers it (below).
-- **What is held.** While a paced surface has as many rounds out as the
-  host allows, which is its window (below) and at least one, the host
-  holds the surface's next `drag`, `move`, `wheel`, `gesture`, `hover`,
+- **What is held.** While a paced surface has as many rounds out as its
+  window allows (below), at least one, or has rounds out and sent one
+  less than a frame ago, the host holds the surface's next `drag`, `move`, `wheel`, `gesture`, `hover`,
   `caret`, `view`, `fit` and `input`: the **held kinds**. A `hover` or a
   `move` with `out` is never held, so a window's out still comes before
   the next one's `hover` (§9.4). When the program answers, the host sends
@@ -2296,7 +2298,7 @@ browser aligns `pointermove` to its frames and keeps every point in
   holds the whole stroke after it.
 - **How each kind merges.** A new event merges only into the newest event
   held for its surface and finger, when that one is of the same kind and
-  element, with the same `mods`, and for a wheel the same `precise`.
+  element (for `hover`, any element), with the same `mods`, and for a wheel the same `precise`.
   Otherwise it is held after it. A `caret` merges into a held `input` of
   its field, as its `sel`. Nothing is lost:
 
@@ -2306,7 +2308,7 @@ browser aligns `pointermove` to its frames and keeps every point in
   | `move` | the last |
   | `wheel` | summed, as within a frame (§9.9) |
   | `gesture` | the last: its scale, angle and centre count from its start (§9.8) |
-  | `hover`, `caret`, `view`, `fit` | the last: each says a state |
+  | `hover`, `caret`, `view`, `fit` | the last: each says a state. A merged `hover` whose `t` is the one the program last heard is not sent (§9.4) |
   | `input` | the last: its `value`, `rev` and `sel` |
 
 - **Answers: `ack`.** The host counts the events it sends each surface:
@@ -2322,14 +2324,17 @@ browser aligns `pointermove` to its frames and keeps every point in
   ```
 
   - **`a=ready`** answers and changes nothing. The program sends it when
-    it has read events and has nothing else to send the surface. Like any
-    command, it is replied to only if asked (§3.6).
+    it has read events and has nothing else to send the surface. It is
+    replied to as §3.6 says: only errors, unless asked.
   - **Any other command** to the surface answers too, by its `ack`: a
     delta, a placement, an `a=field`, an `a=focus`, whether it succeeds
     or fails. A delta that a timer, a peer or a caret's blink sends
     carries the count as it stands, and answers what that count covers.
-    An `ack` no greater than the last one the host heard answers nothing,
-    and is no error. A command without `ack` answers nothing.
+    An `ack` no greater than the last one the host heard for that count
+    answers nothing, and is no error. A command without `ack` answers
+    nothing. A count starts again at 0, with its last `ack` at 0 and no
+    round out, when its surface is created, and for the terminal's stream
+    at each reply to a query.
   - **Done, not handled.** An event counts once the program has read it,
     or dropped it unread, or merged it with another. A program that
     counts as it decodes, before its handlers run, answers early, which
@@ -2339,8 +2344,9 @@ browser aligns `pointermove` to its frames and keeps every point in
     the surface's held kinds indefinitely. One answer after several
     rounds read together answers them all. An SDK keeps the count and
     puts it on every command (SDK.md), so a program never counts.
-  - **An `ack` past the events sent** is taken as all of them. It is no
-    error: a relay that miscounts must not stall a surface. An `ack` to a
+  - **An `ack` past the events sent** is taken as all of them, and the
+    host keeps as heard the count it sent, not the value. It is no error:
+    a relay that miscounts must not stall a surface. An `ack` to a
     surface that is not paced, or an `a=ready` to one, does nothing and is
     no error.
   - `ack` is a whole number from 0 to 2^53 − 1 (§3.3), in decimal, in the
@@ -2371,17 +2377,16 @@ browser aligns `pointermove` to its frames and keeps every point in
   precise `dragend` carries in its own `pts` the points since then.
 - **The terminal's stream.** An `a=edit` with `pace=1` (§10.6) paces a
   held key's repeats the same way. The terminal's events, those with no
-  `s` (`command`, `caps`, `pointer`), are one stream, counted from the
-  host's reply to the query (§4), paced or not, which never starts again
-  otherwise. Its held kind is a repeated `command`, merged into one with
+  `s` (`command`, `caps`, `pointer`), are one stream, counted from each
+  reply to a query (§4), paced or not, and from nothing else. Its held kind is a repeated `command`, merged into one with
   `times`, how many key presses it stands for; repeats of two names or two
   keys never merge. It holds only while the screen in use has `pace=1`. A
   command that is no repeat sends the held one first, and so does a switch
   of screen or an `a=edit` that changes `take` or turns `pace` off. A
   command with `ack` and no `s`, such as `a=ready:ack=<n>`, answers the
   stream.
-- **Through a multiplexer** (§15), pacing holds between each pair of
-  hops, and each count is its own hop's (§15).
+- **Through a multiplexer** (§15), the terminal holds and merges, the
+  multiplexer relays and translates, and each count is its own hop's.
 - **Only in a 0.11 session.** A program sends `a=ready`, `ack` and
   `pace` only in a session of 0.11 or later. A 0.10 session paces nothing:
   `pace` and `ack` are keys it does not know, and ignores, and `a=ready`
@@ -3414,7 +3419,7 @@ the text of §11.
   pane's session can be older than the multiplexer's own with the
   terminal. It passes the terminal's events on as they come: an older
   program ignores the kinds and fields it does not know. It translates
-  nothing, but for two things a program would act on:
+  nothing, but for three things a program would act on:
   - it sends the `pointer` event (§9) only to a program whose session has
     it;
   - for a program whose session has no `finger` (§9.1), it drops a drag
@@ -3430,7 +3435,10 @@ the text of §11.
     host: each program's surfaces, and each program's terminal stream,
     have counts of their own, while it asks its terminal for pacing once
     for all of them, and takes what it consumes itself, such as its own
-    keys, as read at once.
+    keys, as read at once. An event it passes to a program whose stream
+    or surface is not paced, or whose session is 0.10, counts for the
+    terminal as read once passed; one it passes to several programs is
+    read once every paced one has read it.
 - **A field keeps its type,** from 0.2 on: a version that needs another type
   for it adds a field under a new name, as 0.3's `cellcss` took the place
   of 0.2's `cell`. A reader then never meets a field it knows with a type
