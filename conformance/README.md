@@ -16,9 +16,10 @@ host's (SDK.md §4.4), which skips what it cannot do (below). A host runs the
 §10.2 has them.
 
 The SDK sections (`wire`, `build`, `encode`, `decode`, `scan`, `detect`,
-`keys`, `keymap`, `edit`; SDK.md §5) are an SDK's. An SDK that counts code
+`keys`, `keymap`, `edit`, `pace`; SDK.md §5) are an SDK's. An SDK that counts code
 points rather than grapheme clusters (SDK.md §4.6) skips the vectors that
-require `graphemes`.
+require `graphemes`, and one without `Acks` (SDK.md §4.9) the `pace`
+section.
 
 Which hosts and SDKs pass them, the documentation says:
 [Choose a host](../docs/hosts.md) and [Choose an SDK](../docs/sdks.md).
@@ -29,11 +30,12 @@ too little.
 ## Format
 
 ```
-{ "version": "0.10",
+{ "version": "0.11",
   "vectors": [ { "name": …, "steps": [ step, … ] } ],
   "wire":    [ { "name": …, "stream": …, "commands": [ … ], "invalid": n } ],
   "build":   [ … ], "encode": [ … ], "decode": [ … ], "scan": [ … ],
-  "detect":  [ … ] }
+  "detect":  [ … ], "keys": [ … ], "keymap": [ … ], "edit": [ … ],
+  "pace":    [ … ] }
 ```
 
 **Numbers.** A number in a body has a type (SPEC §3.3). In this file, a
@@ -45,7 +47,15 @@ with `UseNumber`, Rust's `serde_json` (`is_f64`), and JavaScript's
 
 Each vector starts on a fresh host, with `mod` `ctrl` and the default
 edit shortcuts (SPEC §10.2, §10.4), whatever its platform, speaking this
-file's version until a query in the vector answers in another. A vector with
+file's version until a query in the vector answers in another, and with
+its window of rounds kept at one (SPEC §9.10, §16), so that what a paced
+surface holds is the same on every host.
+
+**Counts.** An `ack` a vector sends counts its surface's events as SPEC
+§9.10 does: every `a=ev` with the surface's `s` since the `a=doc` that
+created it, paced or not, a merged one as one. The vectors that pace a
+surface list the events of every step that makes any, so the count is
+the events listed before the step. A vector with
 `"requires"` applies only to a host that has what it names, and others skip
 it. A list names several, all required:
 - a feature (SPEC §4): `"passthrough"` (§9.3), `"hover"` (§9.4),
@@ -73,18 +83,20 @@ it. A list names several, all required:
 - `"pressed"`, a host that sees the key the user pressed (§10.4): its
   runner offers a key step's key as pressed, by both its names, and then
   as the bytes a terminal sends for it, as the host would;
-- `"speaks-0.9"`: a host that speaks 0.9 as well as 0.10 (SPEC §15;
-  HOST.md §5), which answers a `v=0.9` query in 0.9. A host that speaks
-  0.10 only, and an SDK's test host (SDK.md §4.4) that does, skips these
-  vectors. The vectors without it hold for every 0.10 host: `v=0.9,0.10`
-  is answered in 0.10, a `v=0.8` query is `EVERSION`, and an `EVERSION`
+- `"speaks-0.10"`: a host that speaks 0.10 as well as 0.11 (SPEC §15;
+  HOST.md §5), which answers a `v=0.10` query in 0.10. A host that speaks
+  0.11 only, and an SDK's test host (SDK.md §4.4) that does, skips these
+  vectors. The vectors without it hold for every 0.11 host: `v=0.10,0.11`
+  is answered in 0.11, a `v=0.9` query is `EVERSION`, and an `EVERSION`
   reply is checked for its code, not its detail (the versions the host
-  speaks, SPEC §4), which differs between a host that speaks 0.9 and one
+  speaks, SPEC §4), which differs between a host that speaks 0.10 and one
   that does not;
 - `"scroll"` (§5.3), `"steps"`, `"drop"` (§9.1), `"view"` (§9.5) and
   `"layout"`, whether CSS renders an element (§10.1, focus fixup): what
   every host of this version does, named so that a host that lays nothing
-  out, an SDK's test host (SDK.md §4.4), skips it. Nor do test hosts keep a
+  out, an SDK's test host (SDK.md §4.4), skips it: a `move`'s steps and a
+  click's (SPEC §9, *Steps*; §9.4) and a precise drag's points (§9.1)
+  among them. Nor do test hosts keep a
   history, so they skip `"undo"`.
 
 Its steps come in eight kinds.
@@ -112,7 +124,9 @@ writes it as msgpack, its numbers as Numbers (above) say, and sends that.
 - `"events"`: the events the command makes the host send, as for a pointer
   step (below). Some follow the command by a frame or a load (`fit`, SPEC
   §5.2), so a runner waits for them, and then a frame or two more to see
-  one too many.
+  one too many. A command whose `ack` answers a paced surface's round
+  (SPEC §9.10), and a placement with `pace=0`, make the host send what it
+  held, so those are the command's events.
 
 **Inspect** `{ "inspect": [surface, id], "expect": … }`: the host reports the
 element as the program wrote it:
@@ -217,6 +231,16 @@ checked).
     `dx` and `dy`) match within 1% of the vector's value, or 0.01 of it
     where it is under 1: a host may round them, and fingers move by
     device pixels.
+  - **Points.** A precise drag's `pts` (SPEC §9.1) holds every move the
+    platform reported, and how many a runner's step makes is the
+    runner's. So a vector's `pts` lists only the steps its own steps moved
+    to since the event before, `[[x, y], …]`, with no times, and the
+    event's is checked, not compared: it holds arrays of three ints, the
+    vector's points among them in that order, its last point the vector's
+    last; each `ms` is 0 or more, and none is less than the one before it,
+    in that event or an earlier one of the drag. An axis without steps is
+    0 in each point. The rest of the detail is compared as above, so a
+    mouse's drag has no `pressure`.
 
 **Touch** `{ "touch": "down" | "move" | "hold" | "up", "finger": n, "s":
 surface, "at": …, "keys": [ … ], "terminal": …, "mouse": …, "events": [ …
@@ -347,9 +371,10 @@ implements, and skips the rest:
 | `graphemes` | text is split into grapheme clusters (UAX #29), not code points (SDK.md §4.6) |
 
 **Build** `{ "build": builder, "args": {…}, "options": {…}?, "out": [ … ] }`:
-the runner calls the builder with `args`, and with the reply options `n`
-and `q`, `detached`, `scroll` and `late` from `options`, which have no
-order. `sync` takes `args.commands`, each a `{ "build", "args", "options" }`
+the runner calls the builder with `args`, and with the reply options `n`,
+`q` and `ack`, `detached`, `scroll`, `late` and `Edit`'s `pace` from
+`options`, which have no order. A placement's `pace` is in its `args`, as
+its other fields are. `sync` takes `args.commands`, each a `{ "build", "args", "options" }`
 of its own. The output, split into raw bytes and hotty sequences, must be
 `out`:
 - `{ "raw": text }`: bytes that are not hotty's, such as `PlaceAt`'s cursor
@@ -382,13 +407,16 @@ in order:
   the reply carries none);
 - `event`: `Event`'s fields and accessors (`surface`, `kind`, `target`,
   `value`, `checked`, `rev`, `sel` as a list of two, `fields` as a list of `[name, value]`, `mods`, `link`
-  with `href` and `url`, `fit_rows`, `drag` with `c`, `r`, `x`, `y`, `tx`
-  and `ty`, `hover` with `c`, `r` and `out`, `area`, `count`, `button` (0 for a press whose detail has none, `null` for an `auxclick`'s), `c` and `r`
+  with `href` and `url`, `fit_rows`, `drag` with `c`, `r`, `x`, `y`, `tx`,
+  `ty`, `points`, a list of `[x, y, ms]`, and `pressure`, a list of floats,
+  each `null` where the detail has none, `hover` with `c`, `r` and `out`,
+  `move` with `c`, `r`, `x`, `y` and `out`, `step` with `x` and `y`, `null`
+  where the detail has neither, `area`, `count`, `button` (0 for a press whose detail has none, `null` for an `auxclick`'s), `c` and `r`
   of a press, `pointer` (`""` where the event has none), `finger`, `cut`,
   `gesture` with `c`, `r`, `x`, `y`, `scale`, `angle` and `fingers`,
   `wheel` with `dx`, `dy`, `c`, `r`, `x`, `y` and `precise`, `view` with
-  `areas` and `at_end`, `command` with `name`, `key`, `text` and
-  `has_text`);
+  `areas` and `at_end`, `command` with `name`, `key`, `text`,
+  `has_text` and `times`);
 - `changed`: a `caps` event's `Changed`, with `fields` the names of
   exactly the fields it has, as the body names them (`cellcss`), and those fields as `caps` checks them;
 - `caps`: `Caps`'s fields (`cell_css` with `w` and `h`, `features`), and
@@ -474,6 +502,20 @@ characters; with nothing selected, the anchor is the caret), and `changed`,
 what `Do`, `Extend` or `Type` returned (false for `select`).
 `"requires": ["graphemes"]` marks the vectors whose text has a character of
 more than one code point, other than CR LF.
+
+**Pace** `{ "v"?: version, "ops": [ op, … ] }`: one `Acks` (SDK.md
+§4.9), in a session of version `v`, this file's when absent, as the
+capabilities' `v` tells the SDK. Each op, in order, is one of:
+- `{ "read": [ text, … ] }`: each sequence, an event the host sent, is
+  decoded and given to `Read`;
+- `{ "stamp": text, "out": [ … ] }`: `Stamp` is given the text, the bytes
+  the program writes, and what it returns, split into raw bytes and
+  commands, must be `out`, as a Build vector's is (above), adjacent raw
+  bytes merged. Each command's control has its keys in the order `out`
+  lists them, `m` and `o` left out, so that `ack` is seen after every
+  other key;
+- `{ "reset": surface }`: `Reset`;
+- `{ "reset_stream": true }`: `ResetStream`.
 
 **Detect** `{ "n"?: n, "late"?: true, "steps": [ … ], "caps"?: {…} }`: one
 Detector, with the query's number `n` (1 when absent), asking for a late

@@ -1,5 +1,5 @@
 """Runs the conformance vectors' SDK sections against this client: wire,
-build, encode, decode, scan, detect, keys, keymap and edit
+build, encode, decode, scan, detect, keys, keymap, edit and pace
 (conformance/README.md).
 
     python3 clients/python/test_vectors.py [vectors.json]
@@ -88,12 +88,13 @@ def placement(p):
         hover=p.get("hover"),
         keep_cursor=p.get("keep_cursor", False),
         backdrop=p.get("backdrop", False),
+        pace=p.get("pace"),
     )
 
 
 def build(b):
     a, o = b.get("args", {}), b.get("options", {})
-    ro = {k: o[k] for k in ("n", "q") if k in o}
+    ro = {k: o[k] for k in ("n", "q", "ack") if k in o}
     name = b["build"]
     if name == "query":
         return hotty.query(a["n"], late=o.get("late", False))
@@ -127,7 +128,8 @@ def build(b):
         "focus": lambda: hotty.focus(a["surface"], a.get("target", ""), **ro),
         "blur": lambda: hotty.blur(a["surface"], **ro),
         "hit": lambda: hotty.hit(a["surface"], a["c"], a["r"], **ro),
-        "edit": lambda: hotty.edit(a.get("names", []), **ro),
+        "edit": lambda: hotty.edit(a.get("names", []), pace=o.get("pace", False), **ro),
+        "ready": lambda: hotty.ready(a.get("surface", ""), **ro),
         "menu": lambda: hotty.menu(menu_tree(a["menu"]) if "menu" in a else None, **ro),
         "menu_show": lambda: hotty.menu_show(a.get("keys", []), **ro),
         "menu_hide": lambda: hotty.menu_hide(**ro),
@@ -163,26 +165,45 @@ def body_matches(cmd):
     return hotty.unpack(base64.b64decode(cmd["payload_b64"])) == cmd["body"]
 
 
-def run_build(v):
+def commands_of(out):
+    """Output split into raw bytes and commands, decoded, as a Build
+    vector's out has them."""
     got = []
     dec = hotty.Decoder()
-    for kind, b in osc_segments(build(v)):
+    for kind, b in osc_segments(out):
         if kind == "raw":
-            got.append({"raw": b})
+            if got and "raw" in got[-1]:
+                got[-1] = {"raw": got[-1]["raw"] + b}
+            else:
+                got.append({"raw": b})
             continue
         result, m = dec.feed(b)
+        if result == hotty.PARTIAL:
+            continue
         if result != hotty.COMPLETE:
-            return False, f"a command did not decode: {result}"
+            return None
         got.append({"cmd": {"control": m.control, "payload": bytes(m.payload)}})
+    return got
+
+
+def out_of(out):
     want = []
-    for seg in v["out"]:
+    for seg in out:
         if "cmd" in seg:
             want.append({"cmd": {"control": seg["cmd"]["control"], "payload": payload_of(seg["cmd"])}})
-            if "body" in seg["cmd"] and not body_matches(seg["cmd"]):
-                return False, "body and payload_b64 disagree"
         else:
             want.append(seg)
-    return got == want, f"got {got}"
+    return want
+
+
+def run_build(v):
+    got = commands_of(build(v))
+    if got is None:
+        return False, "a command did not decode"
+    for seg in v["out"]:
+        if "cmd" in seg and "body" in seg["cmd"] and not body_matches(seg["cmd"]):
+            return False, "body and payload_b64 disagree"
+    return got == out_of(v["out"]), f"got {got}"
 
 
 # --- encode ------------------------------------------------------------------
@@ -235,8 +256,12 @@ def event_view(e):
     cmd = e.command()
     g = e.gesture()
     w = e.wheel()
+    mv = e.move()
+    st = e.step()
     return {
-        "command": {"name": cmd.name, "key": cmd.key, "text": cmd.text, "has_text": cmd.has_text} if cmd else None,
+        "command": {"name": cmd.name, "key": cmd.key, "text": cmd.text, "has_text": cmd.has_text, "times": cmd.times} if cmd else None,
+        "move": {"c": mv.c, "r": mv.r, "x": mv.x, "y": mv.y, "out": mv.out} if mv else None,
+        "step": {"x": st.x, "y": st.y} if st else None,
         "surface": e.surface,
         "kind": e.kind,
         "target": e.target,
@@ -248,7 +273,9 @@ def event_view(e):
         "mods": e.mods(),
         "link": {"href": link[0], "url": link[1]} if link else None,
         "fit_rows": e.fit_rows(),
-        "drag": {"c": drag.c, "r": drag.r, "x": drag.x, "y": drag.y, "tx": drag.tx, "ty": drag.ty} if drag else None,
+        "drag": {"c": drag.c, "r": drag.r, "x": drag.x, "y": drag.y, "tx": drag.tx, "ty": drag.ty,
+                 "points": [list(p) for p in drag.points] if drag.points is not None else None,
+                 "pressure": drag.pressure} if drag else None,
         "hover": {"c": hover.c, "r": hover.r, "out": hover.out} if hover else None,
         "area": {"c": area.c, "r": area.r, "w": area.w, "h": area.h} if area else None,
         "count": e.count(),
@@ -437,6 +464,36 @@ def run_detect(v):
     return True, ""
 
 
+# --- pace --------------------------------------------------------------------
+
+
+def run_pace(v):
+    acks = hotty.Acks(v.get("v", hotty.VERSION))
+    dec = hotty.Decoder()
+    for i, op in enumerate(v["ops"]):
+        if "read" in op:
+            for seq in op["read"]:
+                result, m = dec.feed(seq.encode())
+                if result != hotty.COMPLETE or m.event() is None:
+                    return False, f"op {i}: {seq!r} is no event"
+                acks.read(m.event())
+        elif "stamp" in op:
+            got = commands_of(acks.stamp(op["stamp"]))
+            want = out_of(op["out"])
+            # A stamped command's keys are compared in order: ack goes after
+            # every other key (SDK.md §4.9).
+            ordered = lambda segs: [list(x["cmd"]["control"].items()) if "cmd" in x else x for x in segs or []]  # noqa: E731
+            if got != want or ordered(got) != ordered(want):
+                return False, f"op {i}: stamped {got}, want {want}"
+        elif "reset" in op:
+            acks.reset(op["reset"])
+        elif op.get("reset_stream"):
+            acks.reset_stream()
+        else:
+            return False, f"op {i}: unknown {op}"
+    return True, ""
+
+
 # --- keys, keymap, edit --------------------------------------------------------
 
 
@@ -506,7 +563,7 @@ def main():
         return 1
     skipped = 0
     for section, run in (("wire", run_wire), ("build", run_build), ("encode", run_encode), ("decode", run_decode), ("scan", run_scan), ("detect", run_detect),
-                         ("keys", run_keys), ("keymap", run_keymap), ("edit", run_edit)):
+                         ("keys", run_keys), ("keymap", run_keymap), ("edit", run_edit), ("pace", run_pace)):
         for v in data.get(section, []):
             if not runs(v):
                 skipped += 1

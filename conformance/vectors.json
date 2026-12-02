@@ -1,6 +1,6 @@
 {
- "version": "0.10",
- "protocol": "SPEC.md version 0.10",
+ "version": "0.11",
+ "protocol": "SPEC.md version 0.11",
  "vectors": [
   {
    "name": "a=q answers ok and echoes n",
@@ -9,7 +9,7 @@
      "send": {
       "a": "q",
       "n": "7",
-      "v": "0.10"
+      "v": "0.11"
      },
      "reply": {
       "a": "ok",
@@ -20,20 +20,20 @@
    ]
   },
   {
-   "name": "a host answers a query in the highest version it shares with the program, whatever the order the query lists them in, compared as numbers (0.10 after 0.9), and its capabilities name it (SPEC \u00a74)",
+   "name": "a host answers a query in the highest version it shares with the program, whatever the order the query lists them in, compared as numbers, and its capabilities name it (SPEC \u00a74)",
    "steps": [
     {
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.10,99.0"
+      "v": "0.11,99.0"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "1",
       "body": {
-       "v": "0.10"
+       "v": "0.11"
       }
      }
     },
@@ -41,14 +41,14 @@
      "send": {
       "a": "q",
       "n": "2",
-      "v": "99.0,0.10"
+      "v": "99.0,0.11"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "2",
       "body": {
-       "v": "0.10"
+       "v": "0.11"
       }
      }
     },
@@ -56,14 +56,14 @@
      "send": {
       "a": "q",
       "n": "3",
-      "v": "0.9,0.10"
+      "v": "0.10,0.11"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "3",
       "body": {
-       "v": "0.10"
+       "v": "0.11"
       }
      }
     },
@@ -71,21 +71,21 @@
      "send": {
       "a": "q",
       "n": "4",
-      "v": "0.10,0.9"
+      "v": "0.11,0.10"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "4",
       "body": {
-       "v": "0.10"
+       "v": "0.11"
       }
      }
     }
    ]
   },
   {
-   "name": "a query that lists no version the host speaks, or none at all, is EVERSION, its detail the versions the host speaks: an 0.8 program meets a 0.10 host so, and versions compare as numbers, so 0.1 is not 0.10, 0.90 is not 0.9 and 0.09 is none; a query that wants no answer gets none (SPEC \u00a73.6, \u00a74)",
+   "name": "a query that lists no version the host speaks, or none at all, is EVERSION, its detail the versions the host speaks: a 0.9 program meets a 0.11 host so, and versions compare as numbers, so 0.1 is not 0.10, 0.90 is not 0.9 and 0.09 is none; a query that wants no answer gets none (SPEC \u00a73.6, \u00a74)",
    "steps": [
     {
      "send": {
@@ -168,7 +168,7 @@
      "send": {
       "a": "q",
       "n": "7",
-      "v": "0.8"
+      "v": "0.9"
      },
      "reply": {
       "a": "err",
@@ -200,23 +200,23 @@
    ]
   },
   {
-   "name": "a host that speaks 0.9 as well answers a program that speaks it in 0.9, whatever else the query lists, and its capabilities name it (SPEC \u00a74, \u00a715)",
+   "name": "a host that speaks 0.10 as well answers a program that speaks it in 0.10, whatever else the query lists, and its capabilities name it (SPEC \u00a74, \u00a715)",
    "requires": [
-    "speaks-0.9"
+    "speaks-0.10"
    ],
    "steps": [
     {
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.9"
+      "v": "0.10"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "1",
       "body": {
-       "v": "0.9"
+       "v": "0.10"
       }
      }
     },
@@ -224,14 +224,14 @@
      "send": {
       "a": "q",
       "n": "2",
-      "v": "0.8,0.9"
+      "v": "0.9,0.10"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "2",
       "body": {
-       "v": "0.9"
+       "v": "0.10"
       }
      }
     },
@@ -239,14 +239,14 @@
      "send": {
       "a": "q",
       "n": "3",
-      "v": "0.9,99.0"
+      "v": "0.10,99.0"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "3",
       "body": {
-       "v": "0.9"
+       "v": "0.10"
       }
      }
     },
@@ -254,7 +254,7 @@
      "send": {
       "a": "q",
       "n": "4",
-      "v": "0.8"
+      "v": "0.9"
      },
      "reply": {
       "a": "err",
@@ -272,7 +272,7 @@
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.10"
+      "v": "0.11"
      },
      "reply": {
       "a": "ok",
@@ -317,7 +317,7 @@
      "send": {
       "a": "q",
       "n": "5",
-      "v": "0.10",
+      "v": "0.11",
       "late": "1"
      },
      "reply": {
@@ -30237,14 +30237,14 @@
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.10"
+      "v": "0.11"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "1",
       "body": {
-       "v": "0.10"
+       "v": "0.11"
       }
      }
     },
@@ -30365,14 +30365,14 @@
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.10"
+      "v": "0.11"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "1",
       "body": {
-       "v": "0.10"
+       "v": "0.11"
       }
      }
     },
@@ -31975,23 +31975,23 @@
    ]
   },
   {
-   "name": "in a 0.9 session the events are 0.9's: no pointer event and no kind in a press's or a click's detail, and wheel in data-on is not read, so the wheel goes on to the terminal (SPEC \u00a715; HOST.md \u00a75)",
+   "name": "in a 0.10 session nothing is paced and move is not read: pace and ack are keys it does not know, and ignores, so a drag's events go as they come and an ack that is no number is no error; a=ready is an unknown action, EINVAL; the pointer over an element with move sends nothing (SPEC \u00a79.10, \u00a715; HOST.md \u00a75)",
    "requires": [
-    "speaks-0.9"
+    "speaks-0.10"
    ],
    "steps": [
     {
      "send": {
       "a": "q",
       "n": "1",
-      "v": "0.9"
+      "v": "0.10"
      },
      "reply": {
       "a": "ok",
       "re": "q",
       "n": "1",
       "body": {
-       "v": "0.9"
+       "v": "0.10"
       }
      }
     },
@@ -32001,7 +32001,322 @@
       "s": "x",
       "q": "2"
      },
-     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=b data-on=\"click\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">b</i><i id=cv data-on=\"wheel gesture\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(1*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">cv</i>"
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i><i id=b data-on=\"drag\" style=\"left:calc(3*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">B</i><i id=mv data-on=\"move\" style=\"left:calc(10*var(--hotty-cell-w));top:calc(1*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">mv</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "pace": "1",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "n": "2"
+     },
+     "reply": {
+      "a": "err",
+      "n": "2",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "mouse"
+       }
+      },
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      7,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 7,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "delta",
+      "s": "x",
+      "n": "3",
+      "ack": "x"
+     },
+     "body": {
+      "ops": [
+       {
+        "op": "text",
+        "t": "a",
+        "v": "A"
+       }
+      ]
+     },
+     "reply": {
+      "a": "ok",
+      "re": "delta",
+      "n": "3"
+     }
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 7,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      11,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "in a 0.10 session a press, a click, a contextmenu and an auxclick on an element with data-steps carry no x or y, and path in data-on is not read, so a drag carries no pts (SPEC \u00a79, \u00a79.1, \u00a715; HOST.md \u00a75)",
+   "requires": [
+    "speaks-0.10",
+    "steps"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.10"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.10"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=cv data-on=\"click contextmenu aux\" data-steps=\"20 2\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">cv</i><i id=br data-on=\"drag path\" data-steps=\"4 2\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(1*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">br</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "2",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      0,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "mouse"
+       }
+      },
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "br",
+       "detail": {
+        "c": 0,
+        "r": 1,
+        "x": 0,
+        "y": 1,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      4,
+      1
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": "br",
+       "detail": {
+        "c": 4,
+        "r": 1,
+        "x": 2,
+        "y": 1
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "br",
+       "detail": {
+        "c": 4,
+        "r": 1,
+        "x": 2,
+        "y": 1
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      2,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "button": 2,
+     "events": [
+      {
+       "e": "contextmenu",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "c": 2,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "button": 2,
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "button": 1,
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "button": 1,
+     "events": [
+      {
+       "e": "auxclick",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "button": 1,
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "c": 2,
+        "r": 0
+       }
+      }
+     ]
     },
     {
      "send": {
@@ -32011,12 +32326,7 @@
       "r": "2",
       "p": "1",
       "q": "2"
-     }
-    },
-    {
-     "pointer": "move",
-     "s": "x",
-     "at": "b",
+     },
      "events": []
     },
     {
@@ -32025,14 +32335,15 @@
       {
        "e": "press",
        "s": "x",
-       "t": "b",
+       "t": "cv",
        "detail": {
         "area": {
          "c": 0,
          "r": 0,
          "w": 10,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
@@ -32043,93 +32354,51 @@
       {
        "e": "click",
        "s": "x",
-       "t": "b",
+       "t": "cv",
        "detail": {
         "area": {
          "c": 0,
          "r": 0,
          "w": 10,
          "h": 1
-        }
+        },
+        "pointer": "mouse"
        }
       }
      ]
-    },
-    {
-     "pointer": "move",
-     "s": "x",
-     "at": "cv",
-     "events": []
-    },
-    {
-     "pointer": "wheel",
-     "by": [
-      0,
-      1
-     ],
-     "terminal": true,
-     "events": []
     }
    ]
   },
   {
-   "name": "in a 0.9 session a touch's drag is 0.9's: no finger in its events, and a second finger ends it, with no t and no cut (SPEC \u00a715; HOST.md \u00a75)",
-   "requires": [
-    "speaks-0.9",
-    "touch"
-   ],
+   "name": "on a surface placed with pace=1 a dragstart goes at once, and while its round is out the drags after it are held and merged into one, the last; an a=ready whose ack covers the round sends it as one round, and is answered only on error (SPEC \u00a79.10)",
    "steps": [
-    {
-     "send": {
-      "a": "q",
-      "n": "1",
-      "v": "0.9"
-     },
-     "reply": {
-      "a": "ok",
-      "re": "q",
-      "n": "1",
-      "body": {
-       "v": "0.9"
-      }
-     }
-    },
     {
      "send": {
       "a": "doc",
       "s": "x",
       "q": "2"
      },
-     "payload": "<style>body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">a</i><i id=a2 data-on=\"drag\" style=\"left:calc(5*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">a2</i><i id=b data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">b</i><i id=b2 data-on=\"drag\" style=\"left:calc(5*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none\">b2</i>"
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i><i id=b data-on=\"drag\" style=\"left:calc(3*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">B</i>"
     },
     {
      "send": {
       "a": "place",
       "s": "x",
-      "c": "12",
-      "r": "3",
+      "c": "20",
+      "r": "2",
+      "pace": "1",
       "q": "2"
-     }
-    },
-    {
-     "touch": "down",
-     "finger": 0,
-     "s": "x",
-     "at": [
-      1,
-      0
-     ],
+     },
      "events": []
     },
     {
-     "touch": "move",
-     "finger": 0,
+     "pointer": "move",
      "s": "x",
-     "at": [
-      3,
-      0
-     ],
-     "terminal": false,
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
      "events": [
       {
        "e": "dragstart",
@@ -32137,24 +32406,1622 @@
        "t": "a",
        "detail": {
         "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      7,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      8,
+      1
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 8,
+        "r": 1
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 8,
+        "r": 1
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "a held drag merges only into the newest one held of its element and its keys: over another element, or with other keys held, it is held after it, and the round sends each; an ack that covers only part of a round answers nothing (SPEC \u00a79.10)",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i><i id=b data-on=\"drag\" style=\"left:calc(3*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">B</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "pace": "1",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "b",
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      8,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      9,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      10,
+      0
+     ],
+     "keys": [
+      "shift"
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": "b",
+       "detail": {
+        "c": 4,
+        "r": 0
+       }
+      },
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 9,
+        "r": 0
+       }
+      },
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 10,
+        "r": 0,
+        "mods": 1
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      11,
+      0
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "4"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 11,
         "r": 0
        }
       }
      ]
     },
     {
-     "touch": "down",
-     "finger": 1,
-     "s": "x",
-     "at": [
-      1,
-      2
-     ],
+     "pointer": "up",
      "events": [
       {
        "e": "dragend",
        "s": "x",
        "t": null,
+       "detail": {
+        "c": 11,
+        "r": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "any command to a paced surface answers by its ack, a delta and a failing a=focus as an a=ready does; one without ack answers nothing, nor does an ack no greater than the last the host heard (SPEC \u00a79.10)",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i><i id=b data-on=\"drag\" style=\"left:calc(3*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">B</i><i id=p style=\"left:calc(12*var(--hotty-cell-w));top:calc(1*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">0</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "pace": "1",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "0"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "send": {
+      "a": "delta",
+      "s": "x",
+      "q": "2"
+     },
+     "body": {
+      "ops": [
+       {
+        "op": "text",
+        "t": "p",
+        "v": "1"
+       }
+      ]
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "delta",
+      "s": "x",
+      "q": "2",
+      "ack": "1"
+     },
+     "body": {
+      "ops": [
+       {
+        "op": "text",
+        "t": "p",
+        "v": "2"
+       }
+      ]
+     },
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      7,
+      0
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "send": {
+      "a": "focus",
+      "s": "x",
+      "t": "nope",
+      "n": "1",
+      "ack": "2"
+     },
+     "reply": {
+      "a": "err",
+      "re": "focus",
+      "n": "1",
+      "code": "ENOTARGET"
+     },
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 7,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "inspect": [
+      "x",
+      "p"
+     ],
+     "expect": {
+      "text": "2"
+     }
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 7,
+        "r": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "an ack past the events sent is taken as all of them, and no error: the host keeps as heard the count it sent, so the next ack answers the next round; 2^53 \u2212 1 is an ack like any other (SPEC \u00a79.10)",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i><i id=b data-on=\"drag\" style=\"left:calc(3*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">B</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "pace": "1",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "n": "1",
+      "ack": "99"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "ready",
+      "n": "1"
+     },
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      7,
+      0
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "2"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 7,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      8,
+      0
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "n": "2",
+      "ack": "9007199254740991"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "ready",
+      "n": "2"
+     },
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 8,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 8,
+        "r": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "an ack, or an a=ready, to a surface that is not paced does nothing and is no error, nor is an a=ready with no s while the terminal's stream is not paced; an a=ready is answered as any command, ENOENT for no such surface (SPEC \u00a73.6, \u00a79.10)",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i><i id=b data-on=\"drag\" style=\"left:calc(3*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">B</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      7,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 7,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "n": "1",
+      "ack": "3"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "ready",
+      "n": "1"
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "delta",
+      "s": "x",
+      "n": "2",
+      "ack": "1"
+     },
+     "body": {
+      "ops": [
+       {
+        "op": "text",
+        "t": "a",
+        "v": "A"
+       }
+      ]
+     },
+     "reply": {
+      "a": "ok",
+      "re": "delta",
+      "n": "2"
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "n": "3",
+      "ack": "0"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "ready",
+      "n": "3"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      8,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 8,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "nope",
+      "n": "4"
+     },
+     "reply": {
+      "a": "err",
+      "re": "ready",
+      "n": "4",
+      "code": "ENOENT"
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "nope",
+      "ack": "0"
+     },
+     "reply": {
+      "a": "err",
+      "re": "ready",
+      "code": "ENOENT"
+     }
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 8,
+        "r": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a surface's count runs from the a=doc that creates it, paced or not: a document sent to it again goes on counting, and one that creates it again after a=del starts again at 0 (SPEC \u00a79.10)",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i><i id=b data-on=\"drag\" style=\"left:calc(3*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">B</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "pace": "1",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "4"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i><i id=b data-on=\"drag\" style=\"left:calc(3*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">B</i>",
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "6"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "7"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "del",
+      "s": "x",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i><i id=b data-on=\"drag\" style=\"left:calc(3*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">B</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "pace": "1",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "an ack that is not a whole number from 0 to 2^53 \u2212 1 in decimal is EINVAL, and its command is not applied: a delta changes nothing, a placement turns nothing on, on a surface paced or not (SPEC \u00a79.10)",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=p style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">0</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "1",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "delta",
+      "s": "x",
+      "n": "1",
+      "ack": "x"
+     },
+     "body": {
+      "ops": [
+       {
+        "op": "text",
+        "t": "p",
+        "v": "1"
+       }
+      ]
+     },
+     "reply": {
+      "a": "err",
+      "re": "delta",
+      "n": "1",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "delta",
+      "s": "x",
+      "n": "2",
+      "ack": "-1"
+     },
+     "body": {
+      "ops": [
+       {
+        "op": "text",
+        "t": "p",
+        "v": "1"
+       }
+      ]
+     },
+     "reply": {
+      "a": "err",
+      "re": "delta",
+      "n": "2",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "delta",
+      "s": "x",
+      "n": "3",
+      "ack": "1.5"
+     },
+     "body": {
+      "ops": [
+       {
+        "op": "text",
+        "t": "p",
+        "v": "1"
+       }
+      ]
+     },
+     "reply": {
+      "a": "err",
+      "re": "delta",
+      "n": "3",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "delta",
+      "s": "x",
+      "n": "4",
+      "ack": ""
+     },
+     "body": {
+      "ops": [
+       {
+        "op": "text",
+        "t": "p",
+        "v": "1"
+       }
+      ]
+     },
+     "reply": {
+      "a": "err",
+      "re": "delta",
+      "n": "4",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "delta",
+      "s": "x",
+      "n": "5",
+      "ack": "+1"
+     },
+     "body": {
+      "ops": [
+       {
+        "op": "text",
+        "t": "p",
+        "v": "1"
+       }
+      ]
+     },
+     "reply": {
+      "a": "err",
+      "re": "delta",
+      "n": "5",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "delta",
+      "s": "x",
+      "n": "6",
+      "ack": "0x1"
+     },
+     "body": {
+      "ops": [
+       {
+        "op": "text",
+        "t": "p",
+        "v": "1"
+       }
+      ]
+     },
+     "reply": {
+      "a": "err",
+      "re": "delta",
+      "n": "6",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "delta",
+      "s": "x",
+      "n": "7",
+      "ack": "9007199254740992"
+     },
+     "body": {
+      "ops": [
+       {
+        "op": "text",
+        "t": "p",
+        "v": "1"
+       }
+      ]
+     },
+     "reply": {
+      "a": "err",
+      "re": "delta",
+      "n": "7",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "inspect": [
+      "x",
+      "p"
+     ],
+     "expect": {
+      "text": "0"
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "n": "8",
+      "ack": "x"
+     },
+     "reply": {
+      "a": "err",
+      "re": "ready",
+      "n": "8",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "1",
+      "p": "1",
+      "pace": "1",
+      "n": "9",
+      "ack": "x"
+     },
+     "reply": {
+      "a": "err",
+      "re": "place",
+      "n": "9",
+      "code": "EINVAL"
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "pace=0 sends what is held at once, as one round that needs no answer, and holds nothing after (SPEC \u00a79.10)",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i><i id=b data-on=\"drag\" style=\"left:calc(3*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">B</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "pace": "1",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      7,
+      0
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "pace": "0",
+      "q": "2"
+     },
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 7,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      8,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 8,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      9,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 9,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 9,
+        "r": 0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "what is held goes first: a dragend sends the drags held before it, in the order held, and the click of a drag that ends on its own element comes after them (SPEC \u00a79.10)",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag click\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "pace": "1",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      },
+      {
+       "e": "drag",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0
+       }
+      },
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0
+       }
+      },
+      {
+       "e": "click",
+       "s": "x",
+       "t": "a"
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "5"
+     },
+     "reply": null,
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "a paced surface's hover is held while a round is out and merged into the last, whatever its element; a merged hover that names the element the program last heard is not sent, and a hover out is never held (SPEC \u00a79.4, \u00a79.10)",
+   "requires": "hover",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}div{height:var(--hotty-cell-h)}</style><div id=h1></div><div id=h2></div><div id=h3></div>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "10",
+      "r": "4",
+      "v": "1",
+      "pace": "1",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "events": [
+      {
+       "e": "hover",
+       "s": "x",
+       "t": "h1",
        "detail": {
         "c": 3,
         "r": 0
@@ -32163,8 +34030,16 @@
      ]
     },
     {
-     "touch": "move",
-     "finger": 1,
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pointer": "move",
      "s": "x",
      "at": [
       3,
@@ -32173,14 +34048,1186 @@
      "events": []
     },
     {
-     "touch": "up",
-     "finger": 1,
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "hover",
+       "s": "x",
+       "t": "h3",
+       "detail": {
+        "c": 3,
+        "r": 2
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
      "events": []
     },
     {
-     "touch": "up",
-     "finger": 0,
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      2
+     ],
      "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "2"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "events": [
+      {
+       "e": "hover",
+       "s": "x",
+       "t": "h2",
+       "detail": {
+        "c": 3,
+        "r": 1
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "leave",
+     "events": [
+      {
+       "e": "hover",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "out": true
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "4"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "hover",
+       "s": "x",
+       "t": "h1",
+       "detail": {
+        "c": 3,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "leave",
+     "events": [
+      {
+       "e": "hover",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "out": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "move: the pointer over an element with move in its data-on, or one inside it, with no button held, sends where it is, with the kind of pointer; leaving it, or a press, sends out, and none comes while a button is down; one without an id sends nothing; it needs no v (SPEC \u00a79.4)",
+   "requires": "hover",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=cv data-on=\"move\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\"><b style=\"left:calc(4*var(--hotty-cell-w));top:calc(1*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">b</b></i><i data-on=\"move\" style=\"left:calc(12*var(--hotty-cell-w));top:calc(3*var(--hotty-cell-h));width:calc(4*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">n</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "4",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      2,
+      0
+     ],
+     "events": [
+      {
+       "e": "move",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 2,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      5,
+      1
+     ],
+     "events": [
+      {
+       "e": "move",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 5,
+        "r": 1,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      2,
+      3
+     ],
+     "events": [
+      {
+       "e": "move",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "out": true
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      3
+     ],
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      13,
+      3
+     ],
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": [
+      {
+       "e": "move",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "move",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "out": true
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      2,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "events": [
+      {
+       "e": "move",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 3,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "leave",
+     "events": [
+      {
+       "e": "move",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "out": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a paced surface's move is held while a round is out and merged into the last; a move out is never held (SPEC \u00a79.4, \u00a79.10)",
+   "requires": "hover",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=cv data-on=\"move\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\"></i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "4",
+      "pace": "1",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": [
+      {
+       "e": "move",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      2,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "move",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 3,
+        "r": 1,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      2,
+      3
+     ],
+     "events": [
+      {
+       "e": "move",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "out": true
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      4,
+      1
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "move",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 4,
+        "r": 1,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "leave",
+     "events": [
+      {
+       "e": "move",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "out": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a move over an element with data-steps carries x and y, the pointer's step in it, measured as a drag's are (SPEC \u00a79.1, \u00a79.4)",
+   "requires": [
+    "hover",
+    "steps"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=st data-on=\"move\" data-steps=\"8 2\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(4*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\"></i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "10",
+      "r": "2",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      0,
+      0
+     ],
+     "events": [
+      {
+       "e": "move",
+       "s": "x",
+       "t": "st",
+       "detail": {
+        "c": 0,
+        "r": 0,
+        "x": 1,
+        "y": 1,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "events": [
+      {
+       "e": "move",
+       "s": "x",
+       "t": "st",
+       "detail": {
+        "c": 3,
+        "r": 0,
+        "x": 7,
+        "y": 1,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "leave",
+     "events": [
+      {
+       "e": "move",
+       "s": "x",
+       "t": "st",
+       "detail": {
+        "out": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a pointer's press, click, contextmenu and auxclick on an element with data-steps carry x and y, the pointer's step in it: a press's at the press, a click's and an auxclick's at the release (SPEC \u00a79, Steps)",
+   "requires": "steps",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=cv data-on=\"click contextmenu aux\" data-steps=\"20 2\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">cv</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "1",
+      "p": "1",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      2,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "mouse",
+        "x": 5,
+        "y": 1
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      4,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "click",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "pointer": "mouse",
+        "x": 9,
+        "y": 1
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "button": 2,
+     "events": [
+      {
+       "e": "contextmenu",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "c": 6,
+        "r": 0,
+        "pointer": "mouse",
+        "x": 13,
+        "y": 1
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "button": 2,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      8,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "button": 1,
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "button": 1,
+     "events": [
+      {
+       "e": "auxclick",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "button": 1,
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 10,
+         "h": 1
+        },
+        "c": 8,
+        "r": 0,
+        "x": 17,
+        "y": 1
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "path: a drag of an element with path in its data-on carries in each drag and dragend pts, the points since the event before, the last at x and y, the moves within one step among them; an axis without steps is 0 in each point (SPEC \u00a79.1)",
+   "requires": "steps",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=br data-on=\"drag path\" data-steps=\"4 2\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">br</i><i id=ln data-on=\"drag path\" data-steps=\"4\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(1*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">ln</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "2",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      0,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "br",
+       "detail": {
+        "c": 0,
+        "r": 0,
+        "x": 0,
+        "y": 1,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      2,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": "br",
+       "detail": {
+        "c": 2,
+        "r": 0,
+        "x": 1,
+        "y": 1,
+        "pts": [
+         [
+          1,
+          1
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      4,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": "br",
+       "detail": {
+        "c": 4,
+        "r": 0,
+        "x": 2,
+        "y": 1,
+        "pts": [
+         [
+          1,
+          1
+         ],
+         [
+          2,
+          1
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      5,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "br",
+       "detail": {
+        "c": 5,
+        "r": 0,
+        "x": 2,
+        "y": 1,
+        "pts": [
+         [
+          2,
+          1
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      0,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "ln",
+       "detail": {
+        "c": 0,
+        "r": 1,
+        "x": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      4,
+      1
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": "ln",
+       "detail": {
+        "c": 4,
+        "r": 1,
+        "x": 2,
+        "pts": [
+         [
+          2,
+          0
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      5,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "ln",
+       "detail": {
+        "c": 5,
+        "r": 1,
+        "x": 2,
+        "pts": [
+         [
+          2,
+          0
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a paced surface's precise drag merges its points: the round sends one drag with every point since the event before, and the dragend those since then (SPEC \u00a79.1, \u00a79.10)",
+   "requires": "steps",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=br data-on=\"drag path\" data-steps=\"4 2\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(10*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">br</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "1",
+      "pace": "1",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      0,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "br",
+       "detail": {
+        "c": 0,
+        "r": 0,
+        "x": 0,
+        "y": 1,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      2,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      4,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": "br",
+       "detail": {
+        "c": 6,
+        "r": 0,
+        "x": 3,
+        "y": 1,
+        "pts": [
+         [
+          1,
+          1
+         ],
+         [
+          2,
+          1
+         ],
+         [
+          3,
+          1
+         ]
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      7,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "br",
+       "detail": {
+        "c": 7,
+        "r": 0,
+        "x": 3,
+        "y": 1,
+        "pts": [
+         [
+          3,
+          1
+         ]
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "an a=edit with pace=1 is taken, and a command that is no held key's repeat is never held: each press reaches the program at once, whatever the stream has out; an a=ready with no s answers the stream (SPEC \u00a79.10, \u00a710.6)",
+   "requires": "commands",
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.11"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.11"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "edit",
+      "take": "copy",
+      "pace": "1",
+      "n": "2"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "edit",
+      "n": "2"
+     }
+    },
+    {
+     "key": "c",
+     "keys": [
+      "ctrl"
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "command",
+       "detail": {
+        "name": "copy",
+        "key": "ctrl+c"
+       }
+      }
+     ]
+    },
+    {
+     "key": "c",
+     "keys": [
+      "ctrl"
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "command",
+       "detail": {
+        "name": "copy",
+        "key": "ctrl+c"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "n": "3",
+      "ack": "2"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "ready",
+      "n": "3"
+     },
+     "events": []
+    },
+    {
+     "key": "c",
+     "keys": [
+      "ctrl"
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "command",
+       "detail": {
+        "name": "copy",
+        "key": "ctrl+c"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "edit",
+      "take": "copy",
+      "n": "4"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "edit",
+      "n": "4"
+     }
+    },
+    {
+     "key": "c",
+     "keys": [
+      "ctrl"
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "command",
+       "detail": {
+        "name": "copy",
+        "key": "ctrl+c"
+       }
+      }
+     ]
     }
    ]
   }
@@ -32270,7 +35317,7 @@
       "control": {
        "a": "q",
        "n": "1",
-       "v": "0.9,0.10"
+       "v": "0.10,0.11"
       }
      }
     },
@@ -32294,7 +35341,7 @@
       "control": {
        "a": "q",
        "n": "1",
-       "v": "0.9,0.10",
+       "v": "0.10,0.11",
        "late": "1"
       }
      }
@@ -34063,6 +37110,360 @@
      }
     }
    ]
+  },
+  {
+   "name": "ready: a=ready:s, which answers a paced surface's events and changes nothing; answered only if asked (SPEC \u00a79.10)",
+   "build": "ready",
+   "args": {
+    "surface": "x"
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "ready",
+       "s": "x",
+       "q": "2"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ready with no surface answers the terminal's stream: a=ready with no s (SPEC \u00a79.10)",
+   "build": "ready",
+   "args": {},
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "ready",
+       "q": "2"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ready with ack: the count it answers goes out last (SDK.md \u00a73.4.2)",
+   "build": "ready",
+   "args": {
+    "surface": "x"
+   },
+   "options": {
+    "ack": 12
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "ready",
+       "s": "x",
+       "q": "2",
+       "ack": "12"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ready with n and ack, and no surface: ack after n",
+   "build": "ready",
+   "args": {},
+   "options": {
+    "n": 3,
+    "ack": 5
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "ready",
+       "n": "3",
+       "ack": "5"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "place with pace: pace=1, which paces the surface's events by the program's answers (SPEC \u00a75.2, \u00a79.10)",
+   "build": "place",
+   "args": {
+    "surface": "card",
+    "placement": {
+     "cols": 40,
+     "rows": 2,
+     "hover": true,
+     "pace": true
+    }
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "place",
+       "s": "card",
+       "c": "40",
+       "r": "2",
+       "v": "1",
+       "pace": "1"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "place with pace false: pace=0, which turns pacing off (SPEC \u00a79.10)",
+   "build": "place",
+   "args": {
+    "surface": "card",
+    "placement": {
+     "cols": 40,
+     "rows": 2,
+     "pace": false
+    }
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "place",
+       "s": "card",
+       "c": "40",
+       "r": "2",
+       "pace": "0"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit with pace: pace=1, which paces a held key's repeats (SPEC \u00a710.6)",
+   "build": "edit",
+   "args": {
+    "names": [
+     "copy",
+     "undo"
+    ]
+   },
+   "options": {
+    "pace": true
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "edit",
+       "take": "copy,undo",
+       "pace": "1",
+       "q": "2"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "edit with pace and ack: the stream's count goes out last",
+   "build": "edit",
+   "args": {
+    "names": [
+     "copy"
+    ]
+   },
+   "options": {
+    "pace": true,
+    "ack": 4
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "edit",
+       "take": "copy",
+       "pace": "1",
+       "q": "2",
+       "ack": "4"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "ack on a delta goes out after n and q (SDK.md \u00a73.4.2)",
+   "build": "set_text",
+   "args": {
+    "surface": "x",
+    "target": "clock",
+    "text": "12:00"
+   },
+   "options": {
+    "n": 3,
+    "q": 1,
+    "ack": 7
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "delta",
+       "s": "x",
+       "n": "3",
+       "q": "1",
+       "ack": "7"
+      },
+      "body": {
+       "ops": [
+        {
+         "op": "text",
+         "t": "clock",
+         "v": "12:00"
+        }
+       ]
+      },
+      "payload_b64": "gaNvcHORg6JvcKR0ZXh0oXSlY2xvY2uhdqUxMjowMA=="
+     }
+    }
+   ]
+  },
+  {
+   "name": "ack 0 is sent: a=doc with ack=0",
+   "build": "doc",
+   "args": {
+    "surface": "card",
+    "html": "<p>hi</p>"
+   },
+   "options": {
+    "ack": 0
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "doc",
+       "s": "card",
+       "ack": "0"
+      },
+      "payload": "<p>hi</p>"
+     }
+    }
+   ]
+  },
+  {
+   "name": "place_at with ack: the ack is the placement's, between the cursor's moves",
+   "build": "place_at",
+   "args": {
+    "surface": "c",
+    "x": 4,
+    "y": 2,
+    "placement": {
+     "cols": 40
+    }
+   },
+   "options": {
+    "ack": 9
+   },
+   "out": [
+    {
+     "raw": "\u001b7\u001b[3;5H"
+    },
+    {
+     "cmd": {
+      "control": {
+       "a": "place",
+       "s": "c",
+       "c": "40",
+       "r": "auto",
+       "C": "1",
+       "ack": "9"
+      }
+     }
+    },
+    {
+     "raw": "\u001b8"
+    }
+   ]
+  },
+  {
+   "name": "focus, hit and set_field take ack too: every builder that names a surface does (SDK.md \u00a73.4.2)",
+   "build": "focus",
+   "args": {
+    "surface": "f",
+    "target": "name"
+   },
+   "options": {
+    "ack": 1
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "focus",
+       "s": "f",
+       "t": "name",
+       "q": "2",
+       "ack": "1"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "hit with ack",
+   "build": "hit",
+   "args": {
+    "surface": "nav",
+    "c": 3,
+    "r": 7
+   },
+   "options": {
+    "ack": 2
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "hit",
+       "s": "nav",
+       "c": "3",
+       "r": "7",
+       "ack": "2"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "set_field with ack",
+   "build": "set_field",
+   "args": {
+    "surface": "find",
+    "target": "q",
+    "change": {
+     "rev": 2,
+     "value": "a"
+    }
+   },
+   "options": {
+    "ack": 6
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "field",
+       "s": "find",
+       "t": "q",
+       "ack": "6"
+      },
+      "body": {
+       "rev": 2,
+       "value": "a"
+      },
+      "payload_b64": "gqNyZXYCpXZhbHVloWE="
+     }
+    }
+   ]
   }
  ],
  "encode": [
@@ -34573,11 +37974,11 @@
   {
    "name": "the reply to q carries the capabilities, the cell's size in CSS pixels as the host sends it",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;h6F2pDAuMTCnY2VsbGNzc4Khd8tAIAAAAAAAAKFoy0AwAAAAAAAApXNjYWxly0AAAAAAAAAApnNjaGVtZaVsaWdodKZsaW1pdHOCqHN1cmZhY2VzQKlyZXNvdXJjZXPOAQAAAKNuZXSBp2ltZy1zcmORs2h0dHBzOi8vZXhhbXBsZS5jb22kaG9zdKF4\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;h6F2pDAuMTGnY2VsbGNzc4Khd8tAIAAAAAAAAKFoy0AwAAAAAAAApXNjYWxly0AAAAAAAAAApnNjaGVtZaVsaWdodKZsaW1pdHOCqHN1cmZhY2VzQKlyZXNvdXJjZXPOAQAAAKNuZXSBp2ltZy1zcmORs2h0dHBzOi8vZXhhbXBsZS5jb22kaG9zdKF4\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.10",
+     "v": "0.11",
      "cellcss": {
       "w": 8.0,
       "h": 16.0
@@ -34613,7 +38014,7 @@
       "n": 1
      },
      "caps": {
-      "v": "0.10",
+      "v": "0.11",
       "cell_css": {
        "w": 8.0,
        "h": 16.0
@@ -34641,11 +38042,11 @@
   {
    "name": "capabilities: features, and the host's version",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;hKF2pDAuMTCoZmVhdHVyZXORq3Bhc3N0aHJvdWdopGhvc3SraG90dHktYmxpdHqndmVyc2lvbqYwLjAuMTA=\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;hKF2pDAuMTGoZmVhdHVyZXORq3Bhc3N0aHJvdWdopGhvc3SraG90dHktYmxpdHqndmVyc2lvbqYwLjAuMTA=\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.10",
+     "v": "0.11",
      "features": [
       "passthrough"
      ],
@@ -34665,7 +38066,7 @@
       "re": "q"
      },
      "caps": {
-      "v": "0.10",
+      "v": "0.11",
       "features": [
        "passthrough"
       ],
@@ -34682,16 +38083,16 @@
   {
    "name": "a capability of another type: the capabilities do not decode, and the reply stands (SDK.md \u00a73.9)",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTClc2NhbGWhMg==\u001b\\",
-    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTCoZmVhdHVyZXOSpWNsaWNrAw==\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTGlc2NhbGWhMg==\u001b\\",
+    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTGoZmVhdHVyZXOSpWNsaWNrAw==\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.10",
+     "v": "0.11",
      "scale": "2"
     },
     {
-     "v": "0.10",
+     "v": "0.11",
      "features": [
       "click",
       3
@@ -34735,11 +38136,11 @@
   {
    "name": "fields a reader does not know are skipped, whatever their type: an array, a float, bin, a time, an extension no one defines (SDK.md \u00a72.7)",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;haF2pDAuMTCmZnV0dXJlgaF4lAHLQAQAAAAAAADD1AUAoWLEAgD/oXTW/wAAAACmc2NoZW1lpWxpZ2h0\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;haF2pDAuMTGmZnV0dXJlgaF4lAHLQAQAAAAAAADD1AUAoWLEAgD/oXTW/wAAAACmc2NoZW1lpWxpZ2h0\u001b\\"
    ],
    "bodies": [
     {
-     "hex": "85a176a4302e3130a666757475726581a1789401cb4004000000000000c3d40500a162c40200ffa174d6ff00000000a6736368656d65a56c69676874"
+     "hex": "85a176a4302e3131a666757475726581a1789401cb4004000000000000c3d40500a162c40200ffa174d6ff00000000a6736368656d65a56c69676874"
     }
    ],
    "results": [
@@ -34754,7 +38155,7 @@
       "re": "q"
      },
      "caps": {
-      "v": "0.10",
+      "v": "0.11",
       "scheme": "light",
       "light": true
      }
@@ -37151,13 +40552,13 @@
   {
    "name": "a body nested more than 32 levels deep does not decode, the body's map being the first (SDK.md \u00a73.9)",
    "seqs": [
-    "\u001b]7279;a=ev:s=f:e=click:t=ok;gqV2YWx1ZaN5ZXOheJGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZA=\u001b\\",
-    "\u001b]7279;a=ev:s=f:e=click:t=ok;gqV2YWx1ZaN5ZXOheJGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQ\u001b\\"
+    "\u001b]7279;a=ev:s=f:e=click:t=ok;gqV2YWx1ZaN5ZXOkbmVzdJGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZA=\u001b\\",
+    "\u001b]7279;a=ev:s=f:e=click:t=ok;gqV2YWx1ZaN5ZXOkbmVzdJGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGRkZGQ\u001b\\"
    ],
    "bodies": [
     {
      "value": "yes",
-     "x": [
+     "nest": [
       [
        [
         [
@@ -37221,7 +40622,7 @@
     },
     {
      "value": "yes",
-     "x": [
+     "nest": [
       [
        [
         [
@@ -37321,88 +40722,88 @@
   {
    "name": "a body that holds, anywhere, what no host sends does not decode: a nil, a key that is not a string or is given twice in one map, a string that is not UTF-8, an int past 2^53 \u2212 1, a timestamp of another size, nanoseconds of a whole second, or seconds past 2^53 \u2212 1 (SDK.md \u00a73.9)",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;g6F2pDAuMTCmZnV0dXJlwKZzY2hlbWWlbGlnaHQ=\u001b\\",
-    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTClc2NhbGXA\u001b\\",
-    "\u001b]7279;a=ok:n=3:re=q;g6F2pDAuMTCmZnV0dXJlgQGhYaZzY2hlbWWlbGlnaHQ=\u001b\\",
-    "\u001b]7279;a=ok:n=4:re=q;g6F2pDAuMTCmZnV0dXJlgcQBeKFhpnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=5:re=q;g6F2pDAuMTABoWGmc2NoZW1lpWxpZ2h0\u001b\\",
-    "\u001b]7279;a=ok:n=6:re=q;g6F2pDAuMTCmZnV0dXJlosMopnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=7:re=q;g6F2pDAuMTCmZnV0dXJlo+2ggKZzY2hlbWWlbGlnaHQ=\u001b\\",
-    "\u001b]7279;a=ok:n=8:re=q;g6F2pDAuMTCiwyihYaZzY2hlbWWlbGlnaHQ=\u001b\\",
-    "\u001b]7279;a=ok:n=9:re=q;g6F2pDAuMTCmZnV0dXJlzwAgAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=10:re=q;g6F2pDAuMTCmZnV0dXJl0//gAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=11:re=q;g6F2pDAuMTCmZnV0dXJlks8AH////////9P/4AAAAAAAAaZzY2hlbWWlbGlnaHQ=\u001b\\",
-    "\u001b]7279;a=ok:n=12:re=q;g6F2pDAuMTCmZnV0dXJl1f8AAKZzY2hlbWWlbGlnaHQ=\u001b\\",
-    "\u001b]7279;a=ok:n=13:re=q;g6F2pDAuMTCmZnV0dXJl1//uaygAAAAAAKZzY2hlbWWlbGlnaHQ=\u001b\\",
-    "\u001b]7279;a=ok:n=14:re=q;g6F2pDAuMTCmZnV0dXJlxwz/AAAAAAAgAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=15:re=q;g6F2pDAuMTCmZnV0dXJlxwz/O5rJ/wAAAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=16:re=q;g6F2pDAuMTChdqQwLjEwpnNjaGVtZaVsaWdodA==\u001b\\",
-    "\u001b]7279;a=ok:n=17:re=q;g6F2pDAuMTCmZnV0dXJlgqFhAaFhAaZzY2hlbWWlbGlnaHQ=\u001b\\",
-    "\u001b]7279;a=ok:n=18:re=q;g6F2pDAuMTClc2NhbGWheKVzY2FsZctAAAAAAAAAAA==\u001b\\",
-    "\u001b]7279;a=ok:n=19:re=q;hKF2pDAuMTCmZnV0dXJlAdkGZnV0dXJlAqZzY2hlbWWlbGlnaHQ=\u001b\\",
-    "\u001b]7279;a=ok:n=20:re=q;g6F2pDAuMTCmZnV0dXJlgaF2pDAuMTCmc2NoZW1lpWxpZ2h0\u001b\\",
+    "\u001b]7279;a=ok:n=1:re=q;g6F2pDAuMTGmZnV0dXJlwKZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTGlc2NhbGXA\u001b\\",
+    "\u001b]7279;a=ok:n=3:re=q;g6F2pDAuMTGmZnV0dXJlgQGhYaZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=4:re=q;g6F2pDAuMTGmZnV0dXJlgcQBeKFhpnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=5:re=q;g6F2pDAuMTEBoWGmc2NoZW1lpWxpZ2h0\u001b\\",
+    "\u001b]7279;a=ok:n=6:re=q;g6F2pDAuMTGmZnV0dXJlosMopnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=7:re=q;g6F2pDAuMTGmZnV0dXJlo+2ggKZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=8:re=q;g6F2pDAuMTGiwyihYaZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=9:re=q;g6F2pDAuMTGmZnV0dXJlzwAgAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=10:re=q;g6F2pDAuMTGmZnV0dXJl0//gAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=11:re=q;g6F2pDAuMTGmZnV0dXJlks8AH////////9P/4AAAAAAAAaZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=12:re=q;g6F2pDAuMTGmZnV0dXJl1f8AAKZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=13:re=q;g6F2pDAuMTGmZnV0dXJl1//uaygAAAAAAKZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=14:re=q;g6F2pDAuMTGmZnV0dXJlxwz/AAAAAAAgAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=15:re=q;g6F2pDAuMTGmZnV0dXJlxwz/O5rJ/wAAAAAAAAAApnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=16:re=q;g6F2pDAuMTGhdqQwLjExpnNjaGVtZaVsaWdodA==\u001b\\",
+    "\u001b]7279;a=ok:n=17:re=q;g6F2pDAuMTGmZnV0dXJlgqFhAaFhAaZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=18:re=q;g6F2pDAuMTGlc2NhbGWheKVzY2FsZctAAAAAAAAAAA==\u001b\\",
+    "\u001b]7279;a=ok:n=19:re=q;hKF2pDAuMTGmZnV0dXJlAdkGZnV0dXJlAqZzY2hlbWWlbGlnaHQ=\u001b\\",
+    "\u001b]7279;a=ok:n=20:re=q;g6F2pDAuMTGmZnV0dXJlgaF2pDAuMTGmc2NoZW1lpWxpZ2h0\u001b\\",
     "\u001b]7279;a=ev:s=f:e=change:t=box;gqdjaGVja2VkwKV2YWx1ZaFh\u001b\\"
    ],
    "bodies": [
     {
-     "hex": "83a176a4302e3130a6667574757265c0a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a6667574757265c0a6736368656d65a56c69676874"
     },
     {
-     "hex": "82a176a4302e3130a57363616c65c0"
+     "hex": "82a176a4302e3131a57363616c65c0"
     },
     {
-     "hex": "83a176a4302e3130a66675747572658101a161a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a66675747572658101a161a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e3130a666757475726581c40178a161a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a666757475726581c40178a161a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e313001a161a6736368656d65a56c69676874"
+     "hex": "83a176a4302e313101a161a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e3130a6667574757265a2c328a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a6667574757265a2c328a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e3130a6667574757265a3eda080a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a6667574757265a3eda080a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e3130a2c328a161a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a2c328a161a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e3130a6667574757265cf0020000000000000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a6667574757265cf0020000000000000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e3130a6667574757265d3ffe0000000000000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a6667574757265d3ffe0000000000000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e3130a666757475726592cf001fffffffffffffd3ffe0000000000001a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a666757475726592cf001fffffffffffffd3ffe0000000000001a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e3130a6667574757265d5ff0000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a6667574757265d5ff0000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e3130a6667574757265d7ffee6b280000000000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a6667574757265d7ffee6b280000000000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e3130a6667574757265c70cff000000000020000000000000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a6667574757265c70cff000000000020000000000000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e3130a6667574757265c70cff3b9ac9ff0000000000000000a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a6667574757265c70cff3b9ac9ff0000000000000000a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e3130a176a4302e3130a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a176a4302e3131a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e3130a666757475726582a16101a16101a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a666757475726582a16101a16101a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e3130a57363616c65a178a57363616c65cb4000000000000000"
+     "hex": "83a176a4302e3131a57363616c65a178a57363616c65cb4000000000000000"
     },
     {
-     "hex": "84a176a4302e3130a666757475726501d90666757475726502a6736368656d65a56c69676874"
+     "hex": "84a176a4302e3131a666757475726501d90666757475726502a6736368656d65a56c69676874"
     },
     {
-     "hex": "83a176a4302e3130a666757475726581a176a4302e3130a6736368656d65a56c69676874"
+     "hex": "83a176a4302e3131a666757475726581a176a4302e3131a6736368656d65a56c69676874"
     },
     {
      "hex": "82a7636865636b6564c0a576616c7565a161"
@@ -37575,7 +40976,7 @@
       "n": 11
      },
      "caps": {
-      "v": "0.10",
+      "v": "0.11",
       "scheme": "light",
       "light": true
      }
@@ -37631,7 +41032,7 @@
       "n": 15
      },
      "caps": {
-      "v": "0.10",
+      "v": "0.11",
       "scheme": "light",
       "light": true
      }
@@ -37700,7 +41101,7 @@
       "n": 20
      },
      "caps": {
-      "v": "0.10",
+      "v": "0.11",
       "scheme": "light",
       "light": true
      }
@@ -37726,11 +41127,11 @@
    "seqs": [
     "\u001b]7279;a=ev:s=f:e=click:t=ok;gaV2YWx1ZcQBYQ==\u001b\\",
     "\u001b]7279;a=ok:n=1:re=q;gaF2xAMwLjY=\u001b\\",
-    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTCnY2VsbGNzc5A=\u001b\\",
-    "\u001b]7279;a=ok:n=3:re=q;gqF2pDAuMTCmbGltaXRzkA==\u001b\\",
-    "\u001b]7279;a=ok:n=4:re=q;gqF2pDAuMTCoZmVhdHVyZXOA\u001b\\",
-    "\u001b]7279;a=ok:n=5:re=q;gqF2pDAuMTCnY2VsbGNzc9b/AAAAAA==\u001b\\",
-    "\u001b]7279;a=ok:n=6:re=q;gqF2pDAuMTCoZmVhdHVyZXOSpWNsaWNr1AUA\u001b\\",
+    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTGnY2VsbGNzc5A=\u001b\\",
+    "\u001b]7279;a=ok:n=3:re=q;gqF2pDAuMTGmbGltaXRzkA==\u001b\\",
+    "\u001b]7279;a=ok:n=4:re=q;gqF2pDAuMTGoZmVhdHVyZXOA\u001b\\",
+    "\u001b]7279;a=ok:n=5:re=q;gqF2pDAuMTGnY2VsbGNzc9b/AAAAAA==\u001b\\",
+    "\u001b]7279;a=ok:n=6:re=q;gqF2pDAuMTGoZmVhdHVyZXOSpWNsaWNr1AUA\u001b\\",
     "\u001b]7279;a=ev:s=f:e=change:t=box;gqdjaGVja2Vk1AUApXZhbHVloWE=\u001b\\"
    ],
    "bodies": [
@@ -37741,19 +41142,19 @@
      "hex": "81a176c403302e36"
     },
     {
-     "hex": "82a176a4302e3130a763656c6c63737390"
+     "hex": "82a176a4302e3131a763656c6c63737390"
     },
     {
-     "hex": "82a176a4302e3130a66c696d69747390"
+     "hex": "82a176a4302e3131a66c696d69747390"
     },
     {
-     "hex": "82a176a4302e3130a8666561747572657380"
+     "hex": "82a176a4302e3131a8666561747572657380"
     },
     {
-     "hex": "82a176a4302e3130a763656c6c637373d6ff00000000"
+     "hex": "82a176a4302e3131a763656c6c637373d6ff00000000"
     },
     {
-     "hex": "82a176a4302e3130a8666561747572657392a5636c69636bd40500"
+     "hex": "82a176a4302e3131a8666561747572657392a5636c69636bd40500"
     },
     {
      "hex": "82a7636865636b6564d40500a576616c7565a161"
@@ -37885,7 +41286,7 @@
     "\u001b]7279;a=ev:s=g:e=drag;g6Fj0f/+oXLMBaRtb2RzzQAB\u001b\\",
     "\u001b]7279;a=ev:e=caps;gadjZWxsY3NzgqF3ykOgQAChaMtASAAAAAAAAA==\u001b\\",
     "\u001b]7279;a=ev:s=f:e=input:t=q;gaV2YWx1ZdoAAmFi\u001b\\",
-    "\u001b]7279;a=ok:n=1:re=q;3gADoXbbAAAABDAuMTClc2NhbGXKQAAAAKhmZWF0dXJlc9wAAdkFaG92ZXI=\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;3gADoXbbAAAABDAuMTGlc2NhbGXKQAAAAKhmZWF0dXJlc9wAAdkFaG92ZXI=\u001b\\"
    ],
    "bodies": [
     {
@@ -37901,7 +41302,7 @@
      "hex": "81a576616c7565da00026162"
     },
     {
-     "hex": "de0003a176db00000004302e3130a57363616c65ca40000000a86665617475726573dc0001d905686f766572"
+     "hex": "de0003a176db00000004302e3131a57363616c65ca40000000a86665617475726573dc0001d905686f766572"
     }
    ],
    "results": [
@@ -37981,7 +41382,7 @@
       "n": 1
      },
      "caps": {
-      "v": "0.10",
+      "v": "0.11",
       "scale": 2.0,
       "features": [
        "hover"
@@ -38192,18 +41593,18 @@
   {
    "name": "features lists count: a repeated click carries its count (SPEC \u00a74, \u00a79); absent, it does not",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTCoZmVhdHVyZXORpWNvdW50\u001b\\",
-    "\u001b]7279;a=ok:n=2:re=q;gaF2pDAuMTA=\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTGoZmVhdHVyZXORpWNvdW50\u001b\\",
+    "\u001b]7279;a=ok:n=2:re=q;gaF2pDAuMTE=\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.10",
+     "v": "0.11",
      "features": [
       "count"
      ]
     },
     {
-     "v": "0.10"
+     "v": "0.11"
     }
    ],
    "results": [
@@ -38241,19 +41642,19 @@
   {
    "name": "features lists backdrop: the host draws a placement with b=1 under the cells (SPEC \u00a74, \u00a75.2); absent, it does not",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTCoZmVhdHVyZXOSpWhvdmVyqGJhY2tkcm9w\u001b\\",
-    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTCoZmVhdHVyZXORpWhvdmVy\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTGoZmVhdHVyZXOSpWhvdmVyqGJhY2tkcm9w\u001b\\",
+    "\u001b]7279;a=ok:n=2:re=q;gqF2pDAuMTGoZmVhdHVyZXORpWhvdmVy\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.10",
+     "v": "0.11",
      "features": [
       "hover",
       "backdrop"
      ]
     },
     {
-     "v": "0.10",
+     "v": "0.11",
      "features": [
       "hover"
      ]
@@ -38483,11 +41884,11 @@
   {
    "name": "the capabilities' mod, edit and features (SPEC \u00a74)",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;hKF2pDAuMTCjbW9kpXN1cGVypGVkaXSCqnNlbGVjdC1hbGyRp3N1cGVyK2GkY29weZGnc3VwZXIrY6hmZWF0dXJlc5GkbWVudQ==\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;hKF2pDAuMTGjbW9kpXN1cGVypGVkaXSCqnNlbGVjdC1hbGyRp3N1cGVyK2GkY29weZGnc3VwZXIrY6hmZWF0dXJlc5GkbWVudQ==\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.10",
+     "v": "0.11",
      "mod": "super",
      "edit": {
       "select-all": [
@@ -38537,11 +41938,11 @@
   {
    "name": "a limit that is not an int fails the capabilities (SPEC \u00a73.3)",
    "seqs": [
-    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTCmbGltaXRzgahzdXJmYWNlc6I2NA==\u001b\\"
+    "\u001b]7279;a=ok:n=1:re=q;gqF2pDAuMTGmbGltaXRzgahzdXJmYWNlc6I2NA==\u001b\\"
    ],
    "bodies": [
     {
-     "v": "0.10",
+     "v": "0.11",
      "limits": {
       "surfaces": "64"
      }
@@ -39043,6 +42444,692 @@
      }
     }
    ]
+  },
+  {
+   "name": "move carries the pointer's cell, its steps where the detail has them, the modifier keys and the kind of pointer, or out (SPEC \u00a79.4)",
+   "seqs": [
+    "\u001b]7279;a=ev:s=g:e=move:t=cv;hKFjA6FyAaRtb2RzBKdwb2ludGVypW1vdXNl\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=move:t=st;haFjAaFyAqF4A6F5AKdwb2ludGVyo3Blbg==\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=move:t=cv;gaNvdXTD\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=hover:t=cv;gqFjA6FyAQ==\u001b\\"
+   ],
+   "bodies": [
+    {
+     "c": 3,
+     "r": 1,
+     "mods": 4,
+     "pointer": "mouse"
+    },
+    {
+     "c": 1,
+     "r": 2,
+     "x": 3,
+     "y": 0,
+     "pointer": "pen"
+    },
+    {
+     "out": true
+    },
+    {
+     "c": 3,
+     "r": 1
+    }
+   ],
+   "results": [
+    "complete",
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "move",
+      "t": "cv"
+     },
+     "event": {
+      "kind": "move",
+      "target": "cv",
+      "mods": 4,
+      "pointer": "mouse",
+      "move": {
+       "c": 3,
+       "r": 1,
+       "x": null,
+       "y": null,
+       "out": false
+      },
+      "hover": null,
+      "drag": null
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "move",
+      "t": "st"
+     },
+     "event": {
+      "kind": "move",
+      "target": "st",
+      "mods": 0,
+      "pointer": "pen",
+      "move": {
+       "c": 1,
+       "r": 2,
+       "x": 3,
+       "y": 0,
+       "out": false
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "move",
+      "t": "cv"
+     },
+     "event": {
+      "kind": "move",
+      "target": "cv",
+      "move": {
+       "c": null,
+       "r": null,
+       "x": null,
+       "y": null,
+       "out": true
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "hover",
+      "t": "cv"
+     },
+     "event": {
+      "kind": "hover",
+      "move": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "a click, a press, an auxclick and a contextmenu carry the pointer's step in t, x and y, each absent where the detail has none, and none where it has neither; another kind's x and y are not a step (SPEC \u00a79, Steps)",
+   "seqs": [
+    "\u001b]7279;a=ev:s=g:e=click:t=cv;hKRhcmVhhKFjAKFyAKF3CqFoAadwb2ludGVypW1vdXNloXgFoXkB\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=press:t=cv;gqdwb2ludGVypXRvdWNooXgD\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=auxclick:t=cv;hKZidXR0b24BoWMIoXIAoXkC\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=contextmenu:t=cv;haFjBqFyAKdwb2ludGVypW1vdXNloXgAoXkA\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=click:t=b;gadwb2ludGVypW1vdXNl\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=dragstart:t=cv;haFjAaFyAKF4A6F5Aadwb2ludGVypW1vdXNl\u001b\\"
+   ],
+   "bodies": [
+    {
+     "area": {
+      "c": 0,
+      "r": 0,
+      "w": 10,
+      "h": 1
+     },
+     "pointer": "mouse",
+     "x": 5,
+     "y": 1
+    },
+    {
+     "pointer": "touch",
+     "x": 3
+    },
+    {
+     "button": 1,
+     "c": 8,
+     "r": 0,
+     "y": 2
+    },
+    {
+     "c": 6,
+     "r": 0,
+     "pointer": "mouse",
+     "x": 0,
+     "y": 0
+    },
+    {
+     "pointer": "mouse"
+    },
+    {
+     "c": 1,
+     "r": 0,
+     "x": 3,
+     "y": 1,
+     "pointer": "mouse"
+    }
+   ],
+   "results": [
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "click",
+      "t": "cv"
+     },
+     "event": {
+      "kind": "click",
+      "step": {
+       "x": 5,
+       "y": 1
+      },
+      "area": {
+       "c": 0,
+       "r": 0,
+       "w": 10,
+       "h": 1
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "press",
+      "t": "cv"
+     },
+     "event": {
+      "kind": "press",
+      "step": {
+       "x": 3,
+       "y": null
+      },
+      "pointer": "touch"
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "auxclick",
+      "t": "cv"
+     },
+     "event": {
+      "kind": "auxclick",
+      "step": {
+       "x": null,
+       "y": 2
+      },
+      "button": 1,
+      "c": 8,
+      "r": 0
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "contextmenu",
+      "t": "cv"
+     },
+     "event": {
+      "kind": "contextmenu",
+      "step": {
+       "x": 0,
+       "y": 0
+      },
+      "c": 6,
+      "r": 0
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "click",
+      "t": "b"
+     },
+     "event": {
+      "kind": "click",
+      "step": null
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "dragstart",
+      "t": "cv"
+     },
+     "event": {
+      "kind": "dragstart",
+      "step": null,
+      "drag": {
+       "c": 1,
+       "r": 0,
+       "x": 3,
+       "y": 1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "a precise drag carries its points, each [x, y, ms] of ints in any of msgpack's forms, oldest first, and none where the detail has none (SPEC \u00a79.1, \u00a73.3)",
+   "seqs": [
+    "\u001b]7279;a=ev:s=g:e=drag:t=br;haFjAqFyAKF4AaF5AaNwdHOSkwABAJMBARA=\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=drag:t=br;haFjCaFyAKF4zQEsoXnND6CjcHRzkpPMyM0Pn8z/k80BLM0PoM4AARFw\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=dragend:t=br;hKFjzAOhcgCheNEAAqNwdHORkwLNAADOAAAAIQ==\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=drag:t=a;gqFjBKFyAA==\u001b\\"
+   ],
+   "bodies": [
+    {
+     "c": 2,
+     "r": 0,
+     "x": 1,
+     "y": 1,
+     "pts": [
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       1,
+       1,
+       16
+      ]
+     ]
+    },
+    {
+     "c": 9,
+     "r": 0,
+     "x": 300,
+     "y": 4000,
+     "pts": [
+      [
+       200,
+       3999,
+       255
+      ],
+      [
+       300,
+       4000,
+       70000
+      ]
+     ]
+    },
+    {
+     "hex": "84a163cc03a17200a178d10002a3707473919302cd0000ce00000021"
+    },
+    {
+     "c": 4,
+     "r": 0
+    }
+   ],
+   "results": [
+    "complete",
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "drag",
+      "t": "br"
+     },
+     "event": {
+      "kind": "drag",
+      "drag": {
+       "c": 2,
+       "r": 0,
+       "x": 1,
+       "y": 1,
+       "points": [
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         1,
+         1,
+         16
+        ]
+       ],
+       "pressure": null
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "drag",
+      "t": "br"
+     },
+     "event": {
+      "kind": "drag",
+      "drag": {
+       "c": 9,
+       "r": 0,
+       "x": 300,
+       "y": 4000,
+       "points": [
+        [
+         200,
+         3999,
+         255
+        ],
+        [
+         300,
+         4000,
+         70000
+        ]
+       ]
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "dragend",
+      "t": "br"
+     },
+     "event": {
+      "kind": "dragend",
+      "drag": {
+       "c": 3,
+       "r": 0,
+       "x": 2,
+       "y": null,
+       "points": [
+        [
+         2,
+         0,
+         33
+        ]
+       ],
+       "pressure": null
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "drag",
+      "t": "a"
+     },
+     "event": {
+      "kind": "drag",
+      "drag": {
+       "c": 4,
+       "r": 0,
+       "points": null,
+       "pressure": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "a pen's precise drag carries its pressure as floats of 32 or 64 bits, one for each point; an int there, or a point that is not three ints, does not decode, and the event carries no drag (SPEC \u00a73.3, \u00a79.1)",
+   "seqs": [
+    "\u001b]7279;a=ev:s=g:e=drag:t=br;hqFjAqFyAKF4AaF5AaNwdHOSkwABAJMBAQiocHJlc3N1cmWSyz/gAAAAAAAAyz/oAAAAAAAA\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=drag:t=br;hKFjAqFyAKNwdHORkwEBCKhwcmVzc3VyZZHKPoAAAA==\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=drag:t=br;hKFjAqFyAKNwdHORkwEBCKhwcmVzc3VyZZEB\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=drag:t=br;g6FjAqFyAKNwdHORkgEB\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=drag:t=br;g6FjAqFyAKNwdHORkwEBy0AgAAAAAAAA\u001b\\"
+   ],
+   "bodies": [
+    {
+     "c": 2,
+     "r": 0,
+     "x": 1,
+     "y": 1,
+     "pts": [
+      [
+       0,
+       1,
+       0
+      ],
+      [
+       1,
+       1,
+       8
+      ]
+     ],
+     "pressure": [
+      0.5,
+      0.75
+     ]
+    },
+    {
+     "hex": "84a16302a17200a37074739193010108a8707265737375726591ca3e800000"
+    },
+    {
+     "c": 2,
+     "r": 0,
+     "pts": [
+      [
+       1,
+       1,
+       8
+      ]
+     ],
+     "pressure": [
+      1
+     ]
+    },
+    {
+     "c": 2,
+     "r": 0,
+     "pts": [
+      [
+       1,
+       1
+      ]
+     ]
+    },
+    {
+     "c": 2,
+     "r": 0,
+     "pts": [
+      [
+       1,
+       1,
+       8.0
+      ]
+     ]
+    }
+   ],
+   "results": [
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "drag",
+      "t": "br"
+     },
+     "event": {
+      "kind": "drag",
+      "drag": {
+       "c": 2,
+       "r": 0,
+       "points": [
+        [
+         0,
+         1,
+         0
+        ],
+        [
+         1,
+         1,
+         8
+        ]
+       ],
+       "pressure": [
+        0.5,
+        0.75
+       ]
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "drag",
+      "t": "br"
+     },
+     "event": {
+      "kind": "drag",
+      "drag": {
+       "c": 2,
+       "r": 0,
+       "points": [
+        [
+         1,
+         1,
+         8
+        ]
+       ],
+       "pressure": [
+        0.25
+       ]
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "drag",
+      "t": "br"
+     },
+     "event": {
+      "kind": "drag",
+      "drag": null
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "drag",
+      "t": "br"
+     },
+     "event": {
+      "kind": "drag",
+      "drag": null
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "drag",
+      "t": "br"
+     },
+     "event": {
+      "kind": "drag",
+      "drag": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "a command carries times, the key presses a held key's repeats merged stand for, 1 where the detail has none; times of another type does not decode (SPEC \u00a710.6)",
+   "seqs": [
+    "\u001b]7279;a=ev:e=command;g6RuYW1lpHVuZG+ja2V5pmN0cmwreqV0aW1lcwM=\u001b\\",
+    "\u001b]7279;a=ev:e=command;gqRuYW1lpHVuZG+ja2V5pmN0cmwreg==\u001b\\",
+    "\u001b]7279;a=ev:e=command;g6RuYW1lpHVuZG+ja2V5pmN0cmwreqV0aW1lc8tAAAAAAAAAAA==\u001b\\"
+   ],
+   "bodies": [
+    {
+     "name": "undo",
+     "key": "ctrl+z",
+     "times": 3
+    },
+    {
+     "name": "undo",
+     "key": "ctrl+z"
+    },
+    {
+     "name": "undo",
+     "key": "ctrl+z",
+     "times": 2.0
+    }
+   ],
+   "results": [
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "e": "command"
+     },
+     "event": {
+      "kind": "command",
+      "command": {
+       "name": "undo",
+       "key": "ctrl+z",
+       "times": 3
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "e": "command"
+     },
+     "event": {
+      "kind": "command",
+      "command": {
+       "name": "undo",
+       "times": 1
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "e": "command"
+     },
+     "event": {
+      "kind": "command",
+      "command": null
+     }
+    }
+   ]
   }
  ],
  "scan": [
@@ -39177,6 +43264,47 @@
     },
     {
      "at": 20,
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTE=\u001b\\",
+     "body": {
+      "v": "0.11"
+     },
+     "took": true,
+     "state": "native",
+     "decided": true,
+     "done": false,
+     "deadline": 320
+    },
+    {
+     "at": 25,
+     "da1": true,
+     "took": true,
+     "state": "native",
+     "done": true,
+     "deadline": null
+    },
+    {
+     "at": 30,
+     "da1": true,
+     "took": false
+    }
+   ],
+   "caps": {
+    "v": "0.11"
+   }
+  },
+  {
+   "name": "a host of 0.10: its reply names a version the program listed, so it is a host (SPEC \u00a74)",
+   "steps": [
+    {
+     "at": 0,
+     "start": true,
+     "state": "detecting",
+     "decided": false,
+     "done": false,
+     "deadline": 1500
+    },
+    {
+     "at": 20,
      "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
      "body": {
       "v": "0.10"
@@ -39203,47 +43331,6 @@
    ],
    "caps": {
     "v": "0.10"
-   }
-  },
-  {
-   "name": "a host of 0.9: its reply names a version the program listed, so it is a host (SPEC \u00a74)",
-   "steps": [
-    {
-     "at": 0,
-     "start": true,
-     "state": "detecting",
-     "decided": false,
-     "done": false,
-     "deadline": 1500
-    },
-    {
-     "at": 20,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
-     "body": {
-      "v": "0.9"
-     },
-     "took": true,
-     "state": "native",
-     "decided": true,
-     "done": false,
-     "deadline": 320
-    },
-    {
-     "at": 25,
-     "da1": true,
-     "took": true,
-     "state": "native",
-     "done": true,
-     "deadline": null
-    },
-    {
-     "at": 30,
-     "da1": true,
-     "took": false
-    }
-   ],
-   "caps": {
-    "v": "0.9"
    }
   },
   {
@@ -39292,9 +43379,9 @@
     },
     {
      "at": 40,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTE=\u001b\\",
      "body": {
-      "v": "0.10"
+      "v": "0.11"
      },
      "took": true,
      "state": "native",
@@ -39339,9 +43426,9 @@
     },
     {
      "at": 10,
-     "osc": "\u001b]7279;a=ok:n=2:re=q;gaF2pDAuMTA=\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=2:re=q;gaF2pDAuMTE=\u001b\\",
      "body": {
-      "v": "0.10"
+      "v": "0.11"
      },
      "took": false,
      "state": "detecting"
@@ -39580,6 +43667,16 @@
      "done": true
     },
     {
+     "at": 60005,
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuOQ==\u001b\\",
+     "body": {
+      "v": "0.9"
+     },
+     "took": true,
+     "state": "text",
+     "done": true
+    },
+    {
      "at": 60010,
      "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2ozAuMQ==\u001b\\",
      "body": {
@@ -39591,9 +43688,9 @@
     },
     {
      "at": 60020,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTE=\u001b\\",
      "body": {
-      "v": "0.10"
+      "v": "0.11"
      },
      "took": true,
      "state": "native",
@@ -39603,7 +43700,7 @@
     }
    ],
    "caps": {
-    "v": "0.10"
+    "v": "0.11"
    }
   },
   {
@@ -39615,9 +43712,9 @@
     },
     {
      "at": 100,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTE=\u001b\\",
      "body": {
-      "v": "0.10"
+      "v": "0.11"
      },
      "took": true,
      "state": "native",
@@ -39646,9 +43743,9 @@
     },
     {
      "at": 1400,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTE=\u001b\\",
      "body": {
-      "v": "0.10"
+      "v": "0.11"
      },
      "took": true,
      "deadline": 1500
@@ -39674,9 +43771,9 @@
     },
     {
      "at": 200,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTE=\u001b\\",
      "body": {
-      "v": "0.10"
+      "v": "0.11"
      },
      "took": true,
      "state": "text",
@@ -39710,9 +43807,9 @@
     },
     {
      "at": 60000,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTE=\u001b\\",
      "body": {
-      "v": "0.10"
+      "v": "0.11"
      },
      "took": true,
      "state": "native",
@@ -39722,9 +43819,9 @@
     },
     {
      "at": 60010,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTE=\u001b\\",
      "body": {
-      "v": "0.10"
+      "v": "0.11"
      },
      "took": true,
      "state": "native",
@@ -39732,7 +43829,7 @@
     }
    ],
    "caps": {
-    "v": "0.10"
+    "v": "0.11"
    }
   },
   {
@@ -39783,9 +43880,9 @@
     },
     {
      "at": 10,
-     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTA=\u001b\\",
+     "osc": "\u001b]7279;a=ok:n=1:re=q;gaF2pDAuMTE=\u001b\\",
      "body": {
-      "v": "0.10"
+      "v": "0.11"
      },
      "took": true
     },
@@ -43103,6 +47200,550 @@
    ],
    "requires": [
     "graphemes"
+   ]
+  }
+ ],
+ "pace": [
+  {
+   "name": "Read counts each event under its surface, and one with none under the terminal's stream; Stamp puts a command's surface's count on it as ack, the stream's on one that names none, and 0 for a surface none of whose events were read (SDK.md \u00a74.9)",
+   "ops": [
+    {
+     "read": [
+      "\u001b]7279;a=ev:s=x:e=dragstart:t=a;\u001b\\",
+      "\u001b]7279;a=ev:s=x:e=drag;\u001b\\",
+      "\u001b]7279;a=ev:s=x:e=dragend;\u001b\\",
+      "\u001b]7279;a=ev:s=y:e=focus;\u001b\\",
+      "\u001b]7279;a=ev:e=command;\u001b\\",
+      "\u001b]7279;a=ev:e=caps;\u001b\\"
+     ]
+    },
+    {
+     "stamp": "\u001b]7279;a=ready:s=x:q=2;\u001b\\\u001b]7279;a=focus:s=y:q=2;\u001b\\\u001b]7279;a=hide:s=z:q=2;\u001b\\\u001b]7279;a=ready:q=2;\u001b\\\u001b]7279;a=edit:take=copy:q=2;\u001b\\\u001b]7279;a=hit:s=x:c=1:r=0;\u001b\\\u001b]7279;a=menu:show=0:q=2;\u001b\\",
+     "out": [
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "s": "x",
+         "q": "2",
+         "ack": "3"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "focus",
+         "s": "y",
+         "q": "2",
+         "ack": "1"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "hide",
+         "s": "z",
+         "q": "2",
+         "ack": "0"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "q": "2",
+         "ack": "2"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "edit",
+         "take": "copy",
+         "q": "2",
+         "ack": "2"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "hit",
+         "s": "x",
+         "c": "1",
+         "r": "0",
+         "ack": "3"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "menu",
+         "show": "0",
+         "q": "2",
+         "ack": "2"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "read": [
+      "\u001b]7279;a=ev:s=x:e=drag;\u001b\\"
+     ]
+    },
+    {
+     "stamp": "\u001b]7279;a=ready:s=x:q=2;\u001b\\",
+     "out": [
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "s": "x",
+         "q": "2",
+         "ack": "4"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a query is not stamped, nor is a command that has an ack already; the bytes around commands pass as they are (SDK.md \u00a74.9)",
+   "ops": [
+    {
+     "read": [
+      "\u001b]7279;a=ev:s=x:e=dragstart:t=a;\u001b\\",
+      "\u001b]7279;a=ev:s=x:e=drag;\u001b\\",
+      "\u001b]7279;a=ev:s=x:e=dragend;\u001b\\",
+      "\u001b]7279;a=ev:e=command;\u001b\\"
+     ]
+    },
+    {
+     "stamp": "\u001b]7279;a=q:n=1:v=0.10,0.11;\u001b\\\u001b[c\u001b]7279;a=q:q=2;\u001b\\",
+     "out": [
+      {
+       "cmd": {
+        "control": {
+         "a": "q",
+         "n": "1",
+         "v": "0.10,0.11"
+        }
+       }
+      },
+      {
+       "raw": "\u001b[c"
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "q",
+         "q": "2"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "stamp": "\u001b]7279;a=ready:s=x:q=2:ack=1;\u001b\\\u001b]7279;a=ready:ack=0;\u001b\\",
+     "out": [
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "s": "x",
+         "q": "2",
+         "ack": "1"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "ack": "0"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "stamp": "hi\r\n\u001b[?2026h\u001b7\u001b[3;5H\u001b]7279;a=place:s=x:c=40:r=auto:C=1;\u001b\\\u001b8\u001b[?2026l",
+     "out": [
+      {
+       "raw": "hi\r\n\u001b[?2026h\u001b7\u001b[3;5H"
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "place",
+         "s": "x",
+         "c": "40",
+         "r": "auto",
+         "C": "1",
+         "ack": "3"
+        }
+       }
+      },
+      {
+       "raw": "\u001b8\u001b[?2026l"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Stamp puts ack after every other key, on a chunked command's first chunk and before o (SDK.md \u00a74.9)",
+   "ops": [
+    {
+     "read": [
+      "\u001b]7279;a=ev:s=x:e=dragstart:t=a;\u001b\\",
+      "\u001b]7279;a=ev:s=x:e=drag;\u001b\\",
+      "\u001b]7279;a=ev:s=x:e=dragend;\u001b\\"
+     ]
+    },
+    {
+     "stamp": "\u001b]7279;a=delta:s=x:n=4:q=1;gaNvcHOQ\u001b\\",
+     "out": [
+      {
+       "cmd": {
+        "control": {
+         "a": "delta",
+         "s": "x",
+         "n": "4",
+         "q": "1",
+         "ack": "3"
+        },
+        "body": {
+         "ops": []
+        },
+        "payload_b64": "gaNvcHOQ"
+       }
+      }
+     ]
+    },
+    {
+     "stamp": "\u001b]7279;a=doc:s=x:m=1;PHA+MDAwMCAwMDAxIDAwMDIgMDAwMyAwMDA0IDAwMDUgMDAwNiAwMDA3IDAwMDggMDAwOSAwMDEwIDAwMTEgMDAxMiAwMDEzIDAwMTQgMDAxNSAwMDE2IDAwMTcgMDAxOCAwMDE5IDAwMjAgMDAyMSAwMDIyIDAwMjMgMDAyNCAwMDI1IDAwMjYgMDAyNyAwMDI4IDAwMjkgMDAzMCAwMDMxIDAwMzIgMDAzMyAwMDM0IDAwMzUgMDAzNiAwMDM3IDAwMzggMDAzOSAwMDQwIDAwNDEgMDA0MiAwMDQzIDAwNDQgMDA0NSAwMDQ2IDAwNDcgMDA0OCAwMDQ5IDAwNTAgMDA1MSAwMDUyIDAwNTMgMDA1NCAwMDU1IDAwNTYgMDA1NyAwMDU4IDAwNTkgMDA2MCAwMDYxIDAwNjIgMDA2MyAwMDY0IDAwNjUgMDA2NiAwMDY3IDAwNjggMDA2OSAwMDcwIDAwNzEgMDA3MiAwMDczIDAwNzQgMDA3NSAwMDc2IDAwNzcgMDA3OCAwMDc5IDAwODAgMDA4MSAwMDgyIDAwODMgMDA4NCAwMDg1IDAwODYgMDA4NyAwMDg4IDAwODkgMDA5MCAwMDkxIDAwOTIgMDA5MyAwMDk0IDAwOTUgMDA5NiAwMDk3IDAwOTggMDA5OSAwMTAwIDAxMDEgMDEwMiAwMTAzIDAxMDQgMDEwNSAwMTA2IDAxMDcgMDEwOCAwMTA5IDAxMTAgMDExMSAwMTEyIDAxMTMgMDExNCAwMTE1IDAxMTYgMDExNyAwMTE4IDAxMTkgMDEyMCAwMTIxIDAxMjIgMDEyMyAwMTI0IDAxMjUgMDEyNiAwMTI3IDAxMjggMDEyOSAwMTMwIDAxMzEgMDEzMiAwMTMzIDAxMzQgMDEzNSAwMTM2IDAxMzcgMDEzOCAwMTM5IDAxNDAgMDE0MSAwMTQyIDAxNDMgMDE0NCAwMTQ1IDAxNDYgMDE0NyAwMTQ4IDAxNDkgMDE1MCAwMTUxIDAxNTIgMDE1MyAwMTU0IDAxNTUgMDE1NiAwMTU3IDAxNTggMDE1OSAwMTYwIDAxNjEgMDE2MiAwMTYzIDAxNjQgMDE2NSAwMTY2IDAxNjcgMDE2OCAwMTY5IDAxNzAgMDE3MSAwMTcyIDAxNzMgMDE3NCAwMTc1IDAxNzYgMDE3NyAwMTc4IDAxNzkgMDE4MCAwMTgxIDAxODIgMDE4MyAwMTg0IDAxODUgMDE4NiAwMTg3IDAxODggMDE4OSAwMTkwIDAxOTEgMDE5MiAwMTkzIDAxOTQgMDE5NSAwMTk2IDAxOTcgMDE5OCAwMTk5IDAyMDAgMDIwMSAwMjAyIDAyMDMgMDIwNCAwMjA1IDAyMDYgMDIwNyAwMjA4IDAyMDkgMDIxMCAwMjExIDAyMTIgMDIxMyAwMjE0IDAyMTUgMDIxNiAwMjE3IDAyMTggMDIxOSAwMjIwIDAyMjEgMDIyMiAwMjIzIDAyMjQgMDIyNSAwMjI2IDAyMjcgMDIyOCAwMjI5IDAyMzAgMDIzMSAwMjMyIDAyMzMgMDIzNCAwMjM1IDAyMzYgMDIzNyAwMjM4IDAyMzkgMDI0MCAwMjQxIDAyNDIgMDI0MyAwMjQ0IDAyNDUgMDI0NiAwMjQ3IDAyNDggMDI0OSAwMjUwIDAyNTEgMDI1MiAwMjUzIDAyNTQgMDI1NSAwMjU2IDAyNTcgMDI1OCAwMjU5IDAyNjAgMDI2MSAwMjYyIDAyNjMgMDI2NCAwMjY1IDAyNjYgMDI2NyAwMjY4IDAyNjkgMDI3MCAwMjcxIDAyNzIgMDI3MyAwMjc0IDAyNzUgMDI3NiAwMjc3IDAyNzggMDI3OSAwMjgwIDAyODEgMDI4MiAwMjgzIDAyODQgMDI4NSAwMjg2IDAyODcgMDI4OCAwMjg5IDAyOTAgMDI5MSAwMjkyIDAyOTMgMDI5NCAwMjk1IDAyOTYgMDI5NyAwMjk4IDAyOTkgMDMwMCAwMzAxIDAzMDIgMDMwMyAwMzA0IDAzMDUgMDMwNiAwMzA3IDAzMDggMDMwOSAwMzEwIDAzMTEgMDMxMiAwMzEzIDAzMTQgMDMxNSAwMzE2IDAzMTcgMDMxOCAwMzE5IDAzMjAgMDMyMSAwMzIyIDAzMjMgMDMyNCAwMzI1IDAzMjYgMDMyNyAwMzI4IDAzMjkgMDMzMCAwMzMxIDAzMzIgMDMzMyAwMzM0IDAzMzUgMDMzNiAwMzM3IDAzMzggMDMzOSAwMzQwIDAzNDEgMDM0MiAwMzQzIDAzNDQgMDM0NSAwMzQ2IDAzNDcgMDM0OCAwMzQ5IDAzNTAgMDM1MSAwMzUyIDAzNTMgMDM1NCAwMzU1IDAzNTYgMDM1NyAwMzU4IDAzNTkgMDM2MCAwMzYxIDAzNjIgMDM2MyAwMzY0IDAzNjUgMDM2NiAwMzY3IDAzNjggMDM2OSAwMzcwIDAzNzEgMDM3MiAwMzczIDAzNzQgMDM3NSAwMzc2IDAzNzcgMDM3OCAwMzc5IDAzODAgMDM4MSAwMzgyIDAzODMgMDM4NCAwMzg1IDAzODYgMDM4NyAwMzg4IDAzODkgMDM5MCAwMzkxIDAzOTIgMDM5MyAwMzk0IDAzOTUgMDM5NiAwMzk3IDAzOTggMDM5OSAwNDAwIDA0MDEgMDQwMiAwNDAzIDA0MDQgMDQwNSAwNDA2IDA0MDcgMDQwOCAwNDA5IDA0MTAgMDQxMSAwNDEyIDA0MTMgMDQxNCAwNDE1IDA0MTYgMDQxNyAwNDE4IDA0MTkgMDQyMCAwNDIxIDA0MjIgMDQyMyAwNDI0IDA0MjUgMDQyNiAwNDI3IDA0MjggMDQyOSAwNDMwIDA0MzEgMDQzMiAwNDMzIDA0MzQgMDQzNSAwNDM2IDA0MzcgMDQzOCAwNDM5IDA0NDAgMDQ0MSAwNDQyIDA0NDMgMDQ0NCAwNDQ1IDA0NDYgMDQ0NyAwNDQ4IDA0NDkgMDQ1MCAwNDUxIDA0NTIgMDQ1MyAwNDU0IDA0NTUgMDQ1NiAwNDU3IDA0NTggMDQ1OSAwNDYwIDA0NjEgMDQ2MiAwNDYzIDA0NjQgMDQ2NSAwNDY2IDA0NjcgMDQ2OCAwNDY5IDA0NzAgMDQ3MSAwNDcyIDA0NzMgMDQ3NCAwNDc1IDA0NzYgMDQ3NyAwNDc4IDA0NzkgMDQ4MCAwNDgxIDA0ODIgMDQ4MyAwNDg0IDA0ODUgMDQ4NiAwNDg3IDA0ODggMDQ4OSAwNDkwIDA0OTEgMDQ5MiAwNDkzIDA0OTQgMDQ5NSAwNDk2IDA0OTcgMDQ5OCAwNDk5IDA1MDAgMDUwMSAwNTAyIDA1MDMgMDUwNCAwNTA1IDA1MDYgMDUwNyAwNTA4IDA1MDkgMDUxMCAwNTExIDA1MTIgMDUxMyAwNTE0IDA1MTUgMDUxNiAwNTE3IDA1MTggMDUxOSAwNTIwIDA1MjEgMDUyMiAwNTIzIDA1MjQgMDUyNSAwNTI2IDA1MjcgMDUyOCAwNTI5IDA1MzAgMDUzMSAwNTMyIDA1MzMgMDUzNCAwNTM1IDA1MzYgMDUzNyAwNTM4IDA1MzkgMDU0MCAwNTQxIDA1NDIgMDU0MyAwNTQ0IDA1NDUgMDU0NiAwNTQ3IDA1NDggMDU0OSAwNTUwIDA1NTEgMDU1MiAwNTUzIDA1NTQgMDU1NSAwNTU2IDA1NTcgMDU1OCAwNTU5IDA1NjAgMDU2MSAwNTYyIDA1NjMgMDU2NCAwNTY1IDA1NjYgMDU2NyAwNTY4IDA1NjkgMDU3MCAwNTcxIDA1NzIgMDU3MyAwNTc0IDA1NzUgMDU3NiAwNTc3IDA1NzggMDU3OSAwNTgwIDA1ODEgMDU4MiAwNTgzIDA1ODQgMDU4NSAwNTg2IDA1ODcgMDU4OCAwNTg5IDA1OTAgMDU5MSAwNTkyIDA1OTMgMDU5NCAwNTk1IDA1OTYgMDU5NyAwNTk4IDA1OTkgMDYwMCAwNjAxIDA2MDIgMDYwMyAwNjA0IDA2MDUgMDYwNiAwNjA3IDA2MDggMDYwOSAwNjEwIDA2MTEgMDYxMiAwNjEz\u001b\\\u001b]7279;m=0;IDA2MTQgMDYxNSAwNjE2IDA2MTcgMDYxOCAwNjE5IDA2MjAgMDYyMSAwNjIyIDA2MjMgMDYyNCAwNjI1IDA2MjYgMDYyNyAwNjI4IDA2MjkgMDYzMCAwNjMxIDA2MzIgMDYzMyAwNjM0IDA2MzUgMDYzNiAwNjM3IDA2MzggMDYzOSAwNjQwIDA2NDEgMDY0MiAwNjQzIDA2NDQgMDY0NSAwNjQ2IDA2NDcgMDY0OCAwNjQ5IDA2NTAgMDY1MSAwNjUyIDA2NTMgMDY1NCAwNjU1IDA2NTYgMDY1NyAwNjU4IDA2NTkgMDY2MCAwNjYxIDA2NjIgMDY2MyAwNjY0IDA2NjUgMDY2NiAwNjY3IDA2NjggMDY2OSAwNjcwIDA2NzEgMDY3MiAwNjczIDA2NzQgMDY3NSAwNjc2IDA2NzcgMDY3OCAwNjc5IDA2ODAgMDY4MSAwNjgyIDA2ODMgMDY4NCAwNjg1IDA2ODYgMDY4NyAwNjg4IDA2ODkgMDY5MCAwNjkxIDA2OTIgMDY5MyAwNjk0IDA2OTUgMDY5NiAwNjk3IDA2OTggMDY5OSAwNzAwIDA3MDEgMDcwMiAwNzAzIDA3MDQgMDcwNSAwNzA2IDA3MDcgMDcwOCAwNzA5IDA3MTAgMDcxMSAwNzEyIDA3MTMgMDcxNCAwNzE1IDA3MTYgMDcxNyAwNzE4IDA3MTkgMDcyMCAwNzIxIDA3MjIgMDcyMyAwNzI0IDA3MjUgMDcyNiAwNzI3IDA3MjggMDcyOSAwNzMwIDA3MzEgMDczMiAwNzMzIDA3MzQgMDczNSAwNzM2IDA3MzcgMDczOCAwNzM5IDA3NDAgMDc0MSAwNzQyIDA3NDMgMDc0NCAwNzQ1IDA3NDYgMDc0NyAwNzQ4IDA3NDkgMDc1MCAwNzUxIDA3NTIgMDc1MyAwNzU0IDA3NTUgMDc1NiAwNzU3IDA3NTggMDc1OSAwNzYwIDA3NjEgMDc2MiAwNzYzIDA3NjQgMDc2NSAwNzY2IDA3NjcgMDc2OCAwNzY5IDA3NzAgMDc3MSAwNzcyIDA3NzMgMDc3NCAwNzc1IDA3NzYgMDc3NyAwNzc4IDA3NzkgMDc4MCAwNzgxIDA3ODIgMDc4MyAwNzg0IDA3ODUgMDc4NiAwNzg3IDA3ODggMDc4OSAwNzkwIDA3OTEgMDc5MiAwNzkzIDA3OTQgMDc5NSAwNzk2IDA3OTcgMDc5OCAwNzk5IDwvcD4=\u001b\\",
+     "out": [
+      {
+       "cmd": {
+        "control": {
+         "a": "doc",
+         "s": "x",
+         "ack": "3"
+        },
+        "payload": "<p>0000 0001 0002 0003 0004 0005 0006 0007 0008 0009 0010 0011 0012 0013 0014 0015 0016 0017 0018 0019 0020 0021 0022 0023 0024 0025 0026 0027 0028 0029 0030 0031 0032 0033 0034 0035 0036 0037 0038 0039 0040 0041 0042 0043 0044 0045 0046 0047 0048 0049 0050 0051 0052 0053 0054 0055 0056 0057 0058 0059 0060 0061 0062 0063 0064 0065 0066 0067 0068 0069 0070 0071 0072 0073 0074 0075 0076 0077 0078 0079 0080 0081 0082 0083 0084 0085 0086 0087 0088 0089 0090 0091 0092 0093 0094 0095 0096 0097 0098 0099 0100 0101 0102 0103 0104 0105 0106 0107 0108 0109 0110 0111 0112 0113 0114 0115 0116 0117 0118 0119 0120 0121 0122 0123 0124 0125 0126 0127 0128 0129 0130 0131 0132 0133 0134 0135 0136 0137 0138 0139 0140 0141 0142 0143 0144 0145 0146 0147 0148 0149 0150 0151 0152 0153 0154 0155 0156 0157 0158 0159 0160 0161 0162 0163 0164 0165 0166 0167 0168 0169 0170 0171 0172 0173 0174 0175 0176 0177 0178 0179 0180 0181 0182 0183 0184 0185 0186 0187 0188 0189 0190 0191 0192 0193 0194 0195 0196 0197 0198 0199 0200 0201 0202 0203 0204 0205 0206 0207 0208 0209 0210 0211 0212 0213 0214 0215 0216 0217 0218 0219 0220 0221 0222 0223 0224 0225 0226 0227 0228 0229 0230 0231 0232 0233 0234 0235 0236 0237 0238 0239 0240 0241 0242 0243 0244 0245 0246 0247 0248 0249 0250 0251 0252 0253 0254 0255 0256 0257 0258 0259 0260 0261 0262 0263 0264 0265 0266 0267 0268 0269 0270 0271 0272 0273 0274 0275 0276 0277 0278 0279 0280 0281 0282 0283 0284 0285 0286 0287 0288 0289 0290 0291 0292 0293 0294 0295 0296 0297 0298 0299 0300 0301 0302 0303 0304 0305 0306 0307 0308 0309 0310 0311 0312 0313 0314 0315 0316 0317 0318 0319 0320 0321 0322 0323 0324 0325 0326 0327 0328 0329 0330 0331 0332 0333 0334 0335 0336 0337 0338 0339 0340 0341 0342 0343 0344 0345 0346 0347 0348 0349 0350 0351 0352 0353 0354 0355 0356 0357 0358 0359 0360 0361 0362 0363 0364 0365 0366 0367 0368 0369 0370 0371 0372 0373 0374 0375 0376 0377 0378 0379 0380 0381 0382 0383 0384 0385 0386 0387 0388 0389 0390 0391 0392 0393 0394 0395 0396 0397 0398 0399 0400 0401 0402 0403 0404 0405 0406 0407 0408 0409 0410 0411 0412 0413 0414 0415 0416 0417 0418 0419 0420 0421 0422 0423 0424 0425 0426 0427 0428 0429 0430 0431 0432 0433 0434 0435 0436 0437 0438 0439 0440 0441 0442 0443 0444 0445 0446 0447 0448 0449 0450 0451 0452 0453 0454 0455 0456 0457 0458 0459 0460 0461 0462 0463 0464 0465 0466 0467 0468 0469 0470 0471 0472 0473 0474 0475 0476 0477 0478 0479 0480 0481 0482 0483 0484 0485 0486 0487 0488 0489 0490 0491 0492 0493 0494 0495 0496 0497 0498 0499 0500 0501 0502 0503 0504 0505 0506 0507 0508 0509 0510 0511 0512 0513 0514 0515 0516 0517 0518 0519 0520 0521 0522 0523 0524 0525 0526 0527 0528 0529 0530 0531 0532 0533 0534 0535 0536 0537 0538 0539 0540 0541 0542 0543 0544 0545 0546 0547 0548 0549 0550 0551 0552 0553 0554 0555 0556 0557 0558 0559 0560 0561 0562 0563 0564 0565 0566 0567 0568 0569 0570 0571 0572 0573 0574 0575 0576 0577 0578 0579 0580 0581 0582 0583 0584 0585 0586 0587 0588 0589 0590 0591 0592 0593 0594 0595 0596 0597 0598 0599 0600 0601 0602 0603 0604 0605 0606 0607 0608 0609 0610 0611 0612 0613 0614 0615 0616 0617 0618 0619 0620 0621 0622 0623 0624 0625 0626 0627 0628 0629 0630 0631 0632 0633 0634 0635 0636 0637 0638 0639 0640 0641 0642 0643 0644 0645 0646 0647 0648 0649 0650 0651 0652 0653 0654 0655 0656 0657 0658 0659 0660 0661 0662 0663 0664 0665 0666 0667 0668 0669 0670 0671 0672 0673 0674 0675 0676 0677 0678 0679 0680 0681 0682 0683 0684 0685 0686 0687 0688 0689 0690 0691 0692 0693 0694 0695 0696 0697 0698 0699 0700 0701 0702 0703 0704 0705 0706 0707 0708 0709 0710 0711 0712 0713 0714 0715 0716 0717 0718 0719 0720 0721 0722 0723 0724 0725 0726 0727 0728 0729 0730 0731 0732 0733 0734 0735 0736 0737 0738 0739 0740 0741 0742 0743 0744 0745 0746 0747 0748 0749 0750 0751 0752 0753 0754 0755 0756 0757 0758 0759 0760 0761 0762 0763 0764 0765 0766 0767 0768 0769 0770 0771 0772 0773 0774 0775 0776 0777 0778 0779 0780 0781 0782 0783 0784 0785 0786 0787 0788 0789 0790 0791 0792 0793 0794 0795 0796 0797 0798 0799 </p>"
+       }
+      }
+     ]
+    },
+    {
+     "stamp": "\u001b]7279;a=doc:s=x:o=z;eJyzKbBLTBqFoyEwGgKJOKCNfoEdAHAoMsM=\u001b\\",
+     "out": [
+      {
+       "cmd": {
+        "control": {
+         "a": "doc",
+         "s": "x",
+         "ack": "3"
+        },
+        "payload": "<p>abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab</p>"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "in a 0.10 session Stamp stamps nothing (SDK.md \u00a74.9)",
+   "v": "0.10",
+   "ops": [
+    {
+     "read": [
+      "\u001b]7279;a=ev:s=x:e=dragstart:t=a;\u001b\\",
+      "\u001b]7279;a=ev:s=x:e=drag;\u001b\\",
+      "\u001b]7279;a=ev:s=x:e=dragend;\u001b\\",
+      "\u001b]7279;a=ev:e=command;\u001b\\"
+     ]
+    },
+    {
+     "stamp": "\u001b]7279;a=ready:s=x:q=2;\u001b\\\u001b]7279;a=edit:take=copy:q=2;\u001b\\",
+     "out": [
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "s": "x",
+         "q": "2"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "edit",
+         "take": "copy",
+         "q": "2"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a surface's count starts at 0 at the Doc that creates it: a Del of it that Stamp sees go out, a DelAll, or a full reset forgets it, after it is stamped; a Del of a resource forgets no surface (SDK.md \u00a74.9)",
+   "ops": [
+    {
+     "read": [
+      "\u001b]7279;a=ev:s=x:e=dragstart:t=a;\u001b\\",
+      "\u001b]7279;a=ev:s=x:e=drag;\u001b\\",
+      "\u001b]7279;a=ev:s=x:e=dragend;\u001b\\",
+      "\u001b]7279;a=ev:s=y:e=focus;\u001b\\",
+      "\u001b]7279;a=ev:e=command;\u001b\\"
+     ]
+    },
+    {
+     "stamp": "\u001b]7279;a=del:s=x:q=2;\u001b\\\u001b]7279;a=doc:s=x;PHA+eDwvcD4=\u001b\\\u001b]7279;a=ready:s=y:q=2;\u001b\\",
+     "out": [
+      {
+       "cmd": {
+        "control": {
+         "a": "del",
+         "s": "x",
+         "q": "2",
+         "ack": "3"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "doc",
+         "s": "x",
+         "ack": "0"
+        },
+        "payload": "<p>x</p>"
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "s": "y",
+         "q": "2",
+         "ack": "1"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "read": [
+      "\u001b]7279;a=ev:s=x:e=click;\u001b\\"
+     ]
+    },
+    {
+     "stamp": "\u001b]7279;a=del:id=img:q=2;\u001b\\\u001b]7279;a=ready:s=x:q=2;\u001b\\",
+     "out": [
+      {
+       "cmd": {
+        "control": {
+         "a": "del",
+         "id": "img",
+         "q": "2",
+         "ack": "1"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "s": "x",
+         "q": "2",
+         "ack": "1"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "stamp": "\u001b]7279;a=del:q=2;\u001b\\\u001b]7279;a=ready:s=x:q=2;\u001b\\\u001b]7279;a=ready:s=y:q=2;\u001b\\\u001b]7279;a=ready:q=2;\u001b\\",
+     "out": [
+      {
+       "cmd": {
+        "control": {
+         "a": "del",
+         "q": "2",
+         "ack": "1"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "s": "x",
+         "q": "2",
+         "ack": "0"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "s": "y",
+         "q": "2",
+         "ack": "0"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "q": "2",
+         "ack": "1"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "read": [
+      "\u001b]7279;a=ev:s=x:e=click;\u001b\\",
+      "\u001b]7279;a=ev:s=x:e=click;\u001b\\"
+     ]
+    },
+    {
+     "stamp": "\u001bc\u001b]7279;a=ready:s=x:q=2;\u001b\\\u001b]7279;a=ready:q=2;\u001b\\",
+     "out": [
+      {
+       "raw": "\u001bc"
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "s": "x",
+         "q": "2",
+         "ack": "0"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "q": "2",
+         "ack": "1"
+        }
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Reset starts a surface's count again, for a document sent again after a loss, and ResetStream the stream's, at a new answer to the query; neither changes the others (SDK.md \u00a74.9)",
+   "ops": [
+    {
+     "read": [
+      "\u001b]7279;a=ev:s=x:e=dragstart:t=a;\u001b\\",
+      "\u001b]7279;a=ev:s=x:e=drag;\u001b\\",
+      "\u001b]7279;a=ev:s=x:e=dragend;\u001b\\",
+      "\u001b]7279;a=ev:s=y:e=focus;\u001b\\",
+      "\u001b]7279;a=ev:e=command;\u001b\\",
+      "\u001b]7279;a=ev:e=caps;\u001b\\"
+     ]
+    },
+    {
+     "reset": "x"
+    },
+    {
+     "stamp": "\u001b]7279;a=ready:s=x:q=2;\u001b\\\u001b]7279;a=ready:s=y:q=2;\u001b\\\u001b]7279;a=ready:q=2;\u001b\\",
+     "out": [
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "s": "x",
+         "q": "2",
+         "ack": "0"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "s": "y",
+         "q": "2",
+         "ack": "1"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "q": "2",
+         "ack": "2"
+        }
+       }
+      }
+     ]
+    },
+    {
+     "reset_stream": true
+    },
+    {
+     "read": [
+      "\u001b]7279;a=ev:s=x:e=click;\u001b\\"
+     ]
+    },
+    {
+     "stamp": "\u001b]7279;a=ready:s=x:q=2;\u001b\\\u001b]7279;a=ready:s=y:q=2;\u001b\\\u001b]7279;a=ready:q=2;\u001b\\",
+     "out": [
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "s": "x",
+         "q": "2",
+         "ack": "1"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "s": "y",
+         "q": "2",
+         "ack": "1"
+        }
+       }
+      },
+      {
+       "cmd": {
+        "control": {
+         "a": "ready",
+         "q": "2",
+         "ack": "0"
+        }
+       }
+      }
+     ]
+    }
    ]
   }
  ]

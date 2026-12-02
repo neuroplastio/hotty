@@ -38,8 +38,8 @@ OSC_NUMBER = NUMBER  # the name this client had first
 CHUNK = 4096
 MAX_SIZE = 1000
 MAX_NAME = 64
-VERSION = "0.10"
-VERSIONS = ("0.9", "0.10")  # every version this client speaks, which its query lists
+VERSION = "0.11"
+VERSIONS = ("0.10", "0.11")  # every version this client speaks, which its query lists
 COMPRESS_FROM = 256
 SCAN_MAX = 64 << 10
 
@@ -55,6 +55,7 @@ EVENT_FOCUS = "focus"
 EVENT_BLUR = "blur"
 EVENT_FIT = "fit"
 EVENT_HOVER = "hover"
+EVENT_MOVE = "move"
 EVENT_VIEW = "view"
 EVENT_DRAG_START = "dragstart"
 EVENT_DRAG = "drag"
@@ -202,23 +203,26 @@ def _set(pairs, k, v):
     pairs.append((k, str(v)))
 
 
-def _command(pairs, payload, default_q, n=None, q=None):
+def _command(pairs, payload, default_q, n=None, q=None, ack=None):
     """Reply options (SDK.md §3.4): `n` numbers the command and asks for its
     reply, `q` sets the quiet level, and a `q` given wins over the one `n`
     implies, whatever the order. `q` goes out only where the wire does not
     imply it (SPEC §3.5, SDK.md §3.4.2): it is left out where it would be
-    0 with `n`, or 1 without."""
+    0 with `n`, or 1 without. `ack`, the events the program is done with
+    (SPEC §9.10), goes out last."""
     if n is not None:
         _set(pairs, "n", n)
     level = q if q is not None else (REPLY_ALWAYS if n is not None else default_q)
     if level != (REPLY_ALWAYS if n is not None else REPLY_ON_ERROR):
         _set(pairs, "q", level)
+    if ack is not None:
+        _set(pairs, "ack", int(ack))
     return encode(pairs, payload)
 
 
 def query(n=1, late=False):
     """Asks whether the terminal is a host that speaks a version in
-    VERSIONS (0.9 and 0.10), fenced with DA1 (SPEC §4); with late, a late answer is welcome."""
+    VERSIONS (0.10 and 0.11), fenced with DA1 (SPEC §4); with late, a late answer is welcome."""
     pairs = [("a", "q"), ("n", n), ("v", ",".join(VERSIONS))]
     if late:
         pairs.append(("late", 1))
@@ -231,10 +235,25 @@ def withdraw_late():
     return encode([("a", "q"), ("q", NO_REPLY)])
 
 
-def edit(names, n=None, q=None):
+def edit(names, pace=False, n=None, q=None, ack=None):
     """Takes the edit commands named, comma-separated (SPEC §10.6); none
-    takes nothing."""
-    return _command([("a", "edit"), ("take", ",".join(names))], b"", NO_REPLY, n, q)
+    takes nothing. With pace, a held key's repeats are paced by the
+    program's answers (SPEC §9.10), and merged into one command with
+    times."""
+    pairs = [("a", "edit"), ("take", ",".join(names))]
+    if pace:
+        pairs.append(("pace", "1"))
+    return _command(pairs, b"", NO_REPLY, n, q, ack)
+
+
+def ready(surface="", n=None, q=None, ack=None):
+    """Answers a paced surface's events, or with no surface the terminal's
+    stream, and changes nothing (SPEC §9.10). `ack` is the count it
+    answers, which Acks keeps."""
+    pairs = [("a", "ready")]
+    if surface:
+        pairs.append(("s", surface))
+    return _command(pairs, b"", NO_REPLY, n, q, ack)
 
 
 @dataclass
@@ -322,7 +341,7 @@ SCROLL_VERTICAL = 1
 SCROLL_HORIZONTAL = 2
 
 
-def doc(surface, html, detached=False, scroll=0, n=None, q=None):
+def doc(surface, html, detached=False, scroll=0, n=None, q=None, ack=None):
     """Sends a surface's document (SPEC §5.1); `detached` creates it detached,
     and `scroll` lets it scroll along the axes it names, a bitmask of
     SCROLL_VERTICAL and SCROLL_HORIZONTAL (0: it does not scroll)."""
@@ -331,7 +350,7 @@ def doc(surface, html, detached=False, scroll=0, n=None, q=None):
         pairs.append(("d", "1"))
     if scroll:
         pairs.append(("scroll", str(scroll)))
-    return _command(pairs, html, REPLY_ON_ERROR, n, q)
+    return _command(pairs, html, REPLY_ON_ERROR, n, q, ack)
 
 
 @dataclass
@@ -347,12 +366,12 @@ class Window:
 @dataclass
 class Placement:
     """Where and how a surface is shown (SPEC §5.2). rows 0 is auto. `press`,
-    `fit` and `hover` belong to the surface and hold until sent again:
-    None leaves the key out, True sends 1 and False sends 0 (SDK.md §3.4.1).
-    `backdrop`, like `z`, is the placement's: True sends b=1, under the
-    cells, which a host without the feature ignores (SPEC §5.2). It comes
-    last, so a caller that gives the other fields by position keeps their
-    meaning."""
+    `fit`, `hover` and `pace` belong to the surface and hold until sent
+    again: None leaves the key out, True sends 1 and False sends 0 (SDK.md
+    §3.4.1). `backdrop`, like `z`, is the placement's: True sends b=1, under
+    the cells, which a host without the feature ignores (SPEC §5.2). It and
+    `pace` come last, so a caller that gives the other fields by position
+    keeps their meaning."""
 
     cols: int
     rows: int = 0
@@ -363,6 +382,7 @@ class Placement:
     hover: bool = None
     keep_cursor: bool = False
     backdrop: bool = False
+    pace: bool = None
 
     def control(self, surface):
         pairs = [("a", "place"), ("s", surface), ("c", str(self.cols)), ("r", str(self.rows) if self.rows > 0 else "auto")]
@@ -374,7 +394,7 @@ class Placement:
             pairs.append(("z", str(self.z)))
         if self.backdrop:
             pairs.append(("b", "1"))
-        for key, flag in (("p", self.press), ("f", self.fit), ("v", self.hover)):
+        for key, flag in (("p", self.press), ("f", self.fit), ("v", self.hover), ("pace", self.pace)):
             if flag is not None:
                 pairs.append((key, "1" if flag else "0"))
         if self.keep_cursor:
@@ -382,20 +402,20 @@ class Placement:
         return pairs
 
 
-def place(surface, placement, n=None, q=None):
+def place(surface, placement, n=None, q=None, ack=None):
     """Places a surface at the cursor (SPEC §5.2)."""
-    return _command(placement.control(surface), b"", REPLY_ON_ERROR, n, q)
+    return _command(placement.control(surface), b"", REPLY_ON_ERROR, n, q, ack)
 
 
-def place_at(surface, x, y, placement, n=None, q=None):
+def place_at(surface, x, y, placement, n=None, q=None, ack=None):
     """Places a surface with its top left at screen cell (x, y), from 0, and
     leaves the cursor where it was."""
     p = dataclasses.replace(placement, keep_cursor=True)
-    return f"\x1b7\x1b[{y + 1};{x + 1}H" + place(surface, p, n, q) + "\x1b8"
+    return f"\x1b7\x1b[{y + 1};{x + 1}H" + place(surface, p, n, q, ack) + "\x1b8"
 
 
-def hide(surface, n=None, q=None):
-    return _command([("a", "hide"), ("s", surface)], b"", NO_REPLY, n, q)
+def hide(surface, n=None, q=None, ack=None):
+    return _command([("a", "hide"), ("s", surface)], b"", NO_REPLY, n, q, ack)
 
 
 @dataclass
@@ -487,44 +507,44 @@ def scroll_op(target, action):
     return Op("scroll", target, "", action)
 
 
-def delta(surface, *ops, n=None, q=None):
+def delta(surface, *ops, n=None, q=None, ack=None):
     """Changes a surface's document with the ops given, applied in order and
     shown as one (SPEC §6.1). The body is one msgpack map, `{"ops": [...]}`;
     targets and values travel in it as they are, uncleaned (SDK.md §3.4.3)."""
     body = pack({"ops": [_op_map(o) for o in ops]})
-    return _command([("a", "delta"), ("s", surface)], body, NO_REPLY, n, q)
+    return _command([("a", "delta"), ("s", surface)], body, NO_REPLY, n, q, ack)
 
 
-def set_text(surface, target, text, n=None, q=None):
-    return delta(surface, Op("text", target, "", text), n=n, q=q)
+def set_text(surface, target, text, n=None, q=None, ack=None):
+    return delta(surface, Op("text", target, "", text), n=n, q=q, ack=ack)
 
 
-def set_var(surface, target, name, value, n=None, q=None):
-    return delta(surface, var(target, name, value), n=n, q=q)
+def set_var(surface, target, name, value, n=None, q=None, ack=None):
+    return delta(surface, var(target, name, value), n=n, q=q, ack=ack)
 
 
-def set_attr(surface, target, name, value, n=None, q=None):
-    return delta(surface, attr(target, name, value), n=n, q=q)
+def set_attr(surface, target, name, value, n=None, q=None, ack=None):
+    return delta(surface, attr(target, name, value), n=n, q=q, ack=ack)
 
 
-def remove_attr(surface, target, name, n=None, q=None):
-    return delta(surface, unattr(target, name), n=n, q=q)
+def remove_attr(surface, target, name, n=None, q=None, ack=None):
+    return delta(surface, unattr(target, name), n=n, q=q, ack=ack)
 
 
-def morph_to(surface, target, html, n=None, q=None):
-    return delta(surface, morph(target, html), n=n, q=q)
+def morph_to(surface, target, html, n=None, q=None, ack=None):
+    return delta(surface, morph(target, html), n=n, q=q, ack=ack)
 
 
-def reveal(surface, target, where="", n=None, q=None):
+def reveal(surface, target, where="", n=None, q=None, ack=None):
     """Scrolls the target into view (SPEC §6.1): where is "start" or "end",
     or empty for as little as brings it into view."""
-    return delta(surface, reveal_op(target, where), n=n, q=q)
+    return delta(surface, reveal_op(target, where), n=n, q=q, ack=ack)
 
 
-def scroll(surface, target, action, n=None, q=None):
+def scroll(surface, target, action, n=None, q=None, ack=None):
     """Scrolls a surface as a key bound to the scroll action would, from the
     target outward (empty: the root); a count is as many ops (SPEC §6.1)."""
-    return delta(surface, scroll_op(target, action), n=n, q=q)
+    return delta(surface, scroll_op(target, action), n=n, q=q, ack=ack)
 
 
 def res(id, mime, data, n=None, q=None):
@@ -536,31 +556,31 @@ def del_res(id, n=None, q=None):
     return _command([("a", "del"), ("id", id)], b"", NO_REPLY, n, q)
 
 
-def delete(surface, n=None, q=None):
+def delete(surface, n=None, q=None, ack=None):
     """`del` (a keyword in Python): deletes a surface."""
-    return _command([("a", "del"), ("s", surface)], b"", NO_REPLY, n, q)
+    return _command([("a", "del"), ("s", surface)], b"", NO_REPLY, n, q, ack)
 
 
 def del_all(n=None, q=None):
     return _command([("a", "del")], b"", NO_REPLY, n, q)
 
 
-def detach(surface, n=None, q=None):
-    return _command([("a", "detach"), ("s", surface)], b"", NO_REPLY, n, q)
+def detach(surface, n=None, q=None, ack=None):
+    return _command([("a", "detach"), ("s", surface)], b"", NO_REPLY, n, q, ack)
 
 
-def focus(surface, target="", n=None, q=None):
+def focus(surface, target="", n=None, q=None, ack=None):
     pairs = [("a", "focus"), ("s", surface)]
     if target:
         pairs.append(("t", target))
-    return _command(pairs, b"", NO_REPLY, n, q)
+    return _command(pairs, b"", NO_REPLY, n, q, ack)
 
 
-def blur(surface, n=None, q=None):
-    return _command([("a", "blur"), ("s", surface)], b"", NO_REPLY, n, q)
+def blur(surface, n=None, q=None, ack=None):
+    return _command([("a", "blur"), ("s", surface)], b"", NO_REPLY, n, q, ack)
 
 
-def hit(surface, c, r, n=None, q=None):
+def hit(surface, c, r, n=None, q=None, ack=None):
     """Asks which element is at the surface's cell (c, r), counted from its
     top left cell and negative above it and to its left (SPEC §9.7). A
     query: it is answered whatever the quiet level, unless q says not to."""
@@ -569,6 +589,8 @@ def hit(surface, c, r, n=None, q=None):
         _set(pairs, "n", n)
     if q is not None and q != REPLY_ALWAYS:
         _set(pairs, "q", q)
+    if ack is not None:
+        _set(pairs, "ack", int(ack))
     return encode(pairs, b"")
 
 
@@ -588,7 +610,7 @@ class FieldChange:
     checked: bool = None
 
 
-def set_field(surface, target, change, n=None, q=None):
+def set_field(surface, target, change, n=None, q=None, ack=None):
     """Changes a control unless the user has since `change.rev` (SPEC §6.4).
     The map's order is SDK.md §3.4's; the host checks the fields."""
     m = {"rev": change.rev}
@@ -599,7 +621,7 @@ def set_field(surface, target, change, n=None, q=None):
         m["sel"] = list(change.sel)
     if change.checked is not None:
         m["checked"] = change.checked
-    return _command([("a", "field"), ("s", surface), ("t", target)], pack(m), REPLY_ON_ERROR, n, q)
+    return _command([("a", "field"), ("s", surface), ("t", target)], pack(m), REPLY_ON_ERROR, n, q, ack)
 
 
 def sync(*cmds):
@@ -710,10 +732,21 @@ class HitCell:
     ty: int = None
 
 
+class Point(NamedTuple):
+    """One move of a precise drag (SPEC §9.1): its steps, and the whole
+    milliseconds since the drag's dragstart."""
+
+    x: int
+    y: int
+    ms: int
+
+
 @dataclass
 class Drag:
     """A drag's cell, its steps x and y in the element dragged, and tx and
-    ty in t, each None where the detail has none (SPEC §9.1)."""
+    ty in t, each None where the detail has none (SPEC §9.1). A precise
+    drag's points since the event before, oldest first, and a pen's
+    pressure at each, None where the detail has none."""
 
     c: int
     r: int
@@ -721,6 +754,8 @@ class Drag:
     y: int = None
     tx: int = None
     ty: int = None
+    points: list = None
+    pressure: list = None
 
 
 @dataclass
@@ -762,6 +797,29 @@ class Hover:
 
 
 @dataclass
+class Move:
+    """Where the pointer is over an element with move in its data-on, with
+    no button held: its cell and its steps x and y, each None where the
+    detail has none; or out, when it left (SPEC §9.4)."""
+
+    c: int = None
+    r: int = None
+    x: int = None
+    y: int = None
+    out: bool = False
+
+
+@dataclass
+class Step:
+    """The pointer's step in the element of a click, a press, an auxclick
+    or a contextmenu, each None where the detail has none (SPEC §9,
+    Steps)."""
+
+    x: int = None
+    y: int = None
+
+
+@dataclass
 class Area:
     """The cells an element covers, counted from the surface's top left
     cell (SPEC §9)."""
@@ -776,12 +834,15 @@ class Area:
 class Command:
     """An edit command (SPEC §10.6), or a pick from the program's menu
     (§10.7): its name, its key, empty from a menu,
-    and a paste's text, has_text telling an empty one from none."""
+    and a paste's text, has_text telling an empty one from none; times,
+    the key presses a held key's repeats merged stand for (SPEC §10.6), 1
+    when the detail has none."""
 
     name: str
     key: str = ""
     text: str = ""
     has_text: bool = False
+    times: int = 1
 
 
 @dataclass
@@ -843,16 +904,18 @@ _CAPS = {
     "version": "str",
 }
 _AREA = {"c": "int", "r": "int", "w": "int", "h": "int"}
-_DRAG = {"c": "int", "r": "int", "mods": "int", "x": "int", "y": "int", "tx": "int", "ty": "int", "finger": "int"}
+_DRAG = {"c": "int", "r": "int", "mods": "int", "x": "int", "y": "int", "tx": "int", "ty": "int", "finger": "int",
+         "pts": [("int", "int", "int")], "pressure": ["float"]}
 _DRAG_START = dict(_DRAG, button="int", pointer="str")
 _DRAG_END = dict(_DRAG, cut="bool")
 _GESTURE = {"c": "int", "r": "int", "x": "int", "y": "int", "fingers": "int", "scale": "float", "angle": "float"}
 # Each kind's detail (SPEC §9); a kind not here carries none a program reads.
 _DETAIL = {
-    EVENT_CLICK: {"value": "str", "href": "str", "url": "str", "area": _AREA, "mods": "int", "count": "int", "pointer": "str"},
+    EVENT_CLICK: {"value": "str", "href": "str", "url": "str", "area": _AREA, "mods": "int", "count": "int", "pointer": "str",
+                  "x": "int", "y": "int"},
     # button, c and r only from an 0.8 host's secondary press.
-    EVENT_PRESS: {"button": "int", "area": _AREA, "c": "int", "r": "int", "mods": "int", "pointer": "str"},
-    EVENT_CONTEXTMENU: {"area": _AREA, "c": "int", "r": "int", "mods": "int", "pointer": "str"},
+    EVENT_PRESS: {"button": "int", "area": _AREA, "c": "int", "r": "int", "mods": "int", "pointer": "str", "x": "int", "y": "int"},
+    EVENT_CONTEXTMENU: {"area": _AREA, "c": "int", "r": "int", "mods": "int", "pointer": "str", "x": "int", "y": "int"},
     EVENT_AUXCLICK: {
         "button": "int",
         "value": "str",
@@ -862,6 +925,8 @@ _DETAIL = {
         "c": "int",
         "r": "int",
         "mods": "int",
+        "x": "int",
+        "y": "int",
     },
     EVENT_CHANGE: {"checked": "bool", "value": "str", "rev": "int"},
     EVENT_INPUT: {"value": "str", "rev": "int", "sel": ("int", "int")},
@@ -877,14 +942,17 @@ _DETAIL = {
     EVENT_WHEEL: {"dx": "float", "dy": "float", "c": "int", "r": "int", "x": "int", "y": "int", "mods": "int", "pointer": "str", "precise": "bool"},
     EVENT_POINTER: {"pointer": "str"},
     EVENT_HOVER: {"c": "int", "r": "int", "out": "bool"},
+    EVENT_MOVE: {"c": "int", "r": "int", "x": "int", "y": "int", "mods": "int", "pointer": "str", "out": "bool"},
     EVENT_VIEW: {"in": {"*": _AREA}, "end": "bool"},
-    EVENT_COMMAND: {"name": "str", "key": "str", "text": "str"},
+    EVENT_COMMAND: {"name": "str", "key": "str", "text": "str", "times": "int"},
     EVENT_CAPS: _CAPS,
 }
 
 
-_MODS = (EVENT_CLICK, EVENT_PRESS, EVENT_CONTEXTMENU, EVENT_AUXCLICK, EVENT_DRAG_START, EVENT_DRAG, EVENT_DRAG_END, EVENT_GESTURE_START, EVENT_WHEEL)
-_POINTER = (EVENT_CLICK, EVENT_PRESS, EVENT_CONTEXTMENU, EVENT_DRAG_START, EVENT_GESTURE_START, EVENT_WHEEL, EVENT_POINTER)
+_MODS = (EVENT_CLICK, EVENT_PRESS, EVENT_CONTEXTMENU, EVENT_AUXCLICK, EVENT_DRAG_START, EVENT_DRAG, EVENT_DRAG_END, EVENT_GESTURE_START, EVENT_WHEEL,
+         EVENT_MOVE)
+_POINTER = (EVENT_CLICK, EVENT_PRESS, EVENT_CONTEXTMENU, EVENT_DRAG_START, EVENT_GESTURE_START, EVENT_WHEEL, EVENT_MOVE, EVENT_POINTER)
+_STEPPED = (EVENT_CLICK, EVENT_PRESS, EVENT_AUXCLICK, EVENT_CONTEXTMENU)
 
 
 class Event:
@@ -992,7 +1060,29 @@ class Event:
         if c is None or r is None:
             return None
         d = self._d
-        return Drag(c, r, d.get("x"), d.get("y"), d.get("tx"), d.get("ty"))
+        pts = [Point(*p) for p in d["pts"]] if "pts" in d else None
+        return Drag(c, r, d.get("x"), d.get("y"), d.get("tx"), d.get("ty"), pts, d.get("pressure"))
+
+    def move(self):
+        """Where the pointer is over an element with move (SPEC §9.4), or
+        out; None where the detail has no cell and no out."""
+        if self.kind != EVENT_MOVE:
+            return None
+        d = self._d
+        if d.get("out") is True:
+            return Move(out=True)
+        if d.get("c") is None or d.get("r") is None:
+            return None
+        return Move(d["c"], d["r"], d.get("x"), d.get("y"))
+
+    def step(self):
+        """The pointer's step in t, on a click, a press, an auxclick or a
+        contextmenu of an element with data-steps (SPEC §9, Steps); None
+        where the detail has neither x nor y."""
+        if self.kind not in _STEPPED:
+            return None
+        x, y = self._d.get("x"), self._d.get("y")
+        return None if x is None and y is None else Step(x, y)
 
     def button(self):
         """An auxclick's or a dragstart's button as the DOM numbers it
@@ -1049,7 +1139,7 @@ class Event:
         if self.kind != EVENT_COMMAND or "name" not in self._d:
             return None
         d = self._d
-        return Command(d["name"], d.get("key", ""), d.get("text", ""), "text" in d)
+        return Command(d["name"], d.get("key", ""), d.get("text", ""), "text" in d, d.get("times", 1))
 
     def changed(self):
         """The capabilities a caps event says changed (SPEC §4), a Caps with
@@ -2498,6 +2588,136 @@ class Field:
 
 
 
+# --- pacing (SDK.md §4.9; SPEC §9.10) ---------------------------------------
+
+# A hotty sequence in what a program writes, or a full reset (RIS).
+_OUT = re.compile(r"\x1b\]" + NUMBER + r";([^;\x07\x1b]*)((?:;[^\x07\x1b]*)?(?:\x07|\x1b\\))|\x1bc")
+
+
+def ack_of(message):
+    """A command's ack (SPEC §9.10), or None where it has none, or one
+    that is no whole number."""
+    v = message.control.get("ack") if isinstance(message, Message) else dict(message).get("ack")
+    if v is None or not re.fullmatch(r"[0-9]+", v) or int(v) > MAX_INT:
+        return None
+    return int(v)
+
+
+def with_ack(control, n):
+    """The control, a list of (key, value) pairs, with ack set to n: after
+    every other key, and before o and m."""
+    pairs = [(k, v) for k, v in control if k != "ack"]
+    at = len(pairs)
+    while at > 0 and pairs[at - 1][0] in ("o", "m"):
+        at -= 1
+    pairs.insert(at, ("ack", str(int(n))))
+    return pairs
+
+
+class Acks:
+    """The counts a program answers its paced surfaces with (SDK.md §4.9):
+    for each surface, how many of its events the program has read, and
+    one count for the terminal's stream, the events with no surface.
+    `version` is the session's, as the capabilities give it: in a 0.10
+    session nothing is stamped."""
+
+    def __init__(self, version=VERSION):
+        self.version = version
+        self._counts = {}  # surface (None: the stream) -> events read
+        self._sent = {}  # surface (None: the stream) -> the last ack that went there
+        self._paced = set()  # surfaces placed with pace=1, and None for a paced stream
+
+    def _stamps(self):
+        return _version_key(self.version) >= _version_key("0.11")
+
+    def read(self, event):
+        """Counts one event, under its surface or the stream, as it is
+        handed to the program."""
+        key = event.surface or None
+        self._counts[key] = self._counts.get(key, 0) + 1
+
+    def count(self, surface=None):
+        """How many events of a surface, or with None of the stream, the
+        program has read since its count started."""
+        return self._counts.get(surface or None, 0)
+
+    def reset(self, surface):
+        """Starts a surface's count again: its document was sent again
+        after a loss, which the host takes as new."""
+        self._forget(surface)
+
+    def reset_stream(self):
+        """Starts the stream's count again, at a new answer to the query."""
+        self._counts.pop(None, None)
+        self._sent.pop(None, None)
+
+    def _forget(self, surface):
+        self._counts.pop(surface, None)
+        self._sent.pop(surface, None)
+        self._paced.discard(surface)
+
+    def _forget_all(self):
+        for key in [k for k in set(self._counts) | set(self._sent) | self._paced if k is not None]:
+            self._forget(key)
+
+    def stamp(self, data):
+        """Puts ack on each command in data, a str or bytes, on a chunked
+        command's first chunk: the count of the surface it names, or the
+        stream's where it names none, but on a query. An ack already
+        there stays. It sees a Del of a surface, a Del of all and a full
+        reset go out, and forgets the surfaces they remove."""
+        raw = isinstance(data, (bytes, bytearray))
+        text = data.decode("latin-1") if raw else data
+        out = _OUT.sub(self._stamp_one, text)
+        return out.encode("latin-1") if raw else out
+
+    def _stamp_one(self, m):
+        if m.group(1) is None:
+            self._forget_all()
+            return m.group(0)
+        pairs = [tuple(p.partition("=")[::2]) for p in m.group(1).split(":")] if m.group(1) else []
+        ctl = dict(pairs)
+        a = ctl.get("a")
+        if a is None or a == "q":
+            return m.group(0)
+        key = ctl.get("s") or None
+        if a == "place" and key is not None and ctl.get("pace") in ("0", "1"):
+            (self._paced.add if ctl["pace"] == "1" else self._paced.discard)(key)
+        elif a == "edit" and key is None:
+            (self._paced.add if ctl.get("pace") == "1" else self._paced.discard)(None)
+        if "ack" in ctl:
+            self._sent[key] = ack_of(ctl)
+            text = m.group(0)
+        elif self._stamps():
+            n = self.count(key)
+            self._sent[key] = n
+            ctl_s = ":".join(f"{k}={v}" for k, v in with_ack(pairs, n))
+            text = "\x1b]" + NUMBER + ";" + ctl_s + m.group(2)
+        else:
+            text = m.group(0)
+        if a == "del" and key is not None:
+            self._forget(key)
+        elif a == "del" and "id" not in ctl:
+            self._forget_all()
+        return text
+
+    def ready(self):
+        """The Ready commands due: one for each paced surface, and the
+        stream where it is paced, whose count rose since the last ack that
+        went there; stamped, as they go out. None in a 0.10 session."""
+        if not self._stamps():
+            return ""
+        due = [k for k in self._paced if self.count(k) > (self._sent.get(k) or 0)]
+        return self.stamp("".join(ready(k or "") for k in sorted(due, key=lambda k: (k is not None, k or ""))))
+
+
+def _version_key(v):
+    try:
+        return tuple(int(x) for x in v.split("."))
+    except (AttributeError, ValueError):
+        return ()
+
+
 # --- I/O for the examples ----------------------------------------------------
 
 
@@ -2507,22 +2727,35 @@ class Hotty:
         self.inp_fd = (inp or sys.stdin).fileno()
         self.buffer = b""
         self.caps = None
+        self.acks = Acks()
         self._decoder = Decoder()
 
     # --- sending ---------------------------------------------------------
 
     def send(self, payload=b"", **control):
-        self.out.write(encode(control, payload).encode())
-        self.out.flush()
+        self.write(encode(control, payload))
 
     def write(self, text):
+        """Writes text, its commands stamped with the counts they answer
+        (SDK.md §4.9)."""
+        text = self.acks.stamp(text)
         self.out.write(text.encode() if isinstance(text, str) else text)
         self.out.flush()
+
+    def ready(self):
+        """Answers each paced surface, and the paced stream, whose events
+        were read since the last command that went there (SPEC §9.10): a
+        program that sends nothing after what it read calls it."""
+        text = self.acks.ready()
+        if text:
+            self.out.write(text.encode())
+            self.out.flush()
 
     def doc(self, surface, html, quiet=None, detached=False, scroll=0):
         self.write(doc(surface, html, detached=detached, scroll=scroll, q=quiet))
 
-    def place(self, surface, cols, rows="auto", move_cursor=True, quiet=None, window=None, z=0, press=None, fit=None, hover=None, backdrop=False):
+    def place(self, surface, cols, rows="auto", move_cursor=True, quiet=None, window=None, z=0, press=None, fit=None, hover=None, backdrop=False,
+              pace=None):
         """Places a surface at the cursor. `window` is (x, y, w, h): the part
         of the surface to show (SPEC §5.2), or None for all of it; `z` puts
         the placement above (greater) or below overlapping ones; `backdrop`
@@ -2530,7 +2763,9 @@ class Hotty:
         asks for a `press` event on every press in it (SPEC §9); `fit` asks
         for a `fit` event whenever the rows its document needs change;
         `hover` asks for a `hover` event whenever the element under the
-        pointer changes, or the pointer leaves (SPEC §9.4). These three
+        pointer changes, or the pointer leaves (SPEC §9.4); `pace` paces the
+        frequent events by the program's answers (SPEC §9.10), which
+        `ready` gives where nothing else goes to the surface. These four
         belong to the surface: None leaves them as they were, True turns
         them on and False off (SPEC §5.2)."""
         p = Placement(
@@ -2543,6 +2778,7 @@ class Hotty:
             hover=hover,
             keep_cursor=not move_cursor,
             backdrop=backdrop,
+            pace=pace,
         )
         self.write(place(surface, p, q=quiet))
 
@@ -2639,6 +2875,8 @@ class Hotty:
             result, m = self._decoder.feed(b)
             if result == COMPLETE:
                 messages.append(m)
+                if m.event() is not None:
+                    self.acks.read(m.event())
         return messages, other
 
     def query(self, timeout=None):
@@ -2683,4 +2921,6 @@ class Hotty:
         if det.state != NATIVE:
             return None
         self.caps = det.caps
+        self.acks.version = det.caps.v
+        self.acks.reset_stream()
         return det.caps
