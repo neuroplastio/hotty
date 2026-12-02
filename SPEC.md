@@ -3534,7 +3534,7 @@ Detection (payload shortened):
 
 ```
 program → ESC ] 7279 ; a=q:n=1:v=0.11 ST  CSI c
-host    → ESC ] 7279 ; a=ok:n=1:re=q ; haF2pDAuMTCnY2VsbGNz… ST  CSI ? 62 ; 22 c
+host    → ESC ] 7279 ; a=ok:n=1:re=q ; haF2pDAuMTGnY2VsbGNz… ST  CSI ? 62 ; 22 c
 ```
 
 A card placed below the prompt, asking for the rows it took, then a delta
