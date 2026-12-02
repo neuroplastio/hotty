@@ -429,15 +429,19 @@ programs slower than their link:
 - **The base** is a low quantile of the recent latencies, not their
   least: the 4th shortest of the last 32, the least while there are fewer.
   A single quick answer then does not read as the link.
-- **The pace** is measured from answers to rounds that were out together:
-  an answer whose oldest round was already out when the answer before it
-  came gives the gap between the two answers as a sample, and a round
-  sent after the answer before gives none. The pace is the median of the
-  last 8 samples, once there are 3. A program that keeps up answers such
-  rounds a frame or less apart; a slow one at its own pace. (Taking only
-  answers later than the base misses a slow program's waits once they are
-  in the base itself: 20 ms away, at 60 ms a read, the base climbs to
-  120 ms.)
+- **The pace** is measured from answers whose rounds waited at the
+  program: a round waited when its latency passes the base by more than
+  half a frame. An answer whose round waited, after one whose round waited
+  too, gives the gap between the two as a sample, the program busy across
+  both; an answer to a round that went while the window was full and did
+  not wait gives 0, the program reading it at once. Other answers give
+  none. The pace is the median of the last 8 samples, once there are 3.
+  (Any gap between answers to rounds out together is no measure: while the
+  window is full the host sends a round at each answer, so that gap is
+  about the base over the window, and a window of any size measures
+  itself. A slow program that is always busy pulls the base up, so the
+  0 samples let the window probe up, and the waits it then meets bring it
+  back: 80 ms away, at 50 ms a read, it stays at 3 to 6.)
 - **The window** is the base over the larger of the pace and a frame, from
   1 to 16. While no answer waited lately, it grows by one an answer, from
   2 on a link longer than a frame, up to that bound; it shrinks at once.
