@@ -31,8 +31,9 @@ ask for it. A document may use what it describes, but it can't count on it
 2. Fonts
 3. Buttons
 4. What the media features follow
-5. Speaking 0.9 as well
-6. Implementations
+5. Speaking 0.10 as well
+6. Pacing's window
+7. Implementations
 
 Appendix: A. Rationale
 
@@ -387,37 +388,68 @@ Where a host reads the pointers that `pointer`, `any-pointer`, `hover` and
   the browser already applies to the surfaces' CSS, so the addon does
   nothing. A phone's browser says `coarse` and no hover.
 
-## 5. Speaking 0.9 as well
+## 5. Speaking 0.10 as well
 
-hotty's own stack, hosts and SDKs, speaks 0.9 along with 0.10. SPEC.md §15
+hotty's own stack, hosts and SDKs, speaks 0.10 along with 0.11. SPEC.md §15
 lets a host speak several versions, and the rest is what the stack does
 with it. A host that does not speak a program's version answers it with
-`EVERSION` (SPEC.md §4), and the program falls back: an 0.8 program meets
-a 0.10 host so. Each version is the session's in its wire: a host switches
+`EVERSION` (SPEC.md §4), and the program falls back: a 0.9 program meets
+a 0.11 host so. Each version is the session's in its wire: a host switches
 the events it sends, their fields, and the words of `data-on` it reads, by
 the version it answered in.
 
-- **A host that speaks 0.9 as well** answers a program that lists 0.9 and
-  not 0.10 in 0.9, and speaks 0.9 to it from then on (SPEC.md §4). A query
-  that lists both is answered in 0.10, the highest the two share.
-- **A 0.9 session hears 0.9's events.**
-  - No `pointer` event, and no `pointer`, `finger` or `cut` in any
-    event's detail (SPEC.md §9, §9.1).
-  - No `gesture` and no `wheel` in `data-on`: neither word is read, so a
-    pinch over such an element is the host's, and a wheel there scrolls or
-    goes to the terminal as over any other element (SPEC.md §5.3, §9).
-  - A touch's drag is 0.9's: a second finger ends it, with a `dragend`
-    with no `t`, and the surface hears nothing more of the gesture until
-    every finger lifts; a finger that touches while another is down taps
-    nothing. A first move as far across as down counts as a pan, whatever
-    the `touch-action`.
-- **The rest is drawn, not told,** in every session, a 0.9 one included:
-  the media features `pointer`, `any-pointer`, `hover` and `any-hover`
-  follow the device (SPEC.md §8, and §4.2 here), as
-  `prefers-reduced-motion` does, and a bounce or a coast past a scroll's
-  edge (SPEC.md §5.3) sends nothing in any version.
+- **A host that speaks 0.10 as well** answers a program that lists 0.10
+  and not 0.11 in 0.10, and speaks 0.10 to it from then on (SPEC.md §4). A
+  query that lists both is answered in 0.11, the highest the two share.
+- **A 0.10 session hears 0.10's events.**
+  - Nothing is paced (SPEC.md §9.10): `pace` on a placement or an
+    `a=edit`, and `ack` on any command, are keys 0.10 does not have, and
+    are ignored; `a=ready` is an unknown action, `EINVAL`.
+  - No `path` and no `move` in `data-on`: neither word is read, so a drag
+    carries no `pts` or `pr`, and no `move` is sent (SPEC.md §9.1, §9.4).
+  - No `x` or `y` on a `click`, `press`, `auxclick` or `contextmenu`, and
+    no `times` on a `command` (SPEC.md §9, §10.6).
+- **The rest is drawn, not told,** in every session, a 0.10 one included:
+  the media features follow the device (SPEC.md §8, and §4.2 here), and
+  a bounce or a coast past a scroll's edge (SPEC.md §5.3) sends nothing in
+  any version.
 
-## 6. Implementations
+## 6. Pacing's window
+
+SPEC.md §9.10 lets a host keep more than one round of a paced surface out,
+and leaves how many to the host. One round out bounds a far program to
+one round a round trip; too many fill the program with rounds it reads
+late, which is the queue pacing exists to remove. hotty-blitz's estimate,
+measured on links of 0, 20 and 80 ms against programs that keep up and
+programs slower than their link:
+
+- **The latency** of each answered round, from when the host sent it to
+  the answer whose `ack` covers it. The count pairs them exactly
+  (SPEC.md §9.10), however the program reads and writes.
+- **The base** is a low quantile of the recent latencies, not their
+  least: the 4th shortest of the last 32, the least while there are fewer.
+  A single quick answer then does not read as the link.
+- **The pace** is the gap between answers to rounds that were out
+  together, taken only from answers later than the base by more than a
+  frame: those whose round waited in the program. Answers that waited
+  none say the program keeps up, and give no pace.
+- **The window** is the base over the larger of the pace and a frame, from
+  1 to 16. While no answer waited lately, it grows by one an answer, from
+  2 on a link longer than a frame, up to that bound; it shrinks at once.
+  Locally, where the base is under a frame, it is 1.
+- **The gate:** with rounds out, a new round goes at most once in the
+  larger of a quarter frame and the lesser of a frame and the base. A
+  program that keeps up then gets about a round a frame on any link.
+- **No timeout.** A round out stays out until an answer covers it: a
+  program that never answers holds its held kinds, which only the program
+  can fix, and `pace=0` releases them. (Before the count, a host had to
+  guess that a round out longer than any answer could take had been
+  answered together with another.)
+
+A host on a slow display, or one that draws no frames of its own, counts
+its frame as 16.7 ms.
+
+## 7. Implementations
 
 | host | how it ships the font | since |
 | --- | --- | --- |

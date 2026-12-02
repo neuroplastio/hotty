@@ -2,13 +2,13 @@
 group: Reference
 order: 10
 nav: Protocol
-description: the hotty protocol, version 0.10
+description: the hotty protocol, version 0.11
 path: protocol
 ---
 
 # hotty — HTML over the TTY
 
-    Version:  0.10
+    Version:  0.11
     Status:   Draft. Versions 0.x may change incompatibly (§15).
     Licence:  CC BY 4.0 (this document); the conformance vectors are
               Apache-2.0.
@@ -227,9 +227,10 @@ into chunks of at most 4096 payload bytes each:
 
 | key | meaning |
 | --- | --- |
-| `a` | the action: `q`, `doc`, `place`, `hide`, `delta`, `field`, `res`, `del`, `detach`, `focus`, `blur`, `edit`, `menu`, `touch`, `hit` from the program (§4–§10); `ok`, `err`, `ev` from the host |
+| `a` | the action: `q`, `doc`, `place`, `hide`, `delta`, `field`, `res`, `del`, `detach`, `focus`, `blur`, `edit`, `menu`, `touch`, `hit`, `ready` from the program (§4–§10); `ok`, `err`, `ev` from the host |
 | `s` | a surface name: `[A-Za-z0-9_-]{1,64}` |
 | `n` | a request number chosen by the program, echoed in the reply |
+| `ack` | on a command that names a surface, or one with none for the terminal's stream: how many of its events the program is done with, which answers a paced one (§9.10) |
 | `q` | quiet: `0` reply always, `1` reply only on error, `2` never reply. Absent: `0` for a query (`a=q`, `a=hit`) and for a command with `n`, `1` for any other |
 | `o` | `z`: the payload is zlib-compressed |
 | `m` | `1`: more chunks follow; `0`: last chunk |
@@ -306,10 +307,10 @@ A program finds out whether it has a host by sending a query, then Primary
 Device Attributes as a fence:
 
 ```
-ESC ] 7279 ; a=q:n=1:v=0.10 ST   CSI c
+ESC ] 7279 ; a=q:n=1:v=0.11 ST   CSI c
 ```
 
-A program that speaks 0.9 as well asks `v=0.9,0.10` instead (Versions,
+A program that speaks 0.10 as well asks `v=0.10,0.11` instead (Versions,
 below).
 
 Every terminal answers DA1. A host answers the query first:
@@ -322,8 +323,8 @@ If the DA1 answer arrives with no hotty reply before it, there is no host. The
 program **SHOULD** then fall back (§14).
 
 **Versions.** `v` lists the hotty versions the program speaks,
-comma-separated: `v=0.10` for this document, and `v=0.9,0.10` for a
-program that speaks 0.9 as well. A version is `major.minor`, two numbers
+comma-separated: `v=0.11` for this document, and `v=0.10,0.11` for a
+program that speaks 0.10 as well. A version is `major.minor`, two numbers
 written without leading zeros, and versions compare as those numbers, the
 major first: 0.10 is after 0.9.
 - A host answers in the highest version it shares with the program: `a=ok`,
@@ -350,7 +351,7 @@ terminal attached. A program that can start using hotty after it has fallen
 back asks for a late answer with `late=1`:
 
 ```
-ESC ] 7279 ; a=q:n=1:v=0.10:late=1 ST   CSI c
+ESC ] 7279 ; a=q:n=1:v=0.11:late=1 ST   CSI c
 ```
 
 - A host answers it as any query, at once.
@@ -372,7 +373,7 @@ The capabilities, the body of that reply, are a map of these fields (§3.3):
 
 | field | type | meaning |
 | --- | --- | --- |
-| `v` | str | the hotty version the host answers in (Versions, above): `"0.10"` for this document |
+| `v` | str | the hotty version the host answers in (Versions, above): `"0.11"` for this document |
 | `cellcss` | `{"w": float, "h": float}` | one cell's size in CSS pixels (§5.3) |
 | `scale` | float | device pixels per CSS pixel when the host answers: a hint for the resolution of images, which a zoom changes without telling (§5.3) |
 | `scheme` | str | `"dark"` or `"light"`: the terminal's colour scheme |
@@ -445,7 +446,7 @@ ESC ] 7279 ; a=doc:s=<name>[:d=1][:scroll=<axes>] ; <HTML> ST
 ### 5.2 Placement: `a=place`
 
 ```
-ESC ] 7279 ; a=place:s=<name>:c=<cols>[:r=<rows>|auto][:x=<col>][:y=<row>][:w=<cols>][:h=<rows>][:z=<n>][:b=1][:p=0|1][:f=0|1][:v=0|1][:C=1] ST
+ESC ] 7279 ; a=place:s=<name>:c=<cols>[:r=<rows>|auto][:x=<col>][:y=<row>][:w=<cols>][:h=<rows>][:z=<n>][:b=1][:p=0|1][:f=0|1][:v=0|1][:pace=0|1][:C=1] ST
 ```
 
 - **Size:** the surface is `c` columns wide and `r` rows tall, and its
@@ -530,7 +531,8 @@ ESC ] 7279 ; a=place:s=<name>:c=<cols>[:r=<rows>|auto][:x=<col>][:y=<row>][:w=<c
     A program **MUST** check `features` before it places a backdrop, and
     without the feature draws in cells what the backdrop would show, such
     as borders or gutters.
-- **What the program hears:** `p`, `f` and `v` ask for events (§9). Each
+- **What the program hears:** `p`, `f` and `v` ask for events (§9), and
+  `pace` paces them. Each
   belongs to the surface, not to the placement: `1` turns it on and `0`
   off, and it holds until the program sends it again. A placement without
   one leaves it as it was, so a program that places a surface every frame
@@ -553,6 +555,10 @@ ESC ] 7279 ; a=place:s=<name>:c=<cols>[:r=<rows>|auto][:x=<col>][:y=<row>][:w=<c
   - **Hover:** with `v=1`, the program hears `hover` (§9.4) each time the
     element the pointer is over in the window changes, and when the
     pointer leaves the window. (`h` is taken: it is the window's rows.)
+  - **Pacing:** with `pace=1`, the surface's frequent events are paced by
+    the program's answers: the host holds and merges them while the
+    program has not answered the last ones, and the program answers each
+    round of events it reads (§9.10).
 
   How often each is sent, and when a surface sends none, is in §9.
 - **Moving and removing:** placing a surface that is already placed moves
@@ -1242,16 +1248,16 @@ reads hotty messages from its input. A detached surface sends none (§5.5).
 
 | `e` | when | detail |
 | --- | --- | --- |
-| `click` | activating a `button`; an `a` or `summary`; an `input` of type `button`, `submit` or `reset`; or any element with `data-on~=click` | `{"area": area, "mods": int, "pointer": str}`, the element's cells, the modifier keys held and the kind of pointer that clicked (below), with no `pointer` from the keyboard; with `"href": str` and `"url": str` for links (below), `"value": str` when the element has a `value` attribute, and `"count": int` for a repeated click (below) |
+| `click` | activating a `button`; an `a` or `summary`; an `input` of type `button`, `submit` or `reset`; or any element with `data-on~=click` | `{"area": area, "mods": int, "pointer": str}`, the element's cells, the modifier keys held and the kind of pointer that clicked (below), with no `pointer` from the keyboard; with `"href": str` and `"url": str` for links (below), `"value": str` when the element has a `value` attribute, and `"count": int` for a repeated click (below), with `"x": int` and `"y": int`, the pointer's step, on an element with `data-steps` (*Steps*, below) |
 | `change` | a checkbox or radio button toggled, or an option of a `select` picked (§10.2), at once; a text control or `textarea` whose value changed, when the change is committed: Enter in a text `input`, or focus leaving it (including when the surface loses the keyboard, and focus fixup, §10.1) | `{"checked": bool, "value": str, "rev": int}` for checkboxes and radio buttons, `{"value": str, "rev": int}` otherwise: with the control's `rev` (§6.4) |
 | `input` | every edit of a control with `data-on~=input` | `{"value": str, "rev": int}`, with `"sel": [int, int]`, the selection after it, in a text field with `data-on~=caret` (below) |
 | `caret` | in a text field with `data-on~=caret`, the user moved the selection, and no `input` says so: a move, a click, or an edit in a field without `data-on~=input` | `{"sel": [int, int], "rev": int}`: the selection, its anchor then its caret, as `a=field` counts them (§6.4) |
 | `submit` | a form submitted (a submit button, or Enter in a text field, after the `change` it commits) | `{"fields": [[str, str]]}`: the form's fields, each its name and its value, in tree order, the submitter's included; `[]` for a form with none |
-| `press` | the primary button pressed, a tap, or a touch that becomes a drag (§9.1), anywhere in the window of a surface whose `p` is on (§5.2); except a mouse's or a pen's press with Alt held (§9.2), Control with the primary button on macOS, a context click (below), where the pointer passes through (§9.3), and on a backdrop (§5.2). No other button makes one (below) | `{"area": area, "mods": int, "pointer": str}`: the cells of the element `t` names (below), the modifier keys held, and the kind of pointer (below); no `area` without `t` |
-| `contextmenu` | a gesture for a context menu (below): a mouse's secondary button where no element with `rightbutton` takes it, a pen's barrel button, a touch's long press, the primary button with Control held on macOS, or the menu key where the host reports it, on an element with `contextmenu` in its `data-on`; except a pointer's with Shift or Alt held (§9.2), where the pointer passes through (§9.3), and on a backdrop (§5.2) | `{"area": area, "c": int, "r": int, "mods": int, "pointer": str}`: the cells of the element `t` names, the pointer's cell (§9.1), the modifier keys held, and the kind of pointer (below); no `c`, `r` and `pointer` from the menu key, and no `area` without `t` |
-| `auxclick` | another button (below), pressed on an element with `aux` in its `data-on`, or the secondary button on one with `rightbutton`, and released where it was pressed, without a drag (§9.1) | `{"button": int, "area": area, "c": int, "r": int, "mods": int}`: as a `click`'s, with `"href": str` and `"url": str` when the element is a link and `"value": str` when it has a `value` attribute, but no `count`; with the button, and the pointer's cell and the modifier keys held at the release; no `area` without `t`, but a link's |
+| `press` | the primary button pressed, a tap, or a touch that becomes a drag (§9.1), anywhere in the window of a surface whose `p` is on (§5.2); except a mouse's or a pen's press with Alt held (§9.2), Control with the primary button on macOS, a context click (below), where the pointer passes through (§9.3), and on a backdrop (§5.2). No other button makes one (below) | `{"area": area, "mods": int, "pointer": str}`: the cells of the element `t` names (below), the modifier keys held, and the kind of pointer (below); no `area` without `t`, with `"x": int` and `"y": int`, the pointer's step, on an element with `data-steps` (*Steps*, below) |
+| `contextmenu` | a gesture for a context menu (below): a mouse's secondary button where no element with `rightbutton` takes it, a pen's barrel button, a touch's long press, the primary button with Control held on macOS, or the menu key where the host reports it, on an element with `contextmenu` in its `data-on`; except a pointer's with Shift or Alt held (§9.2), where the pointer passes through (§9.3), and on a backdrop (§5.2) | `{"area": area, "c": int, "r": int, "mods": int, "pointer": str}`: the cells of the element `t` names, the pointer's cell (§9.1), the modifier keys held, and the kind of pointer (below); no `c`, `r` and `pointer` from the menu key, and no `area` without `t`, with `"x": int` and `"y": int`, the pointer's step, on an element with `data-steps` (*Steps*, below) |
+| `auxclick` | another button (below), pressed on an element with `aux` in its `data-on`, or the secondary button on one with `rightbutton`, and released where it was pressed, without a drag (§9.1) | `{"button": int, "area": area, "c": int, "r": int, "mods": int}`: as a `click`'s, with `"href": str` and `"url": str` when the element is a link and `"value": str` when it has a `value` attribute, but no `count`; with the button, and the pointer's cell and the modifier keys held at the release; no `area` without `t`, but a link's, with `"x": int` and `"y": int`, the pointer's step, on an element with `data-steps` (*Steps*, below) |
 | `dragstart` | a mouse's or a pen's primary button pressed, or a touch that drags (§9.1), on an element with `data-on~=drag`, without Alt (§9.2); or another button (below) moved past the slop on one with `aux` as well, or the secondary button on one with `rightbutton` as well (§9.1) | `{"c": int, "r": int, "mods": int, "pointer": str}`: the pointer's cell, the modifier keys held and the kind of pointer, with `"x": int` and `"y": int`, its step, on an element with `data-steps`, `"finger": int` in a touch's drag, and `"button": int` in another button's drag (§9.1) |
-| `drag` | during a drag, the element under the pointer changed, or the pointer's step in the dragged element or in `t` (§9.1) | `{"c": int, "r": int, "mods": int}`, with `x`, `y` and `finger` as for `dragstart`, and `"tx": int` and `"ty": int`, the step in `t`, where `t` has `drop` in its `data-on` and `data-steps` (§9.1) |
+| `drag` | during a drag, the element under the pointer changed, or the pointer's step in the dragged element or in `t` (§9.1) | `{"c": int, "r": int, "mods": int}`, with `x`, `y` and `finger` as for `dragstart`, and `"tx": int` and `"ty": int`, the step in `t`, where `t` has `drop` in its `data-on` and `data-steps` (§9.1); on an element with `path`, `"pts": [[int, int, int]]` and a pen's `"pressure": [float]`, the points since the event before (§9.1) |
 | `dragend` | the drag ended: the button released or the finger lifted, wherever the pointer is, or something ended it early (§9.1) | as for `drag`, with `"cut": true` where something other than the release or the lift ended it (§9.1) |
 | `gesturestart` | two fingers on an element with `data-on~=gesture`, one of them past the tap slop, or a touchpad's pinch over it (§9.8) | `{"c": int, "r": int, "fingers": int, "mods": int, "pointer": str}`: the cell under the fingers' centre, how many fingers are down, the modifier keys held, and the kind of pointer, with `"x": int` and `"y": int`, the centre's step, on an element with `data-steps` (§9.8) |
 | `gesture` | the gesture's transform changed (§9.8) | `{"scale": float, "angle": float, "c": int, "r": int, "fingers": int}`, with `x` and `y` as for `gesturestart`: the spread over the spread at the start, the turn since the start in degrees, clockwise, and where the centre is now (§9.8) |
@@ -1261,6 +1267,7 @@ reads hotty messages from its input. A detached surface sends none (§5.5).
 | `blur` | the surface loses the keyboard (§10) | none |
 | `fit` | on a surface whose `f` is on (§5.2), the rows the document needs at the placement's width changed | `{"r": int}`: the rows `r=auto` would choose now |
 | `hover` | on a surface whose `v` is on (§5.2), the element the pointer is over changed, or the pointer left the window (§9.4) | `{"c": int, "r": int}`: the pointer's cell (§9.1); `{"out": true}` when it left |
+| `move` | the pointer moved over an element with `data-on~=move`, with no button held, or the modifier keys held there changed, or it left the element (§9.4) | `{"c": int, "r": int, "mods": int, "pointer": str}`, with `x` and `y` as for `drag`; `{"out": true}` when it left |
 | `view` | which elements with `data-on~=view` are in view, or where they are, changed, or whether the document shows its end (§9.5) | `{"in": {str: area}, "end": bool}`: each element in view by its id, with its cells (below) |
 | `command` | a key of an edit command the program takes, a menu of the terminal (§10.6), or a pick from the program's menu (§10.7) | `{"name": str, "key": str}`, with `"text": str` for a paste |
 | `caps` | a capability changed (§4) | the fields that changed, as the capabilities have them. One that became absent comes as its type's empty value: `"edit": {}`, the host takes no edit commands now (§10.6), and `"features": []`, it has none of them |
@@ -1302,12 +1309,16 @@ the program asked for it, and as often as this table says:
 | `contextmenu` | the element: `contextmenu` in its `data-on` | while it has it | each gesture |
 | `auxclick` | the element: `aux` in its `data-on`, and `rightbutton` for the secondary button | while it has it | each release where it was pressed |
 | `hover` | `v=1` on the surface (§5.2) | until `v=0` | each change, at most one a frame (§9.4) |
+| `move` | the element: `move` in its `data-on` (§9.4) | while it has it | each move, at most one a frame (§9.4) |
 | `fit` | `f=1` on the surface (§5.2) | until `f=0` | at most one a frame, with the rows of the layout drawn in it |
 | `view` | the element: `view` in its `data-on` (§9.5) | while it has it | once a scroll rests, else at most one a frame |
 | `command` | `a=edit` (§10.6), and an item with a name in the program's menu (§10.7) | until the program takes others, or sends another menu, or leaves the screen | each key, each pick |
 | `caps` | the query (§4) | the session | each change |
 | `pointer` | the query (§4) | the session | each change of kind (below) |
 
+- **Paced.** On a surface placed with `pace=1` (§5.2), the program's answers
+  pace `drag`, `move`, `wheel`, `gesture`, `hover`, `caret`, `view`, `fit`
+  and `input` as well, and merge what they hold (§9.10).
 - **What needs a window.** A surface's `press`, drags, gestures, `wheel`,
   `hover`, `fit` and `view` need a placement the host draws: a surface
   hidden (§5.4), or placed and scrolled out of view, sends none of them.
@@ -1334,6 +1345,14 @@ the program asked for it, and as often as this table says:
   surface. A click from the keyboard carries it too. A program places what
   belongs next to the element by it, as a browser places a select's list
   or a menu by its control.
+- **Steps.** Where the element `t` names has `data-steps` (§9.1), a
+  pointer's `click`, `press`, `auxclick` and `contextmenu` carry `x` and
+  `y`, the pointer's step in it, measured against its box as a drag's
+  are, where its `c` and `r` are: at the release for a `click` and an
+  `auxclick`, a tap's at its lift. So a canvas that
+  takes drags hears where a tap or a right click landed, with
+  `data-on="drag click"` or `contextmenu`, or a `press` with `p=1`. None
+  comes from the keyboard.
 - **Repeated clicks.** A click that quickly follows another on the same
   element carries `count`: its place in that run of clicks, 2 for the
   second click of a double click, 3 for the third of a triple click. The
@@ -1623,8 +1642,7 @@ let go. An element that is only a place to drop on opts in with `drop`
   - `mods` are the modifier keys held (§9), left out when none is. Alt
     is never in `dragstart`'s: a press with Alt held starts no drag
     (§9.2). Alt pressed later is reported, and the drag goes on.
-- **Where in the element: steps.** An element that opts in to drags, or to
-  drops, may say how many steps its width and its height are divided into, with
+- **Where in the element: steps.** An element may say how many steps its width and its height are divided into, with
   `data-steps="<x>"` or `data-steps="<x> <y>"`: whole numbers from 0 to
   2^53 − 1 (§3.3), `0` for none along that axis. A slider from 0 to 20
   has `data-steps="20"`, a vertical one `data-steps="0 20"`. Each event of a drag of it then says where in
@@ -1656,6 +1674,25 @@ let go. An element that is only a place to drop on opts in with `drop`
   half and a quarter. Where there is no `t`, or it has no `drop` or no
   steps, there is no `tx` or `ty`, so a slider's drag over itself carries
   only `x`; a `dragend` that ends a drag early (below) has none either.
+- **Precise drags: every point.** A drag's events say where the pointer
+  is now, and skip the moves between them: one is sent for each step
+  crossed, and a paced surface merges them (§9.10). An element that needs
+  the path, as a brush or a lasso does, adds `path` to its `data-on`
+  beside `drag`. Each `drag` and `dragend` of it then also carries
+  `"pts": [[x, y, ms], …]`: each move the platform reported since the
+  event before, as the step it was at, oldest first, the last one at `x`
+  and `y`.
+  - `ms` is the whole milliseconds since the drag's `dragstart`, by the
+    times the platform gave its moves, or the host's clock where it gave
+    none. Counted from the start, it never drifts as small gaps rounded
+    would, and a brush whose width follows its speed reads it.
+  - A pen's drag also carries `"pressure": [float, …]`, the pen's
+    pressure at each point, from 0 to 1: one value for each point of
+    `pts`, or none. A mouse's and a touch's carry none, nor does a host
+    that cannot read it.
+  - The steps are the element's own (above), so a brush asks for fine
+    ones, `data-steps="4000 3000"`. Without steps, `path` adds nothing.
+  - A touch's drag per finger (below) takes its element's `path`.
 - **A place to drop on.** An element with `drop` in its `data-on` and an
   `id` can be `t` without being dragged. A press on it starts no drag of it
   (one of an element around it that opts in to drags starts as before), and
@@ -1922,6 +1959,38 @@ program draws itself, such as cells it lit while the pointer was over them.
   reported again. A detached surface sends none (§5.5); once a document
   makes it the program's again, it hears how the pointer differs from
   what it heard last.
+- **Where in an element: `move`.** An element with `move` in its
+  `data-on` hears where the pointer is over it while no button is held,
+  as a drag hears it while one is: a whiteboard's arrow follows the
+  pointer between clicks, the shape it would bind to lights up, an eraser
+  shows what it would take. It needs no `v`.
+  - **`move`** is sent when the pointer moves over the element, or over
+    an element inside it: `t` is the nearest element with `move` in its
+    `data-on`, from the one under the pointer outward, and where it has no
+    `id` nothing is sent. The detail is `{"c": int, "r": int, "mods":
+    int, "pointer": str}`: the pointer's cell, counted as a drag's are
+    (§9.1), the modifier keys held, and the kind of pointer (§9); on an
+    element with `data-steps`, `x` and `y`, its step, measured as a
+    drag's are.
+  - **The modifiers.** A key that changes the modifiers held while the
+    pointer is over the element sends a `move` too, with the new `mods`:
+    Ctrl held over a whiteboard turns an arrow's binding off before the
+    pointer moves.
+  - **At most one a frame,** the last of the moves between two frames
+    the host draws, and on a paced surface as the program's answers allow
+    (§9.10).
+  - **Out.** When the pointer leaves the element, `move` with its `t` and
+    `{"out": true}`: onto an element outside it, onto the cells or another
+    window, out of the terminal's window, to a part that lets it through
+    (§9.3), or when a button is pressed, before the press's own events.
+    It needs the feature `hover` (below). A button held holds `move`, as it
+    holds `hover`, and the press's own events say where the pointer is.
+    After the release, the next move over an element with `move` sends
+    one.
+  - **A mouse and a pen.** A pen that hovers moves the pointer, and a
+    touch moves none: a finger's moves scroll, drag or make a gesture.
+  - Over a backdrop (§5.2), or where the pointer passes through (§9.3),
+    none is sent.
 - **Detection.** The feature `hover` (§4). Where it is absent, a program
   never hears that the pointer has left for a surface, and does not keep a
   state of its own that waits for it: it clears it on the next thing it
@@ -2198,6 +2267,125 @@ only the terminal's wheel, a cell at a time (§5.3).
   touchpad's momentum, is reported as it comes, and the host adds none: a
   program that wants its canvas to coast after a flick of the touchpad
   hears that from the platform's moves.
+
+### 9.10 Pacing
+
+A pointer can move a thousand times a second, and a pen or a touchpad
+often does. A program that renders slower than that, or runs far away
+over SSH, can't read its events as fast as they come: the rest queue in
+the pty and on the link, and the screen trails the hand by what is
+queued. A surface placed with `pace=1` (§5.2) has its frequent events
+paced by the program's answers instead. The host holds what the program
+hasn't asked for yet, and merges it without losing a point, much as a
+browser aligns `pointermove` to its frames and keeps every point in
+`getCoalescedEvents()`.
+
+- **Rounds.** The host sends a paced surface's events in rounds. A round
+  is one or more events it sends the surface at once, and it is **out**
+  from when the host sends it until the program answers it (below).
+- **What is held.** While a paced surface has as many rounds out as the
+  host allows, which is its window (below) and at least one, the host
+  holds the surface's next `drag`, `move`, `wheel`, `gesture`, `hover`,
+  `caret`, `view`, `fit` and `input`: the **held kinds**. A `hover` or a
+  `move` with `out` is never held, so a window's out still comes before
+  the next one's `hover` (§9.4). When the program answers, the host sends
+  everything held as one round. An event of any other kind, such as a
+  `dragstart`, `click` or `focus`, is never held (Order, below), and the
+  round it goes in is out like any other. So the program answers every
+  round, a round of discrete events included: an unanswered `dragstart`
+  holds the whole stroke after it.
+- **How each kind merges.** A new event merges only into the newest event
+  held for its surface and finger, when that one is of the same kind and
+  element, with the same `mods`, and for a wheel the same `precise`.
+  Otherwise it is held after it. A `caret` merges into a held `input` of
+  its field, as its `sel`. Nothing is lost:
+
+  | kind | merged as |
+  | --- | --- |
+  | `drag` | the last: its `c`, `r`, `x`, `y`, `tx` and `ty`. A precise one (§9.1) also has every point since the last one sent, in `pts`, with their `pressure` |
+  | `move` | the last |
+  | `wheel` | summed, as within a frame (§9.9) |
+  | `gesture` | the last: its scale, angle and centre count from its start (§9.8) |
+  | `hover`, `caret`, `view`, `fit` | the last: each says a state |
+  | `input` | the last: its `value`, `rev` and `sel` |
+
+- **Answers: `ack`.** The host counts the events it sends each surface:
+  every `a=ev` with the surface's `s`, of a held kind or not, paced or
+  not, from the `a=doc` that creates the surface (§5.1), a merged event
+  as one whatever it merged. Replies are not counted. A command that names
+  a surface carries `ack`: how many of those events the program is done
+  with. On a paced surface, it answers every round whose events are all
+  within its `ack`, and one command can answer several rounds.
+
+  ```
+  ESC ] 7279 ; a=ready:s=<name>:ack=<n> ST
+  ```
+
+  - **`a=ready`** answers and changes nothing. The program sends it when
+    it has read events and has nothing else to send the surface. Like any
+    command, it is replied to only if asked (§3.6).
+  - **Any other command** to the surface answers too, by its `ack`: a
+    delta, a placement, an `a=field`, an `a=focus`, whether it succeeds
+    or fails. A delta that a timer, a peer or a caret's blink sends
+    carries the count as it stands, and answers what that count covers.
+    An `ack` no greater than the last one the host heard answers nothing,
+    and is no error. A command without `ack` answers nothing.
+  - **Done, not handled.** An event counts once the program has read it,
+    or dropped it unread, or merged it with another. A program that
+    counts as it decodes, before its handlers run, answers early, which
+    only lets the next round go sooner.
+  - **Every round.** A program **MUST** answer each round of a paced
+    surface once it is done with its events: unanswered, a round holds
+    the surface's held kinds indefinitely. One answer after several
+    rounds read together answers them all. An SDK keeps the count and
+    puts it on every command (SDK.md), so a program never counts.
+  - **An `ack` past the events sent** is taken as all of them. It is no
+    error: a relay that miscounts must not stall a surface. An `ack` to a
+    surface that is not paced, or an `a=ready` to one, does nothing and is
+    no error.
+  - `ack` is a whole number from 0 to 2^53 − 1 (§3.3), in decimal, in the
+    control, which a chunked command carries in its first chunk (§3.4);
+    the command answers at its last chunk. Any other value is `EINVAL`,
+    and the command is not applied. A malformed or aborted message (§3.7)
+    answers nothing.
+- **Turning it on and off.** `pace=1` turns pacing on and `pace=0` off,
+  and the surface keeps it until the program sends it again, as `p`, `f`
+  and `v` (§5.2). Off, the host sends what it holds at once, as one round
+  that needs no answer, and holds nothing after. The count goes on either
+  way.
+- **The window.** A host **MAY** keep more than one round out: one round
+  out at a time bounds a far program's events to one a round trip, where
+  the link would carry more. How many it keeps out is its own estimate,
+  from how long answers take and how often they come, and changes as the
+  link and the program do (HOST.md §6). With more than one round out, it
+  sends at most one new round a frame. A program sees no difference,
+  except that it may read several rounds together. Locally, or for a
+  program slower than its link, one round out is the most that helps.
+- **Order.** Everything else the host sends the program sends, before
+  itself, what is held, for every paced surface and the terminal's stream
+  (below), in the order held: an event not of a held kind, and anything
+  the host writes to the program's input, a key's bytes, a paste or a
+  mouse report. It does so whatever the window allows, so a merged event
+  never jumps one, and an Escape typed to cancel a move never arrives
+  before the move. A `dragend` sends its finger's held `drag` first, and a
+  precise `dragend` carries in its own `pts` the points since then.
+- **The terminal's stream.** An `a=edit` with `pace=1` (§10.6) paces a
+  held key's repeats the same way. The terminal's events, those with no
+  `s` (`command`, `caps`, `pointer`), are one stream, counted from the
+  host's reply to the query (§4), paced or not, which never starts again
+  otherwise. Its held kind is a repeated `command`, merged into one with
+  `times`, how many key presses it stands for; repeats of two names or two
+  keys never merge. It holds only while the screen in use has `pace=1`. A
+  command that is no repeat sends the held one first, and so does a switch
+  of screen or an `a=edit` that changes `take` or turns `pace` off. A
+  command with `ack` and no `s`, such as `a=ready:ack=<n>`, answers the
+  stream.
+- **Through a multiplexer** (§15), pacing holds between each pair of
+  hops, and each count is its own hop's (§15).
+- **Only in a 0.11 session.** A program sends `a=ready`, `ack` and
+  `pace` only in a session of 0.11 or later. A 0.10 session paces nothing:
+  `pace` and `ack` are keys it does not know, and ignores, and `a=ready`
+  is `EINVAL` (§15).
 
 ## 10. Keyboard and focus
 
@@ -2939,7 +3127,7 @@ next key. A program that selects, edits or undoes in its cells, as a text
 field does on a surface, takes the edit commands instead:
 
 ```
-ESC ] 7279 ; a=edit:take=copy,paste,undo,redo ST
+ESC ] 7279 ; a=edit:take=copy,paste,undo,redo[:pace=0|1] ST
 ```
 
 - **`take`** names the commands, the actions of the edit shortcuts
@@ -2958,12 +3146,22 @@ ESC ] 7279 ; a=edit:take=copy,paste,undo,redo ST
   ESC ] 7279 ; a=ev:e=command ; <base64 msgpack detail> ST
   ```
 
-  The detail is `{"name": str, "key": str}`: the command, and its key as
+  The detail is `{"name": str, "key": str}`, with `"times": int` for
+  a held key's repeats merged (below): the command, and its key as
   §10.4 names it from the bytes the program would have read for it, one
   name: `ctrl+c`, never `ctrl+key_c`, whichever name of the press the
   shortcut binds. A `paste` also has `"text": str`, the text on the
   clipboard, and none when the clipboard holds no text or the host cannot
   read it.
+- **Paced repeats.** An `a=edit` with `pace=1` asks the host to pace a held
+  key's repeats by the program's answers, as a paced surface's events are
+  (§9.10). While the terminal's stream has a round out, the host holds
+  the next repeat and counts on: when the program answers, it sends one
+  `command` with `times`, the key presses it stands for, 2 or more, and
+  none for one. A program **MUST** do the command `times` times, or what
+  that many would do, such as moving a page of lines at once. `pace=0`,
+  or an `a=edit` without `pace`, sends each repeat as it comes. Like
+  `take`, `pace` belongs to the screen.
 - **The program decides** what the command means. It copies what it has
   selected, and with nothing selected takes the command as its key, as a
   text field does (§10.2): `ctrl+c` still interrupts.
@@ -3222,7 +3420,17 @@ the text of §11.
   - for a program whose session has no `finger` (§9.1), it drops a drag
     whose `finger` is above 0, so that the program hears one drag at a
     time. Its first finger's drag goes on to its lift, where the older
-    version would have ended it at the second finger.
+    version would have ended it at the second finger;
+  - it keeps each hop's pacing apart (§9.10): it paces nothing for the
+    terminal, and passes `pace`, the events and the answers on, and turns
+    each answer's `ack` into the count of what that terminal sent. An
+    event of one terminal it merges with another's, or drops, it counts
+    for that terminal as read, and a terminal that attaches late starts
+    from 0 at the `a=doc` it is sent. Toward its programs it is the
+    host: each program's surfaces, and each program's terminal stream,
+    have counts of their own, while it asks its terminal for pacing once
+    for all of them, and takes what it consumes itself, such as its own
+    keys, as read at once.
 - **A field keeps its type,** from 0.2 on: a version that needs another type
   for it adds a field under a new name, as 0.3's `cellcss` took the place
   of 0.2's `cell`. A reader then never meets a field it knows with a type
@@ -3247,7 +3455,7 @@ the text of §11.
 
 ## 16. Conformance
 
-A host conforms to hotty version 0.10 when:
+A host conforms to hotty version 0.11 when:
 - it meets every **MUST** of this document;
 - it passes `conformance/vectors.json` (`conformance/README.md`).
 
@@ -3294,12 +3502,15 @@ reached the surface or passed through it, and whether a wheel or a key went
 on to the terminal. A host with `menu` also tells a test the level of the
 program's menu it shows, and lets it pick an item by its name.
 
+A host lets a test keep its window of rounds (§9.10) at one, so that what
+a paced surface holds does not depend on its estimate.
+
 This is a test interface, not part of the wire protocol.
 
 A library that speaks hotty for programs, an SDK, conforms when it meets
 [SDK.md](SDK.md) and passes the vectors' SDK sections: `build`, `encode`,
 `decode`, `scan`, `detect`, `keys` and `keymap`, and `edit` where it edits
-fields (SDK.md §4.6).
+fields (SDK.md §4.6), and `pace`, the `ack` it keeps (SDK.md).
 
 A multiplexer that is a host itself (§2) conforms as a host. One that
 passes hotty through conforms when it does what this document says of
@@ -3314,7 +3525,7 @@ The vectors do not test it.
 Detection (payload shortened):
 
 ```
-program → ESC ] 7279 ; a=q:n=1:v=0.10 ST  CSI c
+program → ESC ] 7279 ; a=q:n=1:v=0.11 ST  CSI c
 host    → ESC ] 7279 ; a=ok:n=1:re=q ; haF2pDAuMTCnY2VsbGNz… ST  CSI ? 62 ; 22 c
 ```
 
@@ -3884,6 +4095,40 @@ program → ESC 7  ESC [ 1 ; 1 H  ESC ] 7279 ; a=place:s=canvas:c=80:r=24:b=1:C=
   that asked for the wheel is a canvas that zooms. `precise` lets a canvas
   zoom on a wheel's notches and pan on a touchpad's two fingers, as
   drawing programs do; the host knows it, or guesses as pages do.
+- **Why the program paces, by answering.** Before 0.11 a drag sent an
+  event for each step crossed, a wheel and a gesture one a frame: the
+  host's rate, whatever the program could take. A program slower than
+  that, or one far off over SSH, read a queue, and the screen trailed the
+  hand by seconds once the queue grew (measured on a whiteboard on a 5k
+  shapes board: a slow program's stroke trailed by 5 s, paced by 0.1 s).
+  A rate the program names, such as `data-rate="30"`, is simpler, but it
+  does not follow a render that slows or a link that does, and those are
+  where the lag comes from. An answer does, as TCP's acknowledgements
+  pace a sender to the slower of the link and the reader. Pacing is asked
+  for, with `pace`, since a program that never answers would hold its
+  events for ever.
+- **Why merge, and keep every point.** Holding events without merging
+  them is a queue in the host instead of the pty. Merging the last of
+  each loses the path a brush needs, so the element says which it wants,
+  as browsers keep `getCoalescedEvents()` beside the frame's one
+  `pointermove`: the last step for a box's corner, every point for a
+  stroke (§9.1). A point's time counts from the drag's start, as a
+  `timeStamp` does, since a batch that arrives at once loses the time its
+  arrival told.
+- **Why answers carry a count.** Counted in order, one answer a round, an
+  answer is ambiguous: a program that reads two rounds at once and
+  answers each event it handles gives one round two answers, and the
+  second pairs with a later round. On a far link that made the host think
+  answers came at once, and keep one round out where four fitted
+  (measured at 80 ms). The count says exactly what the program has read,
+  so answers pair whatever the program's reads and writes, and a
+  multiplexer, which merges and drops its terminals' events, translates
+  it per hop.
+- **Why a window of rounds.** One round out at a time bounds a far
+  program's events to one a round trip: 6 to 11 a second on an 80 ms
+  link for a program that keeps up. Keeping several out fills the link,
+  as TCP's window does; it is the host's estimate, so the spec allows it
+  and leaves the estimate to the host.
 - **Why a bounce says nothing.** A rubber band past a scroll's edge and a
   coast after a fling are how scrolling feels on touch devices, and they
   are the host's, as scrollbars and snapping are (§5.3). Browsers fire no
