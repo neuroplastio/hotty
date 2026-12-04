@@ -2067,8 +2067,9 @@ a table of contents does, or to fetch what comes into view.
     with the areas as drawn in that frame, as `IntersectionObserver`
     reports in the middle of a scroll. Areas that only move, and `end`
     alone, send nothing until it rests, and then one `view`. A scroll
-    rests as the platform says, and a wheel 150 ms after its last event
-    (§9.11).
+    rests as the platform says, a wheel 150 ms after its last event
+    (§9.11), a drag when the hold of its release ends, at the answer, and
+    a coast at its rest or when it is cut short.
   - On a paced surface with a round out, such a `view` is held and merged
     as any (§9.10), which is what a margin is for.
 - **Lifetime.** It holds while an element asks, across placements and
@@ -2243,7 +2244,9 @@ The names and the values are those of Safari's `GestureEvent`.
     transform: the frame CSS's `transform-origin` uses. A drag the gesture
     grew from reports its own (It takes over, below). So a program commits
     a gesture, a pan and a zoom about where the fingers were, with no
-    steps.
+    steps. The centre at `gesturestart` is where the fingers were when
+    the second touched, as its `c` and `r` say, before either went past
+    the slop; `scale` and `rotation` count from there too.
   - **`rotation` and `angle`.** A host sends `rotation` in a session of
     0.12 or later, and `angle`, the same value, in a session of 0.11 or
     earlier, which has none of `gestureend`'s `translation` and `origin`
@@ -2503,7 +2506,9 @@ that does this has the feature `feedback` (§4).
 - **`aria-busy` while it waits.** From a release until its answer, the
   host sets `aria-busy="true"` on the element, unless the program set
   `aria-busy` on it itself. A release is a `dragend` without `cut`, a
-  `gestureend`, or the wheel's rest (`wheelend`). The document styles the
+  `gestureend`, or the wheel's rest (`wheelend`). It stays while any hold
+  of the element is unanswered, a coast's and its `coastcancel`'s round
+  included, and goes when the last is answered. The document styles the
   element as waiting, and assistive technology reads it.
 
 #### What the host writes
@@ -2558,8 +2563,8 @@ that does this has the feature `feedback` (§4).
   CSS applies `translate`, `rotate` and `scale` in that order, about
   `transform-origin`, so what is under the fingers stays under them.
 - **`data-hotty-moving` while it moves.** From the press that starts a
-  drag until its release, through a gesture and a coast, and while the
-  host shows wheel moves the program has not answered, the host sets
+  drag until its release, through a gesture and a coast, and from the
+  wheel's first move until it rests (`wheelend`), the host sets
   `data-hotty-moving`, with an empty value, on the element, for every
   kind of pointer. As with the properties, the program never sees it. A
   document turns its transitions off on it, so the element follows the
@@ -2634,9 +2639,10 @@ that does this has the feature `feedback` (§4).
   | `dismiss(<axis> <d>)` | off the side it was thrown towards along `x` or `y`, when its projected travel there is past `d`; otherwise back |
   | `snap(<axis> <--p>: <v>, …)` | onto the value of the program's property `--p` nearest its value plus the projected travel along `x` or `y` |
 
-  - **One policy.** An element has at most one axis policy (`dismiss` or
-    `snap`) in `data-release`: two are an error the host ignores, and the
-    first wins. A gesture's end settles by `data-zoom` (Zoom, below).
+  - **One policy.** `data-release` holds exactly one of these policies.
+    Anything else in it is ignored, and of two policies the first wins:
+    `coast(normal) return` is `return`. A gesture's end settles by
+    `data-zoom` (Zoom, below).
   - **Projected** travel is `translation` plus `velocity` times 150 ms
     (§9.1).
   - **Values.** `n`, each snap `v`, and `d` where it is not a
@@ -2665,6 +2671,9 @@ that does this has the feature `feedback` (§4).
 - **Where it is aimed: `aim`.** An element with `dismiss` or `snap` and
   `aim` in its `data-on` hears `aim` while it is dragged, and only then,
   each time the `to` a release would give changes, with `{"to": str}`.
+  The host works that `to` out again in every frame of the drag, from the
+  translation and the velocity then, so a pointer held still, whose
+  velocity falls to 0, can change it without a move.
   It goes after the `drag` of the same move, if there is one, in the same
   round, and none is sent for the `to` the drag began with. So a sheet
   pulled up loads its list while the finger is still down.
@@ -2721,7 +2730,9 @@ that does this has the feature `feedback` (§4).
     moves content the other way.
   - Ctrl with the wheel multiplies its scale by `exp(−dy / 100)` where
     `precise`, and by `exp(−dy / 500)` for a wheel's notches, about the
-    pointer, which becomes the pivot (One transform, above). A touchpad's
+    pointer, which becomes the pivot (One transform, above). It adds no
+    translation of its own: the translate properties carry only what the
+    pivot makes of it, M(origin) − origin. A touchpad's
     pinch is a gesture (§9.8) where the host gets it as one; a browser
     host gets it as Ctrl with the wheel, `precise`, and moves the element
     so.
@@ -2732,9 +2743,10 @@ that does this has the feature `feedback` (§4).
     program zooms about the same point. It is in the frame of
     `gestureend`'s `origin`, and on a Ctrl wheel it is what
     `--hotty-origin-x/-y` becomes. (`x` and `y` are its steps, §9.9.)
-  - While the host shows wheel moves the program has not answered, the
-    element has `data-hotty-moving`, so a document's transitions do not
-    animate each step.
+  - Until the wheel rests, the element has `data-hotty-moving`, so a
+    document's transitions do not animate each step. It goes at
+    `wheelend`, so the transitions animate what the rest settles under a
+    policy or a snap.
 - **Round by round.** The host shows what the program has not answered:
   when a round is answered, it takes that round's wheels out of what it
   shows, as ink commits in chunks, and the program moves the element by
@@ -2744,7 +2756,8 @@ that does this has the feature `feedback` (§4).
   `data-wheel="move"`, and on no other, the host then sends
   `wheelend`, with `t` the element and `{"translation": [float, float]}`:
   the sum of the `−dx, −dy` it showed since the wheel began to move the
-  element after its last rest, in CSS pixels, as `dragend`'s. The answer
+  element after its last rest, in CSS pixels, as `dragend`'s, the plain
+  wheel's alone: a Ctrl wheel adds nothing to it. The answer
   to its round ends the hold, as for a drag.
 - **A release policy settles the rest.** On an element whose
   `data-release` settles a drag where it goes (`return`, `grid`,
@@ -2768,8 +2781,11 @@ that does this has the feature `feedback` (§4).
 - **Zoom bounds: `minimum-scale` and `maximum-scale`.** The host keeps
   `--p` × `--hotty-scale` within [min, max] in every frame it shows,
   through a pinch, a Ctrl wheel and a snap, and composes the translation
-  with the scale it kept, so the point under the fingers or the pointer
-  stays put while the bound holds.
+  with the scale it kept. The scale stops at the bound, but the gesture
+  goes on moving: the point of the content under the fingers' centre
+  stays under it as the centre moves, as without a bound, with the scale
+  held there; under a Ctrl wheel, the point under the pointer stays
+  put.
   - A document's CSS that clamped the scale itself would leave the host's
     translation composed for a scale it did not show, so the bound is the
     host's.
