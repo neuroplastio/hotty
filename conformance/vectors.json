@@ -38958,6 +38958,1389 @@
      "events": []
     }
    ]
+  },
+  {
+   "name": "a canvas with data-release=coast and zoom snaps: a drag coasts; a pinch's end snaps to the value nearest --p times the scale shown, by ratio, about the fingers' final centre, and does not coast; gestureend carries the fingers' own scale, translation and origin, and the snap as written (SPEC \u00a79.8, \u00a79.11)",
+   "requires": [
+    "feedback",
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=g data-on=\"drag gesture\" data-release=\"coast\" data-zoom=\"--zoom minimum-scale=0.25 maximum-scale=8 snap(0.5, 1, 2, 4)\" style=\"--zoom: 2;touch-action:none;left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(3*var(--hotty-cell-h))\">g</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "c": 1,
+        "r": 1,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "moving": true,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "c": 3,
+        "r": 1,
+        "translation": [
+         2.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-translate-x": {
+        "rest": 0.998
+       },
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "2"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      4,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      6,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      10,
+      1
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "c": 5,
+        "r": 1,
+        "fingers": 2,
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 3.0,
+       "--hotty-rotate": 0.0,
+       "--hotty-translate-x": 2.0,
+       "--hotty-translate-y": 0.0,
+       "--hotty-origin-x": 5.5,
+       "--hotty-origin-y": 1.5
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 3.0,
+        "rotation": 0.0,
+        "c": 7,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "4"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": [
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 3.0,
+        "rotation": 0.0,
+        "c": 7,
+        "r": 1,
+        "fingers": 2,
+        "translation": [
+         2.0,
+         0.0
+        ],
+        "origin": [
+         5.5,
+         1.5
+        ],
+        "to": "4"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-translate-x": 2.0,
+       "--hotty-translate-y": 0.0,
+       "--hotty-origin-x": 5.5,
+       "--hotty-origin-y": 1.5,
+       "--zoom": null
+      },
+      "attrs": {
+       "aria-busy": "true",
+       "data-hotty-moving": null
+      }
+     },
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "5"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": null,
+       "--hotty-rotate": null,
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null,
+       "--hotty-origin-x": null,
+       "--hotty-origin-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "while a gesture moves an element the host writes its scale, rotation, the centre's travel and the centre at gesturestart as the origin, one transform; when the first of two fingers lifts, gestureend carries them, the hold keeps them, and the finger left moves nothing (SPEC \u00a79.8, \u00a79.11)",
+   "requires": [
+    "feedback",
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=g data-on=\"gesture\" style=\"touch-action:none;left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(11*var(--hotty-cell-h))\">g</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "14",
+      "r": "12",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      6,
+      2
+     ],
+     "events": []
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      8,
+      4
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      10,
+      6
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "c": 7,
+        "r": 3,
+        "fingers": 2,
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-rotate": 0.0,
+       "--hotty-translate-x": 1.0,
+       "--hotty-translate-y": 1.0,
+       "--hotty-origin-x": 7.5,
+       "--hotty-origin-y": 3.5
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      2,
+      6
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      6,
+      10
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-rotate": 180.0,
+       "--hotty-translate-x": -3.0,
+       "--hotty-translate-y": 5.0,
+       "--hotty-origin-x": 7.5,
+       "--hotty-origin-y": 3.5
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "rotation": 180.0,
+        "c": 4,
+        "r": 8,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": [
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "rotation": 180.0,
+        "c": 4,
+        "r": 8,
+        "fingers": 2,
+        "translation": [
+         -3.0,
+         5.0
+        ],
+        "origin": [
+         7.5,
+         3.5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-rotate": 180.0,
+       "--hotty-translate-x": -3.0,
+       "--hotty-translate-y": 5.0,
+       "--hotty-origin-x": 7.5,
+       "--hotty-origin-y": 3.5
+      },
+      "attrs": {
+       "aria-busy": "true",
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      2,
+      2
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-rotate": 180.0,
+       "--hotty-translate-x": -3.0,
+       "--hotty-translate-y": 5.0
+      }
+     }
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": null,
+       "--hotty-rotate": null,
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null,
+       "--hotty-origin-x": null,
+       "--hotty-origin-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "a drag a gesture takes over keeps what it showed: the gesture composes with it about the centre at gesturestart, so a drag of 2 then \u00d71.5 with a pan of 1 writes translate 4, and the two hold until the answer to gestureend's round (SPEC \u00a79.8, \u00a79.11)",
+   "requires": [
+    "feedback",
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=bd data-on=\"drag gesture\" style=\"touch-action:none;left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(3*var(--hotty-cell-h))\">bd</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "3",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "c": 1,
+        "r": 1,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "bd"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 2.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      7,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      9,
+      1
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 3,
+        "r": 1,
+        "finger": 0,
+        "cut": true,
+        "translation": [
+         2.0,
+         0.0
+        ]
+       }
+      },
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "c": 5,
+        "r": 1,
+        "fingers": 2,
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "bd"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 1.5,
+       "--hotty-rotate": 0.0,
+       "--hotty-translate-x": 4.0,
+       "--hotty-translate-y": 0.0,
+       "--hotty-origin-x": 5.5,
+       "--hotty-origin-y": 1.5
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "scale": 1.5,
+        "rotation": 0.0,
+        "c": 6,
+        "r": 1,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "4"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": [
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "bd",
+       "detail": {
+        "scale": 1.5,
+        "rotation": 0.0,
+        "c": 6,
+        "r": 1,
+        "fingers": 2,
+        "translation": [
+         1.0,
+         0.0
+        ],
+        "origin": [
+         5.5,
+         1.5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "bd"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 1.5,
+       "--hotty-translate-x": 4.0,
+       "--hotty-translate-y": 0.0,
+       "--hotty-origin-x": 5.5,
+       "--hotty-origin-y": 1.5
+      },
+      "attrs": {
+       "aria-busy": "true",
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "5"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "bd"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": null,
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null,
+       "--hotty-origin-x": null,
+       "--hotty-origin-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "data-zoom keeps --p times the scale it shows within its bounds in every frame, about the point under the fingers, with no step at the release; gestureend carries the fingers' own scale (SPEC \u00a79.8, \u00a79.11)",
+   "requires": [
+    "feedback",
+    "pinch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=cv data-on=\"gesture\" data-zoom=\"--zoom minimum-scale=0.5 maximum-scale=2\" style=\"--zoom: 2;left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\">cv</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "2",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pinch": "begin",
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 3,
+        "r": 1,
+        "fingers": 2,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "update",
+     "scale": 3.0,
+     "angle": 0.0,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 1.0,
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 0.0,
+       "--hotty-origin-x": 3.5,
+       "--hotty-origin-y": 1.5
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "pinch": "end",
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 3.0,
+        "rotation": 0.0,
+        "c": 3,
+        "r": 1,
+        "fingers": 2
+       }
+      },
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 3.0,
+        "rotation": 0.0,
+        "c": 3,
+        "r": 1,
+        "fingers": 2,
+        "translation": [
+         0.0,
+         0.0
+        ],
+        "origin": [
+         3.5,
+         1.5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 1.0,
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": null,
+       "--hotty-translate-x": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pinch": "begin",
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 3,
+        "r": 1,
+        "fingers": 2,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "update",
+     "scale": 0.2,
+     "angle": 0.0,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 0.25,
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 0.0,
+       "--hotty-origin-x": 3.5,
+       "--hotty-origin-y": 1.5
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "pinch": "end",
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 0.2,
+        "rotation": 0.0,
+        "c": 3,
+        "r": 1,
+        "fingers": 2
+       }
+      },
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 0.2,
+        "rotation": 0.0,
+        "c": 3,
+        "r": 1,
+        "fingers": 2,
+        "translation": [
+         0.0,
+         0.0
+        ],
+        "origin": [
+         3.5,
+         1.5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 0.25,
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "6"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": null,
+       "--hotty-translate-x": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "bounce: past a bound a pinch shows max \u00d7 (S / max)^0.3, and at its end eases back to the bound, or with zoom snaps to the snap nearest the bounded scale, which gestureend names; data-zoom's parts may go separated by commas (SPEC \u00a79.11)",
+   "requires": [
+    "feedback",
+    "pinch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=cv data-on=\"gesture\" data-zoom=\"--zoom minimum-scale=0.5 maximum-scale=2 bounce\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\">cv</i><i id=ws data-on=\"gesture\" data-zoom=\"--zoom minimum-scale=0.5, maximum-scale=2, bounce snap(0.5, 1.5)\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(12*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\">ws</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "4",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pinch": "begin",
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "c": 3,
+        "r": 1,
+        "fingers": 2,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "update",
+     "scale": 4.0,
+     "angle": 0.0,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.4623,
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 0.0,
+       "--hotty-origin-x": 3.5,
+       "--hotty-origin-y": 1.5
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "pinch": "end",
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 4.0,
+        "rotation": 0.0,
+        "c": 3,
+        "r": 1,
+        "fingers": 2
+       }
+      },
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "cv",
+       "detail": {
+        "scale": 4.0,
+        "rotation": 0.0,
+        "c": 3,
+        "r": 1,
+        "fingers": 2,
+        "translation": [
+         0.0,
+         0.0
+        ],
+        "origin": [
+         3.5,
+         1.5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "cv"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": null,
+       "--hotty-translate-x": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      3
+     ],
+     "events": []
+    },
+    {
+     "pinch": "begin",
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "ws",
+       "detail": {
+        "c": 3,
+        "r": 3,
+        "fingers": 2,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "update",
+     "scale": 4.0,
+     "angle": 0.0,
+     "events": []
+    },
+    {
+     "pinch": "end",
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "ws",
+       "detail": {
+        "scale": 4.0,
+        "rotation": 0.0,
+        "c": 3,
+        "r": 3,
+        "fingers": 2
+       }
+      },
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "ws",
+       "detail": {
+        "scale": 4.0,
+        "rotation": 0.0,
+        "c": 3,
+        "r": 3,
+        "fingers": 2,
+        "translation": [
+         0.0,
+         0.0
+        ],
+        "origin": [
+         3.5,
+         1.5
+        ],
+        "to": "1.5"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "ws"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-scale": 1.5,
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 0.0,
+       "--hotty-origin-x": 3.5,
+       "--hotty-origin-y": 1.5
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "6"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "ws"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": null,
+       "--hotty-translate-x": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    }
+   ]
   }
  ],
  "wire": [
