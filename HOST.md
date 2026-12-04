@@ -8,7 +8,7 @@ path: host-design
 
 # hotty hosts
 
-    Version:  0.10, with SPEC.md 0.10
+    Version:  0.12, with SPEC.md 0.12
     Status:   Draft. Guidance for hosts, not part of the protocol.
     Licence:  CC BY 4.0
 
@@ -31,7 +31,7 @@ ask for it. A document may use what it describes, but it can't count on it
 2. Fonts
 3. Buttons
 4. What the media features follow
-5. Speaking 0.10 as well
+5. Speaking 0.11 as well
 6. Pacing's window
 7. Implementations
 
@@ -388,28 +388,30 @@ Where a host reads the pointers that `pointer`, `any-pointer`, `hover` and
   the browser already applies to the surfaces' CSS, so the addon does
   nothing. A phone's browser says `coarse` and no hover.
 
-## 5. Speaking 0.10 as well
+## 5. Speaking 0.11 as well
 
-hotty's own stack, hosts and SDKs, speaks 0.10 along with 0.11. SPEC.md §15
+hotty's own stack, hosts and SDKs, speaks 0.11 along with 0.12. SPEC.md §15
 lets a host speak several versions, and the rest is what the stack does
 with it. A host that does not speak a program's version answers it with
-`EVERSION` (SPEC.md §4), and the program falls back: a 0.9 program meets
-a 0.11 host so. Each version is the session's in its wire: a host switches
+`EVERSION` (SPEC.md §4), and the program falls back: a 0.10 program meets
+a 0.12 host so. Each version is the session's in its wire: a host switches
 the events it sends, their fields, and the words of `data-on` it reads, by
 the version it answered in.
 
-- **A host that speaks 0.10 as well** answers a program that lists 0.10
-  and not 0.11 in 0.10, and speaks 0.10 to it from then on (SPEC.md §4). A
-  query that lists both is answered in 0.11, the highest the two share.
-- **A 0.10 session hears 0.10's events.**
-  - Nothing is paced (SPEC.md §9.10): `pace` on a placement or an
-    `a=edit`, and `ack` on any command, are keys 0.10 does not have, and
-    are ignored; `a=ready` is an unknown action, `EINVAL`.
-  - No `path` and no `move` in `data-on`: neither word is read, so a drag
-    carries no `pts` or `pressure`, and no `move` is sent (SPEC.md §9.1, §9.4).
-  - No `x` or `y` on a `click`, `press`, `auxclick` or `contextmenu`, and
-    no `times` on a `command` (SPEC.md §9, §10.6).
-- **The rest is drawn, not told,** in every session, a 0.10 one included:
+- **A host that speaks 0.11 as well** answers a program that lists 0.11
+  and not 0.12 in 0.11, and speaks 0.11 to it from then on (SPEC.md §4). A
+  query that lists both is answered in 0.12, the highest the two share.
+- **A 0.11 session hears 0.11's events.**
+  - Nothing is shown of a drag by the host (SPEC.md §9.11): `heading` in
+    `data-on` is not read, nor are `data-release`, `data-coast`,
+    `data-wheel`, `data-ink`, `data-zoom` and `data-view-margin`, and no
+    `wheelend`, `coastend` or `heading` is sent. The host sets none of its
+    properties and attributes on the session's surfaces.
+  - A gesture carries `angle`, the value 0.12 calls `rotation` (SPEC.md
+    §9.8). No `translation`, `velocity`, `origin`, `offset` or `to` is
+    sent.
+  - `view` is sent once a scroll rests, not while it moves (SPEC.md §9.5).
+- **The rest is drawn, not told,** in every session, a 0.11 one included:
   the media features follow the device (SPEC.md §8, and §4.2 here), and
   a bounce or a coast past a scroll's edge (SPEC.md §5.3) sends nothing in
   any version.
