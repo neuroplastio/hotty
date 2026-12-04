@@ -3905,7 +3905,7 @@ A host conforms to hotty version 0.12 when:
 
 The vectors check replies, error codes, every delta op, morph, context
 parsing, `a=field` and revisions, resources, drags and their steps, precise drags' points, steps on clicks and presses, presses with Alt, context menus, other buttons and their drags, long presses, a drag per finger, gestures, the wheel, the kind of pointer, `fit`, hover, `move`, pacing (`pace`, `ack` and `a=ready`),
-`area`, scrolling and scroll snapping, `reveal`, `scroll` and `view`, `hit`, touch in the
+`area`, scrolling and scroll snapping, `reveal`, `scroll` and `view`, local feedback (its holds, release policies, coasts, wheel moves and zoom), `hit`, touch in the
 cells, backdrops, focus fixup, prefixes, edit commands, menus, keymaps and the envelope,
 and their `keys`, `keymap` and `edit` sections a host's key names (§10.4), keymaps and
 actions (§10.2). They inspect documents and events, not pixels. The vectors
@@ -3944,7 +3944,12 @@ release. A host
 with `passthrough` or `backdrop` also tells the test whether each of those
 reached the surface or passed through it, and whether a wheel or a key went
 on to the terminal. A host with `menu` also tells a test the level of the
-program's menu it shows, and lets it pick an item by its name.
+program's menu it shows, and lets it pick an item by its name. A host
+with `feedback` also tells a test the custom properties and the
+attributes it sets on an element (§9.11), and whether it draws a stroke
+of ink on it, once what it shows has come to rest if the test asks; and
+lets a test let go of a drag while the pointer moves, or after holding
+it still.
 
 A host lets a test keep its window of rounds (§9.10) at one, so that what
 a paced surface holds does not depend on its estimate.

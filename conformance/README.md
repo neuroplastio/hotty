@@ -100,7 +100,7 @@ it. A list names several, all required:
   among them. Nor do test hosts keep a
   history, so they skip `"undo"`.
 
-Its steps come in eight kinds.
+Its steps come in nine kinds.
 
 **Send** `{ "send": {control}, "payload": text?, "payload_b64": str?, "body":
 value?, "reply": …, "events": … }`: the command goes to the host as the
@@ -191,6 +191,20 @@ checked).
   `DOM_DELTA_LINE`, or what makes those lines on a platform whose notch is
   several; the host is told which, or guesses from what it is sent as it
   would from the device. Absent: the runner's choice.
+  Over an element the host moves (`data-wheel="move"` on a paced
+  surface, SPEC §9.11), the wheel comes to rest 150 ms after its last
+  event, and its `wheelend` is among the step's events. `"rest": false`:
+  the runner neither waits for that rest nor ends the gesture. It takes
+  the steps that follow at once, each within 150 ms of the wheel's last
+  event, so the wheel has not rested while they run, and a wheel step
+  among them goes on with the same gesture; the wheel rests in the first
+  Look with `"rest": true` (below), whose events have its `wheelend`.
+- `"moving"`, on an `"up"` that follows a `"move"` of a drag: `true`
+  lets go within 100 ms of that move, the pointer still moving along it,
+  so the drag's `velocity` is not 0 along that move (SPEC §9.1);
+  `false` holds the pointer still for more than 100 ms first, so its
+  `velocity` is `[0.0, 0.0]`, which the vector then writes. Absent: the
+  runner's choice.
 - `"leave"` takes the pointer out of the terminal's window.
 - `"keys"`: the modifier keys held during the step (`shift`, `ctrl`, `alt`,
   `super`); none when absent.
@@ -243,8 +257,9 @@ checked).
     `gestureend` its `origin`, but where the vector's points are not
     cells' centres (a mark sized in cells' widths alone, below). A vector
     leaves a `dragend`'s `velocity` out, since how fast a runner's moves
-    go is its own: a runner checks that the event's is two floats and
-    drops it before comparing. A vector that
+    go is its own, but after a release held still (`"moving": false`,
+    above), where it is `[0.0, 0.0]`: a runner checks that the event's is
+    two floats and drops it before comparing. A vector that
     leaves out one of the others, where the event carries it, does not
     check it either: the runner checks that it is two floats and drops
     it. `null` for any of them means the event has none, as in a session
@@ -259,6 +274,34 @@ checked).
     in that event or an earlier one of the drag. An axis without steps is
     0 in each point. The rest of the detail is compared as above, so a
     mouse's drag has no `pressure`.
+
+**Look** `{ "look": [surface, id], "rest": true?, "expect": {…}, "events":
+[ … ] }`: what the host shows of an element on its own (SPEC §9.11,
+§16), which no `inspect` sees, in a vector that requires `"feedback"`.
+The runner reads it once the host has drawn the frames the steps before
+it made, as it waits for a command's events. With `"rest": true` it
+first waits until what the host shows of the element comes to rest: a
+coast at its rest, a bounce's ease at its end, the wheel 150 ms after its
+last event. `"events"` are then the events the host sent while it waited,
+as for a pointer step; absent, and without `rest`, not checked. Every key
+of `expect` is checked, and keys it leaves out are not:
+- `props`: the custom properties the host writes on the element (SPEC
+  §9.11), each by name: `null` where the host writes none, whatever the
+  document's own style sets; `true` where it writes one, whatever its
+  value; otherwise its value. `--hotty-translate-x` and
+  `--hotty-origin-x` are written in cells, as a wheel's pixels are, and
+  compared times the host's `cellcss` `w`, and the `-y` ones times `h`,
+  within a CSS pixel; the others (`--hotty-scale`, `--hotty-rotate`, and
+  the `--p` that a `snap` writes) as floats in a detail are (Floats,
+  above). A translation may also be `{"rest": r}`: where a coast of rate
+  r rests along that axis (SPEC §9.11, The coast), the element's last
+  `dragend`'s `translation` plus its `velocity` over −ln r, from the
+  values the event carried.
+- `attrs`: the attributes the host sets, `aria-busy` and
+  `data-hotty-moving`, as the element has them, a value the program gave
+  it included; `null` for none.
+- `ink`: whether the host draws a provisional stroke on it (SPEC §9.11,
+  Ink).
 
 **Touch** `{ "touch": "down" | "move" | "hold" | "up", "finger": n, "s":
 surface, "at": …, "keys": [ … ], "terminal": …, "mouse": …, "events": [ …
