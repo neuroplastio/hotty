@@ -2514,11 +2514,14 @@ that does this has the feature `feedback` (§4).
 
   | property | value |
   | --- | --- |
-  | `--hotty-translate-x`, `--hotty-translate-y` | the translation, across and down, in the surface's CSS pixels. A drag's is the pointer's offset from where the drag began, as `dragend`'s `translation` counts it (§9.1) |
-  | `--hotty-scale` | the scale: a gesture's `scale` (§9.8), or the wheel's (Wheel moves, below) |
+  | `--hotty-translate-x`, `--hotty-translate-y` | the translation, across and down, in the surface's CSS pixels. A drag's is the pointer's travel from where the drag began, as `dragend`'s `translation` counts it (§9.1) |
+  | `--hotty-scale` | the scale: a gesture's `scale` (§9.8), or the wheel's (Wheel moves, below). An element's zoom, not the capability `scale` (§4), which is the display's device pixels per CSS pixel |
   | `--hotty-rotate` | the turn in degrees, clockwise: a gesture's `rotation` (§9.8) |
   | `--hotty-origin-x`, `--hotty-origin-y` | the point the scale and the turn are about, in CSS pixels from the top left of the element's border box as the document lays it out, before any transform: the frame CSS's `transform-origin` uses |
 
+  - **Names.** The events' fields are nouns, as Safari's and UIKit's are
+    (`translation`, `rotation`, `scale`, `origin`); the properties are
+    verbs, as CSS's are (`translate`, `rotate`, `scale`).
   - Unitless works in any `calc()`, as `--hotty-px` (§8) does, and
     becomes a length with `* 1px` and an angle with `* 1deg`.
   - The host writes them in every frame where what it shows changed,
@@ -2726,8 +2729,9 @@ that does this has the feature `feedback` (§4).
     (§9.10). Its detail also carries `"offset": [float, float]`: the
     pointer less the top left of the element's border box as the document
     lays it out, in CSS pixels, not mapped through any transform, so the
-    program zooms about the same point. (`x` and `y` are its steps,
-    §9.9.)
+    program zooms about the same point. It is in the frame of
+    `gestureend`'s `origin`, and on a Ctrl wheel it is what
+    `--hotty-origin-x/-y` becomes. (`x` and `y` are its steps, §9.9.)
   - While the host shows wheel moves the program has not answered, the
     element has `data-hotty-moving`, so a document's transitions do not
     animate each step.
@@ -2736,7 +2740,8 @@ that does this has the feature `feedback` (§4).
   shows, as ink commits in chunks, and the program moves the element by
   the sums it heard.
 - **The rest: `wheelend`.** The wheel rests 150 ms after its last event
-  over the element, for `view` (§9.5) as here. The host then sends
+  over the element, for `view` (§9.5) as here. On an element with
+  `data-wheel="move"`, and on no other, the host then sends
   `wheelend`, with `t` the element and `{"translation": [float, float]}`:
   the sum of the `−dx, −dy` it showed since the wheel began to move the
   element after its last rest, in CSS pixels, as `dragend`'s. The answer
@@ -3887,7 +3892,10 @@ the text of §11.
   An extension **MUST NOT** be required for a document or program to work on
   another host.
 - `--hotty-*`, `data-hotty-*` and unprefixed control keys belong to this
-  specification.
+  specification, and so do the unprefixed attributes hotty reads:
+  `data-on`, `data-keys`, `data-keys-inner`, `data-steps`,
+  `data-release`, `data-zoom`, `data-wheel`, `data-ink` and
+  `data-view-margin`.
 
 ## 16. Conformance
 
@@ -4498,7 +4506,7 @@ program → ESC 7  ESC [ 1 ; 1 H  ESC ] 7279 ; a=place:s=canvas:c=80:r=24:b=1:C=
     fire.
 - **Why a gesture is a few numbers.** A pinch, a turn and a two-finger
   pan are one transform of the fingers, and a program takes from it what
-  it needs: a chart its scale about the centre, a photo its angle, a board
+  it needs: a chart its scale about the centre, a photo its rotation, a board
   the moving centre. The values are Safari's `GestureEvent`'s, which a
   trackpad gives too, so a touchpad's pinch is the same gesture. At most
   one a frame, as hover and `fit` are: the program answers with a delta,
