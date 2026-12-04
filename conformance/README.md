@@ -238,14 +238,17 @@ checked).
     `gestureend`'s, a `wheelend`'s and a `coastcancel`'s `translation`, a
     `gestureend`'s `origin` and a `wheel`'s `offset` are written in
     cells, as a wheel's pixels are: a runner compares each part times the
-    host's `cellcss` `w` or `h`, within a CSS pixel. A vector leaves a
-    `dragend`'s `velocity` out, since how fast a runner's moves go is its
-    own: a runner checks that the event's is two floats and drops it
-    before comparing. A vector that leaves out one of the others, where
-    the event carries it, does not check it either: the runner checks
-    that it is two floats and drops it. `null` for any of them means the
-    event has none, as in a session of 0.11. `to` is compared as any
-    string.
+    host's `cellcss` `w` or `h`, within a CSS pixel. Every `dragend` and
+    `gestureend` of a 0.12 session writes its `translation`, and every
+    `gestureend` its `origin`, but where the vector's points are not
+    cells' centres (a mark sized in cells' widths alone, below). A vector
+    leaves a `dragend`'s `velocity` out, since how fast a runner's moves
+    go is its own: a runner checks that the event's is two floats and
+    drops it before comparing. A vector that
+    leaves out one of the others, where the event carries it, does not
+    check it either: the runner checks that it is two floats and drops
+    it. `null` for any of them means the event has none, as in a session
+    of 0.11. `to` is compared as any string.
   - **Points.** A precise drag's `pts` (SPEC §9.1) holds every move the
     platform reported, and how many a runner's step makes is the
     runner's. So a vector's `pts` lists only the steps its own steps moved

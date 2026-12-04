@@ -1396,7 +1396,11 @@
        "detail": {
         "c": 1,
         "r": 0,
-        "mods": 5
+        "mods": 5,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ]
@@ -1459,7 +1463,11 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       },
       {
@@ -1509,7 +1517,11 @@
        "t": "b",
        "detail": {
         "c": 4,
-        "r": 0
+        "r": 0,
+        "translation": [
+         3.0,
+         0.0
+        ]
        }
       }
      ]
@@ -1570,7 +1582,11 @@
        "t": "b",
        "detail": {
         "c": 4,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       },
       {
@@ -1777,7 +1793,11 @@
        "detail": {
         "c": 4,
         "r": 0,
-        "cut": true
+        "cut": true,
+        "translation": [
+         3.0,
+         0.0
+        ]
        }
       }
      ]
@@ -1831,7 +1851,11 @@
        "detail": {
         "c": 1,
         "r": 0,
-        "cut": true
+        "cut": true,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ]
@@ -2413,7 +2437,11 @@
        "detail": {
         "c": 1,
         "r": 2,
-        "x": 0
+        "x": 0,
+        "translation": [
+         -3.0,
+         2.0
+        ]
        }
       }
      ]
@@ -2525,7 +2553,11 @@
        "detail": {
         "c": 2,
         "r": 3,
-        "y": 4
+        "y": 4,
+        "translation": [
+         1.0,
+         3.0
+        ]
        }
       }
      ]
@@ -2572,7 +2604,11 @@
        "t": "bad",
        "detail": {
         "c": 2,
-        "r": 2
+        "r": 2,
+        "translation": [
+         1.0,
+         0.0
+        ]
        }
       }
      ]
@@ -2728,7 +2764,11 @@
         "c": 4,
         "r": 4,
         "tx": 2,
-        "ty": 2
+        "ty": 2,
+        "translation": [
+         3.0,
+         4.0
+        ]
        }
       }
      ]
@@ -2792,7 +2832,11 @@
        "t": "pin",
        "detail": {
         "c": 1,
-        "r": 5
+        "r": 5,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       },
       {
@@ -2948,7 +2992,11 @@
        "detail": {
         "c": 1,
         "r": 0,
-        "mods": 2
+        "mods": 2,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       },
       {
@@ -4335,7 +4383,11 @@
        "t": null,
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         -3.0,
+         0.0
+        ]
        }
       }
      ]
@@ -5385,7 +5437,11 @@
        "t": null,
        "detail": {
         "c": 1,
-        "r": 2
+        "r": 2,
+        "translation": [
+         0.0,
+         2.0
+        ]
        }
       },
       {
@@ -5593,7 +5649,11 @@
        "detail": {
         "c": 6,
         "r": 0,
-        "finger": 0
+        "finger": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
        }
       },
       {
@@ -13550,7 +13610,11 @@
        "t": "d",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ]
@@ -13733,7 +13797,11 @@
        "t": "g",
        "detail": {
         "c": 2,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ]
@@ -14268,7 +14336,11 @@
        "t": "g",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ],
@@ -14553,7 +14625,11 @@
        "t": "c",
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ]
@@ -14658,7 +14734,11 @@
        "t": "n",
        "detail": {
         "c": 3,
-        "r": 1
+        "r": 1,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ]
@@ -14708,7 +14788,11 @@
        "t": "c",
        "detail": {
         "c": 5,
-        "r": 2
+        "r": 2,
+        "translation": [
+         4.0,
+         0.0
+        ]
        }
       }
      ]
@@ -14792,7 +14876,11 @@
        "detail": {
         "c": 7,
         "r": 0,
-        "x": 7
+        "x": 7,
+        "translation": [
+         3.0,
+         0.0
+        ]
        }
       }
      ]
@@ -14901,7 +14989,11 @@
         "c": 4,
         "r": 2,
         "tx": 2,
-        "ty": 0
+        "ty": 0,
+        "translation": [
+         3.0,
+         2.0
+        ]
        }
       }
      ]
@@ -15001,7 +15093,11 @@
        "t": "v",
        "detail": {
         "c": 7,
-        "r": 2
+        "r": 2,
+        "translation": [
+         3.0,
+         1.0
+        ]
        }
       }
      ]
@@ -26051,7 +26147,11 @@
        "t": "row",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       },
       {
@@ -26096,7 +26196,11 @@
        "t": "row",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       },
       {
@@ -28105,7 +28209,11 @@
        "t": "d",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       }
      ]
@@ -28317,7 +28425,11 @@
        "detail": {
         "c": 6,
         "r": 0,
-        "finger": 0
+        "finger": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
        }
       }
      ]
@@ -30717,7 +30829,11 @@
        "detail": {
         "c": 5,
         "r": 0,
-        "finger": 0
+        "finger": 0,
+        "translation": [
+         4.0,
+         0.0
+        ]
        }
       }
      ]
@@ -30766,7 +30882,11 @@
        "detail": {
         "c": 5,
         "r": 2,
-        "finger": 1
+        "finger": 1,
+        "translation": [
+         4.0,
+         0.0
+        ]
        }
       }
      ]
@@ -30782,7 +30902,11 @@
        "detail": {
         "c": 3,
         "r": 0,
-        "finger": 0
+        "finger": 0,
+        "translation": [
+         2.0,
+         0.0
+        ]
        }
       }
      ]
@@ -30963,7 +31087,11 @@
        "detail": {
         "c": 5,
         "r": 0,
-        "finger": 0
+        "finger": 0,
+        "translation": [
+         4.0,
+         0.0
+        ]
        }
       }
      ]
@@ -31102,7 +31230,15 @@
         "rotation": 0.0,
         "c": 4,
         "r": 1,
-        "fingers": 2
+        "fingers": 2,
+        "translation": [
+         1.0,
+         0.0
+        ],
+        "origin": [
+         3.5,
+         1.5
+        ]
        }
       }
      ]
@@ -31126,7 +31262,7 @@
    ]
   },
   {
-   "name": "a gesture's angle is the turn since the start in degrees, clockwise, counted on through it: two fingers turned half a turn at the same spread read 180 (SPEC \u00a79.8)",
+   "name": "a gesture's rotation is the turn since the start in degrees, clockwise, counted on through it: two fingers turned half a turn at the same spread read 180 (SPEC \u00a79.8)",
    "requires": [
     "touch"
    ],
@@ -31250,7 +31386,15 @@
         "rotation": 180.0,
         "c": 4,
         "r": 8,
-        "fingers": 2
+        "fingers": 2,
+        "translation": [
+         -3.0,
+         5.0
+        ],
+        "origin": [
+         7.5,
+         3.5
+        ]
        }
       }
      ]
@@ -31346,7 +31490,11 @@
         "c": 3,
         "r": 1,
         "finger": 0,
-        "cut": true
+        "cut": true,
+        "translation": [
+         2.0,
+         0.0
+        ]
        }
       },
       {
@@ -31387,7 +31535,15 @@
         "rotation": 0.0,
         "c": 6,
         "r": 1,
-        "fingers": 2
+        "fingers": 2,
+        "translation": [
+         1.0,
+         0.0
+        ],
+        "origin": [
+         5.5,
+         1.5
+        ]
        }
       }
      ]
@@ -31493,7 +31649,11 @@
        "detail": {
         "c": 5,
         "r": 1,
-        "finger": 0
+        "finger": 0,
+        "translation": [
+         4.0,
+         0.0
+        ]
        }
       },
       {
@@ -31612,7 +31772,15 @@
         "rotation": 30.0,
         "c": 3,
         "r": 1,
-        "fingers": 2
+        "fingers": 2,
+        "translation": [
+         0.0,
+         0.0
+        ],
+        "origin": [
+         3.5,
+         1.5
+        ]
        }
       }
      ]
@@ -31726,7 +31894,15 @@
         "rotation": 0.0,
         "c": 7,
         "r": 1,
-        "fingers": 2
+        "fingers": 2,
+        "translation": [
+         4.0,
+         1.0
+        ],
+        "origin": [
+         3.5,
+         0.5
+        ]
        }
       }
      ]
@@ -32072,7 +32248,11 @@
        "t": null,
        "detail": {
         "c": 8,
-        "r": 1
+        "r": 1,
+        "translation": [
+         7.0,
+         1.0
+        ]
        }
       }
      ]
@@ -32251,7 +32431,11 @@
        "t": null,
        "detail": {
         "c": 11,
-        "r": 0
+        "r": 0,
+        "translation": [
+         10.0,
+         0.0
+        ]
        }
       }
      ]
@@ -32426,7 +32610,11 @@
        "t": null,
        "detail": {
         "c": 7,
-        "r": 0
+        "r": 0,
+        "translation": [
+         6.0,
+         0.0
+        ]
        }
       }
      ]
@@ -32579,7 +32767,11 @@
        "t": null,
        "detail": {
         "c": 8,
-        "r": 0
+        "r": 0,
+        "translation": [
+         7.0,
+         0.0
+        ]
        }
       }
      ]
@@ -32769,7 +32961,11 @@
        "t": null,
        "detail": {
         "c": 8,
-        "r": 0
+        "r": 0,
+        "translation": [
+         7.0,
+         0.0
+        ]
        }
       }
      ]
@@ -32846,7 +33042,11 @@
        "t": null,
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
        }
       }
      ]
@@ -32929,7 +33129,11 @@
        "t": null,
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
        }
       }
      ]
@@ -33010,7 +33214,11 @@
        "t": null,
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
        }
       }
      ]
@@ -33100,7 +33308,11 @@
        "t": null,
        "detail": {
         "c": 6,
-        "r": 0
+        "r": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
        }
       }
      ]
@@ -33501,7 +33713,11 @@
        "t": null,
        "detail": {
         "c": 9,
-        "r": 0
+        "r": 0,
+        "translation": [
+         8.0,
+         0.0
+        ]
        }
       }
      ]
@@ -33593,7 +33809,11 @@
        "t": "a",
        "detail": {
         "c": 1,
-        "r": 0
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
        }
       },
       {
@@ -34504,6 +34724,10 @@
           2,
           1
          ]
+        ],
+        "translation": [
+         5.0,
+         0.0
         ]
        }
       }
@@ -34585,6 +34809,10 @@
           2,
           0
          ]
+        ],
+        "translation": [
+         5.0,
+         0.0
         ]
        }
       }
@@ -34729,6 +34957,10 @@
           3,
           1
          ]
+        ],
+        "translation": [
+         7.0,
+         0.0
         ]
        }
       }
