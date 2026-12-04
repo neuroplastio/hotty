@@ -1265,7 +1265,7 @@ reads hotty messages from its input. A detached surface sends none (§5.5).
 | `gesture` | the gesture's transform changed (§9.8) | `{"scale": float, "rotation": float, "c": int, "r": int, "fingers": int}`, with `x` and `y` as for `gesturestart`: the spread over the spread at the start, the turn since the start in degrees, clockwise, and where the centre is now (§9.8) |
 | `gestureend` | fewer than two fingers are left, the touchpad's pinch ended, or something ended the gesture early (§9.8) | as for `gesture`, with the transform at the end, and `"translation": [float, float]` and `"origin": [float, float]`, how far the centre moved and where it began (§9.8); `"to": str`, the zoom notch, on an element with one (§9.11) |
 | `wheel` | a wheel or a touchpad's scroll over an element with `data-on~=wheel` (§9.9) | `{"dx": float, "dy": float, "c": int, "r": int, "mods": int, "pointer": str, "precise": bool}`: the CSS pixels it would have scrolled, the pointer's cell, the modifier keys held, the kind of pointer, and whether the device scrolls by pixels, with `"x": int` and `"y": int`, the pointer's step, on an element with `data-steps` (§9.9), and `"offset": [float, float]`, the pointer in the element, on one the wheel moves (§9.11) |
-| `wheelend` | the wheel rested over an element it moves (§9.11) | `{"translation": [float, float]}`: how far the wheel moved it, with `"to": str` on an element with a release policy (§9.11) |
+| `wheelend` | the wheel rested over an element it moves (§9.11) | `{"translation": [float, float]}`: how far the wheel moved it, with `"to": str` on an element with a release policy, or the zoom notch a precise Ctrl wheel settled on (§9.11) |
 | `coastend` | something stopped a coast before it rested (§9.11) | `{"translation": [float, float]}`: where it stopped, counted as `dragend`'s (§9.11) |
 | `heading` | during a drag, where its release would settle changed (§9.11) | `{"to": str}`, as `dragend`'s `to` would say now |
 | `focus` | the user focuses an element: the surface gains the keyboard, or its focus moves to another of its elements (§10.1); `t` names the element focused | none |
@@ -2749,24 +2749,32 @@ that does this has the feature `release` (§4).
   release with that policy, the projected travel being the translation
   alone. `wheelend` then carries `to` as `dragend` would. So a touchpad's
   swipe dismisses a toast with `data-release="dismiss(x 40%)"`, as a
-  finger's throw does.
+  finger's throw does. A precise Ctrl wheel's rest settles as a pinch's
+  `gestureend` does, on zoom notches and at a zoom bound (Zoom, below).
 
 #### Zoom
 
 - **Zoom notches: `notches(scale <--p>: <v>, …)`**, in the `data-release`
-  of an element with `gesture` in its `data-on`. At `gestureend` the host
-  reads the program's `--p` on the element, the scale it shows the
-  content at, 1 when unset, and picks the notch nearest `--p` times the
-  whole `--hotty-scale` it shows then, held parts of earlier gestures and
+  of an element with `gesture` in its `data-on` or `data-wheel="move"`.
+  At a pinch's `gestureend`, and at the rest of a precise Ctrl wheel (a
+  touchpad's pinch in a browser, Wheel moves, above), the host reads the
+  program's `--p` on the element, the scale it shows the content at, 1
+  when unset, and picks the notch nearest `--p` times the whole
+  `--hotty-scale` it shows then, held parts of earlier gestures and
   wheels included, nearest by ratio (on a log scale).
   - It scales what it shows by notch ÷ (`--p` × that) about the fingers'
-    final centre, `origin` plus `translation`, so what is under them
-    stays, and writes the result as always (One transform, above):
-    `--hotty-scale` is notch ÷ `--p`, the origin the gesture's, and the
-    translation M(origin) − origin.
+    final centre, `origin` plus `translation`, or for a Ctrl wheel about
+    the pointer, so what is under them stays, and writes the result as
+    always (One transform, above): `--hotty-scale` is notch ÷ `--p`, the
+    origin the gesture's or the pointer's, and the translation M(origin)
+    − origin.
   - `gestureend` carries the fingers' own `scale`, `translation` and
     `origin`, not the snapped ones, and `"to": str`, the notch as
     written: the program takes the zoom from `to` about the final centre.
+    A Ctrl wheel's `wheelend` carries `to` the same way, and the program
+    zooms about the pointer, the `offset` of its last `wheel`.
+  - A wheel's notches (not `precise`) never settle on a notch: each notch
+    is already a step, and they stop at a bound (below).
   - The hold is as for any release.
   - `stay` beside it allows a coast (The coast, above): the coast is where
     a drag stays.
@@ -2778,8 +2786,8 @@ that does this has the feature `release` (§4).
   with the scale it kept, so the point under the fingers or the pointer
   stays put while the bound holds. `--p` is read as for zoom notches.
   - A notch settles about the latest gesture's final centre (its origin
-    plus its own translation), not the pivot carried through earlier held
-    parts.
+    plus its own translation), or a precise Ctrl wheel's pointer, not the
+    pivot carried through earlier held parts.
   - A document's CSS that clamped the scale itself would leave the host's
     translation composed for a scale it did not show, so the bound is the
     host's.
@@ -2792,12 +2800,14 @@ that does this has the feature `release` (§4).
   above max, and S between them. It writes that, over `--p`, as
   `--hotty-scale`, and composes the translation with the scale it shows,
   so the point under the fingers or the pointer stays put.
-  - At the release, a pinch's `gestureend` or a Ctrl wheel's rest, the
-    host eases `--hotty-scale` back to the bound over 250 ms, ease-out,
-    about the gesture's final centre. The point there stays put, and the
-    hold goes on as any release's until the answer.
+  - At the release, a pinch's `gestureend` or a precise Ctrl wheel's
+    rest, the host eases `--hotty-scale` back to the bound over 250 ms,
+    ease-out, about the gesture's final centre or the pointer. The point
+    there stays put, and the hold goes on as any release's until the
+    answer.
   - With zoom notches, the ease ends on the notch nearest the bounded
-    scale.
+    scale, at a pinch's `gestureend` and a precise Ctrl wheel's rest
+    alike, and `to` names that notch.
   - A wheel's notches (not `precise`) stop at the bound, as without
     `bounce`.
   - `gestureend`'s `scale`, `translation` and `origin` stay the fingers'
