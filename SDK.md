@@ -1119,7 +1119,7 @@ Until then, what the protocol already asks of one:
   terminal, the count of that terminal's events the program's covers; an
   event it drops or merges with another counts as read for its terminal
   at once, and so does one it passes to a program whose stream or surface
-  is not paced, or whose session is 0.10. One it passes to several
+  is not paced. One it passes to several
   programs is read once every paced one has read it. It asks the terminal
   for `pace=1` while any program does, and keeps each program's terminal
   stream counted apart. `AckOf(message)`

@@ -2670,17 +2670,13 @@ class Acks:
     """The counts a program answers its paced surfaces with (SDK.md §4.9):
     for each surface, how many of its events the program has read, and
     one count for the terminal's stream, the events with no surface.
-    `version` is the session's, as the capabilities give it: in a 0.10
-    session nothing is stamped."""
+    `version` is the session's, as the capabilities give it."""
 
     def __init__(self, version=VERSION):
         self.version = version
         self._counts = {}  # surface (None: the stream) -> events read
         self._sent = {}  # surface (None: the stream) -> the last ack that went there
         self._paced = set()  # surfaces placed with pace=1, and None for a paced stream
-
-    def _stamps(self):
-        return _version_key(self.version) >= _version_key("0.11")
 
     def read(self, event):
         """Counts one event, under its surface or the stream, as it is
@@ -2740,13 +2736,11 @@ class Acks:
         if "ack" in ctl:
             self._sent[key] = ack_of(ctl)
             text = m.group(0)
-        elif self._stamps():
+        else:
             n = self.count(key)
             self._sent[key] = n
             ctl_s = ":".join(f"{k}={v}" for k, v in with_ack(pairs, n))
             text = "\x1b]" + NUMBER + ";" + ctl_s + m.group(2)
-        else:
-            text = m.group(0)
         if a == "del" and key is not None:
             self._forget(key)
         elif a == "del" and "id" not in ctl:
@@ -2756,9 +2750,7 @@ class Acks:
     def ready(self):
         """The Ready commands due: one for each paced surface, and the
         stream where it is paced, whose count rose since the last ack that
-        went there; stamped, as they go out. None in a 0.10 session."""
-        if not self._stamps():
-            return ""
+        went there; stamped, as they go out."""
         due = [k for k in self._paced if self.count(k) > (self._sent.get(k) or 0)]
         return self.stamp("".join(ready(k or "") for k in sorted(due, key=lambda k: (k is not None, k or ""))))
 
