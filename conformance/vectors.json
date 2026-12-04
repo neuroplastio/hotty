@@ -41314,6 +41314,261 @@
      "events": []
     }
    ]
+  },
+  {
+   "name": "data-view-margin grows the box an element is in view of, as rootMargin does, a percentage of that box's width at the left and the right: the surface's window, or the nearest box that clips the element; a value that is no such list grows nothing (SPEC \u00a79.5)",
+   "requires": [
+    "feedback",
+    "view"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}#c{overflow:hidden}</style><i id=v data-on=view data-view-margin=\"0px 50%\" style=\"left:calc(12*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(2*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">v</i><i id=w data-on=view style=\"left:calc(12*var(--hotty-cell-w));top:calc(1*var(--hotty-cell-h));width:calc(2*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">w</i><i id=u data-on=view data-view-margin=\"5 cells\" style=\"left:calc(11*var(--hotty-cell-w));top:calc(1*var(--hotty-cell-h));width:calc(1*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">u</i><i id=c style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(4*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\"><i id=y data-on=view data-view-margin=\"0px 50%\" style=\"left:calc(5*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(1*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">y</i></i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "10",
+      "r": "3",
+      "q": "2"
+     },
+     "events": [
+      {
+       "e": "view",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "in": {
+         "v": {
+          "c": 12,
+          "r": 0,
+          "w": 2,
+          "h": 1
+         },
+         "y": {
+          "c": 5,
+          "r": 2,
+          "w": 1,
+          "h": 1
+         }
+        },
+        "end": true
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "view counts where the host shows a dragged element: one moved out of the window by the drag leaves view, held and merged on a paced surface, and comes back in the frame that drops the hold (SPEC \u00a79.5, \u00a79.11)",
+   "requires": [
+    "feedback",
+    "view"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}#a{translate:calc(var(--hotty-translate-x, 0) * 1px) calc(var(--hotty-translate-y, 0) * 1px)}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(20*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\"><b id=v data-on=view style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(2*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">v</b></i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": [
+      {
+       "e": "view",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "in": {
+         "v": {
+          "c": 0,
+          "r": 0,
+          "w": 2,
+          "h": 1
+         }
+        },
+        "end": true
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      15,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 15,
+        "r": 1,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": -14.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "2"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "view",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "in": {},
+        "end": true
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "moving": false,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 1,
+        "translation": [
+         -14.0,
+         0.0
+        ],
+        "velocity": [
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": -14.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "4"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "view",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "in": {
+         "v": {
+          "c": 0,
+          "r": 0,
+          "w": 2,
+          "h": 1
+         }
+        },
+        "end": true
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
   }
  ],
  "wire": [
