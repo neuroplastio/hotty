@@ -1308,8 +1308,7 @@ it.
     its control, on a chunked command's first chunk, after every other
     key and before `o` and `m`: a command that names
     a surface gets that surface's count, and one with none, but the
-    query, gets the stream's. An `ack` already there stays. In a session
-    of 0.10, which has no pacing (SPEC.md §9.10), it stamps nothing.
+    query, gets the stream's. An `ack` already there stays.
   - **When a count starts.** A surface's count starts at 0 at the `Doc`
     that creates it: its first, and its first after a `Del` of it, a
     `DelAll`, or a full reset seen in the output, which `Stamp` sees go
