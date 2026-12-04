@@ -37812,6 +37812,1152 @@
      "events": []
     }
    ]
+  },
+  {
+   "name": "data-release=coast: a release that is moving coasts at 0.998 a millisecond to the rest known at the release, translation plus velocity over \u2212ln 0.998, and holds it there with aria-busy until the answer; a coast that rests sends nothing (SPEC \u00a79.11)",
+   "requires": [
+    "feedback"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag\" data-release=\"coast\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "moving": true,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-translate-x": {
+        "rest": 0.998
+       },
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true",
+       "data-hotty-moving": null
+      }
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "data-release=coast(fast): an answer during the coast moves the element to the rest, and from then the host shows the coast less the rest, which drops at the rest (SPEC \u00a79.11)",
+   "requires": [
+    "feedback"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag\" data-release=\"coast(fast)\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "moving": true,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     },
+     "events": []
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "a press anywhere on the surface cuts a coast short where it is: the press is taken, so no click, and coastcancel names the element; the host holds what it shows until coastcancel's round is answered (SPEC \u00a79.11)",
+   "requires": [
+    "feedback"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag\" data-release=\"coast\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i><i id=b data-on=\"click\" style=\"left:calc(10*var(--hotty-cell-w));top:calc(1*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">B</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "moving": true,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "b",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "coastcancel",
+       "s": "x",
+       "t": "a",
+       "detail": {}
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": true,
+       "--hotty-translate-y": true
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": true,
+       "--hotty-translate-y": true
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "4"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "a moving release coasts under coast alone: return, grid, dismiss and snap settle it where they say, and stay, the default, leaves it where it was let go (SPEC \u00a79.11)",
+   "requires": [
+    "feedback"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=e1 data-on=\"drag\" data-release=\"return\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">e1</i><i id=e2 data-on=\"drag\" data-release=\"grid(100000)\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">e2</i><i id=e3 data-on=\"drag\" data-release=\"snap(y --p: 0, 100000)\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(4*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">e3</i><i id=e4 data-on=\"drag\" data-release=\"dismiss(x 40%)\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(6*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">e4</i><i id=e5 data-on=\"drag\" data-release=\"stay\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(8*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">e5</i><i id=e6 data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(10*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">e6</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "12",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "e1",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "e1",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "moving": true,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0,
+        "translation": [
+         5.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "e1"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "e1"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "e2",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "e2",
+       "detail": {
+        "c": 1,
+        "r": 2,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "4"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      2
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 2
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "moving": true,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 2,
+        "translation": [
+         5.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "e2"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "6"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "e2"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "e3",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "e3",
+       "detail": {
+        "c": 1,
+        "r": 4,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "7"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      4
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 4
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "moving": true,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 4,
+        "translation": [
+         5.0,
+         0.0
+        ],
+        "to": "0"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "e3"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 5.0,
+       "--hotty-translate-y": 0.0,
+       "--p": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "9"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "e3"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null,
+       "--p": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "e4",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "e4",
+       "detail": {
+        "c": 1,
+        "r": 6,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "10"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      6
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 6
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "moving": true,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 6,
+        "translation": [
+         5.0,
+         0.0
+        ],
+        "to": "right"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "e4"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 20.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "12"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "e4"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "e5",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "e5",
+       "detail": {
+        "c": 1,
+        "r": 8,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "13"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      8
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 8
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "moving": true,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 8,
+        "translation": [
+         5.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "e5"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 5.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "15"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "e5"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "e6",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "e6",
+       "detail": {
+        "c": 1,
+        "r": 10,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "16"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      10
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 10
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "moving": true,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 10,
+        "translation": [
+         5.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "e6"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 5.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "18"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "e6"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
   }
  ],
  "wire": [
