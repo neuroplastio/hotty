@@ -8,6 +8,92 @@ path: changes
 
 # Changes
 
+## 0.12
+
+Not released yet.
+
+hotty's 0.12 hosts and SDKs speak 0.11 too, and no longer 0.10 (SPEC.md
+§15), so versions meet as follows (§4, §14):
+- a 0.11 program on a 0.12 host that speaks 0.11 is answered in 0.11, and
+  hears 0.11's events from then on: nothing shown of a drag by the host,
+  `angle` on gestures, no `translation`, `velocity`, `origin`, `offset` or
+  `to`, and `view` only once a scroll rests (HOST.md §5);
+- a 0.12 program, whose query lists `0.11,0.12`, on a 0.11 host is
+  answered in 0.11, and follows its drags with its own deltas there
+  (SDK.md §3.8);
+- a 0.10 program meets a 0.12 host at `EVERSION`, and falls back.
+
+### What changed
+
+- **Local feedback** (SPEC.md §9.11), the feature `release`. On a paced
+  surface the host moves what is dragged, pinched, coasted or wheeled
+  itself, and holds it until the program answers the round of the event
+  that ends it; it drops it in the frame that applies the answer, so the
+  two never show apart. The program's document stays the truth.
+  - **The host writes properties:** `--hotty-translate-x/-y`,
+    `--hotty-scale`, `--hotty-rotate` and `--hotty-origin-x/-y`, one
+    transform, which the document's CSS reads with fallbacks. A document
+    that moves many elements registers them itself, not inherited, with a
+    wrapper; the host registers none.
+  - **`data-hotty-drag`** from the press to the release, through a gesture,
+    a coast and unanswered wheels, so a document turns its transitions
+    off while the hand moves, and **`aria-busy`** from the release until
+    the answer, unless the program set its own.
+  - **`data-release`:** `stay`, `return`, `grid(n)`, `dismiss(axis d)`
+    and `notches(axis --p: …)` settle a release at once, by projected
+    travel, and `dragend` says where in `to`. `heading` in `data-on`
+    reports where a release would settle while the hand is still down.
+  - **`data-coast`** carries a moving release on at iOS's rates, to a
+    rest known at the release; one cut short sends `coastend`.
+  - **`data-wheel="move"`** moves an element by the wheel and scales it
+    by Ctrl with the wheel, round by round; its rest, 150 ms on, sends
+    `wheelend`, and under a release policy settles like a release, so a
+    touchpad's swipe dismisses a toast.
+  - **Zoom:** `notches(scale --p: …)` settles a pinch on a notch, and
+    `data-zoom` keeps the scale within `minimum-scale` and
+    `maximum-scale`, with `bounce` for resistance past them.
+  - **`data-ink`** draws a stroke under the pointer, trimmed as the
+    program's answers commit it.
+- **Where and how fast a drag was let go** (SPEC.md §9.1). `dragend`
+  carries `translation` and `velocity`, in CSS pixels; `gestureend`
+  `translation` and `origin` (§9.8); a wheel the host moves `offset`.
+- **`angle` is `rotation`** (SPEC.md §9.8), Safari's name, in a 0.12
+  session.
+- **`view` near and while moving** (SPEC.md §9.5). `data-view-margin`
+  grows the box an element is in view of, as `rootMargin` does, and
+  `view` comes in the frame an element enters or leaves, not only once a
+  scroll rests.
+
+### Upgrading from 0.11
+
+**A program:**
+- Ask for `v=0.12`, or `v=0.11,0.12` to speak both.
+- Read `rotation` where it read `angle`.
+- Where a host lists `release`, give paced elements a policy and answer
+  each `dragend`, `gestureend`, `wheelend` and `coastend` with the delta
+  that puts the element where `translation` or `to` says, or `a=ready` to
+  send it back.
+
+**An SDK:**
+- `Version` is `"0.12"`, `Versions` `["0.11", "0.12"]` (SDK.md Appendix
+  K). A 0.10 host is no longer one it takes.
+- Read `Rotation` from `rotation` or a 0.11 host's `angle`, and
+  `Translation`, `Velocity`, `Origin`, `Offset` and `To`; name the kinds
+  `wheelend`, `coastend` and `heading`, and the feature `release`. The
+  `decode` vectors check them.
+- The test host skips the `speaks-0.11` vectors where it speaks 0.12 only.
+
+**A host:**
+- Speak 0.12, and a host that also speaks 0.11 answers a 0.11 program in
+  0.11 (HOST.md §5). A 0.10 program is answered with `EVERSION`.
+- Send `rotation`, and the new fields; send `view` as elements come and
+  go while something moves.
+- To list `release`, do all of SPEC.md §9.11 on paced surfaces.
+
+**A multiplexer:**
+- Name a gesture's `rotation` `angle` for a program whose session is 0.11
+  or earlier (SPEC.md §15).
+
 ## 0.11
 
 Released on 2026-12-02.
