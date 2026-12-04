@@ -30,7 +30,7 @@ too little.
 ## Format
 
 ```
-{ "version": "0.11",
+{ "version": "0.12",
   "vectors": [ { "name": …, "steps": [ step, … ] } ],
   "wire":    [ { "name": …, "stream": …, "commands": [ … ], "invalid": n } ],
   "build":   [ … ], "encode": [ … ], "decode": [ … ], "scan": [ … ],
@@ -59,7 +59,8 @@ the events listed before the step. A vector with
 `"requires"` applies only to a host that has what it names, and others skip
 it. A list names several, all required:
 - a feature (SPEC §4): `"passthrough"` (§9.3), `"hover"` (§9.4),
-  `"count"` (§9), `"menu"` (§10.7), `"backdrop"` (§5.2);
+  `"count"` (§9), `"menu"` (§10.7), `"backdrop"` (§5.2), `"release"`
+  (§9.11);
 - `"touch"`, a host that takes touch (SPEC §9.1, §16);
 - `"commands"`, a host with a terminal that takes edit commands (§10.6);
 - `"mouse"`, a host with a terminal that reports the mouse (§9.6), whose
@@ -83,13 +84,13 @@ it. A list names several, all required:
 - `"pressed"`, a host that sees the key the user pressed (§10.4): its
   runner offers a key step's key as pressed, by both its names, and then
   as the bytes a terminal sends for it, as the host would;
-- `"speaks-0.10"`: a host that speaks 0.10 as well as 0.11 (SPEC §15;
-  HOST.md §5), which answers a `v=0.10` query in 0.10. A host that speaks
-  0.11 only, and an SDK's test host (SDK.md §4.4) that does, skips these
-  vectors. The vectors without it hold for every 0.11 host: `v=0.10,0.11`
-  is answered in 0.11, a `v=0.9` query is `EVERSION`, and an `EVERSION`
+- `"speaks-0.11"`: a host that speaks 0.11 as well as 0.12 (SPEC §15;
+  HOST.md §5), which answers a `v=0.11` query in 0.11. A host that speaks
+  0.12 only, and an SDK's test host (SDK.md §4.4) that does, skips these
+  vectors. The vectors without it hold for every 0.12 host: `v=0.11,0.12`
+  is answered in 0.12, a `v=0.10` query is `EVERSION`, and an `EVERSION`
   reply is checked for its code, not its detail (the versions the host
-  speaks, SPEC §4), which differs between a host that speaks 0.10 and one
+  speaks, SPEC §4), which differs between a host that speaks 0.11 and one
   that does not;
 - `"scroll"` (§5.3), `"steps"`, `"drop"` (§9.1), `"view"` (§9.5) and
   `"layout"`, whether CSS renders an element (§10.1, focus fixup): what
@@ -229,10 +230,22 @@ checked).
   - **A wheel's pixels** are written in cells, as a wheel step's `by` is: a
     runner compares a `wheel`'s `dx` with the vector's times the host's
     `cellcss` `w`, and its `dy` times `h` (SPEC §4).
-  - **Floats** in a detail (a gesture's `scale` and `angle`, a wheel's
+  - **Floats** in a detail (a gesture's `scale` and `rotation`, a wheel's
     `dx` and `dy`) match within 1% of the vector's value, or 0.01 of it
     where it is under 1: a host may round them, and fingers move by
     device pixels.
+  - **Where and how fast** (SPEC §9.1, §9.8, §9.11). A `dragend`'s, a
+    `gestureend`'s, a `wheelend`'s and a `coastend`'s `translation`, a
+    `gestureend`'s `origin` and a `wheel`'s `offset` are written in
+    cells, as a wheel's pixels are: a runner compares each part times the
+    host's `cellcss` `w` or `h`, within a CSS pixel. A vector leaves a
+    `dragend`'s `velocity` out, since how fast a runner's moves go is its
+    own: a runner checks that the event's is two floats and drops it
+    before comparing. A vector that leaves out one of the others, where
+    the event carries it, does not check it either: the runner checks
+    that it is two floats and drops it. `null` for any of them means the
+    event has none, as in a session of 0.11. `to` is compared as any
+    string.
   - **Points.** A precise drag's `pts` (SPEC §9.1) holds every move the
     platform reported, and how many a runner's step makes is the
     runner's. So a vector's `pts` lists only the steps its own steps moved
@@ -415,8 +428,11 @@ in order:
   `move` with `c`, `r`, `x`, `y` and `out`, `step` with `x` and `y`, `null`
   where the detail has neither, `area`, `count`, `button` (0 for a press whose detail has none, `null` for an `auxclick`'s), `c` and `r`
   of a press, `pointer` (`""` where the event has none), `finger`, `cut`,
-  `gesture` with `c`, `r`, `x`, `y`, `scale`, `angle` and `fingers`,
-  `wheel` with `dx`, `dy`, `c`, `r`, `x`, `y` and `precise`, `view` with
+  `gesture` with `c`, `r`, `x`, `y`, `scale`, `rotation` and `fingers`,
+  `wheel` with `dx`, `dy`, `c`, `r`, `x`, `y` and `precise`,
+  `translation`, `velocity`, `origin` and `offset`, each a list of two
+  floats, `null` where the detail has none, `to` (`""` where it has
+  none), `view` with
   `areas` and `at_end`, `command` with `name`, `key`, `text`,
   `has_text` and `times`);
 - `changed`: a `caps` event's `Changed`, with `fields` the names of

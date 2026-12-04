@@ -38,8 +38,8 @@ OSC_NUMBER = NUMBER  # the name this client had first
 CHUNK = 4096
 MAX_SIZE = 1000
 MAX_NAME = 64
-VERSION = "0.11"
-VERSIONS = ("0.10", "0.11")  # every version this client speaks, which its query lists
+VERSION = "0.12"
+VERSIONS = ("0.11", "0.12")  # every version this client speaks, which its query lists
 COMPRESS_FROM = 256
 SCAN_MAX = 64 << 10
 
@@ -66,6 +66,9 @@ EVENT_GESTURE_START = "gesturestart"
 EVENT_GESTURE = "gesture"
 EVENT_GESTURE_END = "gestureend"
 EVENT_WHEEL = "wheel"
+EVENT_WHEEL_END = "wheelend"
+EVENT_COAST_END = "coastend"
+EVENT_HEADING = "heading"
 EVENT_POINTER = "pointer"
 
 # The kinds of pointer, as Pointer Events name pointerType (SPEC §9). A
@@ -89,6 +92,7 @@ FEATURE_HOVER = "hover"
 FEATURE_COUNT = "count"
 FEATURE_MENU = "menu"
 FEATURE_BACKDROP = "backdrop"
+FEATURE_RELEASE = "release"
 
 # Buttons as the DOM numbers them (SPEC §9). An auxclick, and another button's
 # dragstart, carry 1, 3, 4, or 6 and up for a later one, which has no name, and
@@ -222,7 +226,7 @@ def _command(pairs, payload, default_q, n=None, q=None, ack=None):
 
 def query(n=1, late=False):
     """Asks whether the terminal is a host that speaks a version in
-    VERSIONS (0.10 and 0.11), fenced with DA1 (SPEC §4); with late, a late answer is welcome."""
+    VERSIONS (0.11 and 0.12), fenced with DA1 (SPEC §4); with late, a late answer is welcome."""
     pairs = [("a", "q"), ("n", n), ("v", ",".join(VERSIONS))]
     if late:
         pairs.append(("late", 1))
@@ -761,8 +765,8 @@ class Drag:
 @dataclass
 class Gesture:
     """Where a gesture's centre is, its cell and its steps x and y, each
-    None where the detail has none, and its transform: scale and angle, 1
-    and 0 where the detail has none, as at the start, and the fingers down
+    None where the detail has none, and its transform: scale and rotation,
+    1 and 0 where the detail has none, as at the start, and the fingers down
     (SPEC §9.8)."""
 
     c: int
@@ -770,8 +774,17 @@ class Gesture:
     x: int = None
     y: int = None
     scale: float = 1.0
-    angle: float = 0.0
+    rotation: float = 0.0
     fingers: int = 0
+
+
+class Vec2(NamedTuple):
+    """A pair of CSS pixels, across and down: a translation, a velocity in
+    CSS pixels per millisecond, an origin or an offset (SPEC §9.1, §9.8,
+    §9.11)."""
+
+    x: float
+    y: float
 
 
 @dataclass
@@ -907,8 +920,10 @@ _AREA = {"c": "int", "r": "int", "w": "int", "h": "int"}
 _DRAG = {"c": "int", "r": "int", "mods": "int", "x": "int", "y": "int", "tx": "int", "ty": "int", "finger": "int",
          "pts": [("int", "int", "int")], "pressure": ["float"]}
 _DRAG_START = dict(_DRAG, button="int", pointer="str")
-_DRAG_END = dict(_DRAG, cut="bool")
-_GESTURE = {"c": "int", "r": "int", "x": "int", "y": "int", "fingers": "int", "scale": "float", "angle": "float"}
+_VEC2 = ("float", "float")
+_DRAG_END = dict(_DRAG, cut="bool", translation=_VEC2, velocity=_VEC2, to="str")
+# angle is a 0.11 host's name for rotation (SPEC §9.8).
+_GESTURE = {"c": "int", "r": "int", "x": "int", "y": "int", "fingers": "int", "scale": "float", "rotation": "float", "angle": "float"}
 # Each kind's detail (SPEC §9); a kind not here carries none a program reads.
 _DETAIL = {
     EVENT_CLICK: {"value": "str", "href": "str", "url": "str", "area": _AREA, "mods": "int", "count": "int", "pointer": "str",
@@ -938,8 +953,12 @@ _DETAIL = {
     EVENT_DRAG_END: _DRAG_END,
     EVENT_GESTURE_START: dict(_GESTURE, mods="int", pointer="str"),
     EVENT_GESTURE: _GESTURE,
-    EVENT_GESTURE_END: _GESTURE,
-    EVENT_WHEEL: {"dx": "float", "dy": "float", "c": "int", "r": "int", "x": "int", "y": "int", "mods": "int", "pointer": "str", "precise": "bool"},
+    EVENT_GESTURE_END: dict(_GESTURE, translation=_VEC2, origin=_VEC2, to="str"),
+    EVENT_WHEEL: {"dx": "float", "dy": "float", "c": "int", "r": "int", "x": "int", "y": "int", "mods": "int", "pointer": "str", "precise": "bool",
+                  "offset": _VEC2},
+    EVENT_WHEEL_END: {"translation": _VEC2, "to": "str"},
+    EVENT_COAST_END: {"translation": _VEC2},
+    EVENT_HEADING: {"to": "str"},
     EVENT_POINTER: {"pointer": "str"},
     EVENT_HOVER: {"c": "int", "r": "int", "out": "bool"},
     EVENT_MOVE: {"c": "int", "r": "int", "x": "int", "y": "int", "mods": "int", "pointer": "str", "out": "bool"},
@@ -1030,7 +1049,40 @@ class Event:
         d = self._d
         if d.get("c") is None or d.get("r") is None:
             return None
-        return Gesture(d["c"], d["r"], d.get("x"), d.get("y"), d.get("scale", 1.0), d.get("angle", 0.0), d.get("fingers", 0))
+        rotation = d.get("rotation", d.get("angle", 0.0))
+        return Gesture(d["c"], d["r"], d.get("x"), d.get("y"), d.get("scale", 1.0), rotation, d.get("fingers", 0))
+
+    def _vec2(self, key, kinds):
+        v = self._d.get(key) if self.kind in kinds else None
+        return Vec2(*v) if v is not None else None
+
+    def translation(self):
+        """How far, in CSS pixels: the pointer's from a drag's press, a
+        gesture's centre's from its start, the wheel's moves, or a coast's
+        to where it stopped (SPEC §9.1, §9.8, §9.11); None when absent."""
+        return self._vec2("translation", (EVENT_DRAG_END, EVENT_GESTURE_END, EVENT_WHEEL_END, EVENT_COAST_END))
+
+    def velocity(self):
+        """How fast the pointer moved when it was let go, in CSS pixels per
+        millisecond (SPEC §9.1); None when absent."""
+        return self._vec2("velocity", (EVENT_DRAG_END,))
+
+    def origin(self):
+        """Where a gesture's centre was at its start, in CSS pixels from
+        the element's top left (SPEC §9.8); None when absent."""
+        return self._vec2("origin", (EVENT_GESTURE_END,))
+
+    def offset(self):
+        """The pointer in the element the wheel moves, in CSS pixels from
+        its top left (SPEC §9.11); None when absent."""
+        return self._vec2("offset", (EVENT_WHEEL,))
+
+    def to(self):
+        """Where a release settles, or a drag is heading, as the document
+        wrote it (SPEC §9.11); "" when absent."""
+        if self.kind not in (EVENT_DRAG_END, EVENT_GESTURE_END, EVENT_WHEEL_END, EVENT_HEADING):
+            return ""
+        return self._d.get("to", "")
 
     def wheel(self):
         """A wheel's pixels and place (SPEC §9.9); None where the detail
