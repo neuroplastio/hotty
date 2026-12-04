@@ -36666,6 +36666,1152 @@
      "events": []
     }
    ]
+  },
+  {
+   "name": "holds add up: a new drag of an element that still holds adds to what it shows, and the answer to each drag's round drops that drag's part (SPEC \u00a79.11)",
+   "requires": [
+    "feedback"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      4,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 4,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "2"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 4,
+        "r": 0,
+        "translation": [
+         3.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 3.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true",
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 3.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      3,
+      0
+     ],
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 5.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 3,
+        "r": 0
+       }
+      },
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 3,
+        "r": 0,
+        "translation": [
+         2.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 5.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true",
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 2.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "6"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "pace=0 ends every hold of the surface at once, and the surface shows nothing of a drag after it (SPEC \u00a79.10, \u00a79.11)",
+   "requires": [
+    "feedback"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      4,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 4,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "2"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 4,
+        "r": 0,
+        "translation": [
+         3.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 3.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "pace": "0",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      4,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 4,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 4,
+        "r": 0,
+        "translation": [
+         3.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "data-release=dismiss: a release held still short of d goes back, to: back, both translations 0; one past d down puts the element's top edge on the surface's bottom edge, to: down, the other axis 0; d is a percentage of the border box or CSS pixels (SPEC \u00a79.1, \u00a79.11)",
+   "requires": [
+    "feedback"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=t1 data-on=\"drag\" data-release=\"dismiss(x 40%)\" style=\"left:calc(5*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">t1</i><i id=t2 data-on=\"drag\" data-release=\"dismiss(y 1)\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">t2</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "4",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "t1",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "t1",
+       "detail": {
+        "c": 7,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      8,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "moving": false,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "t1",
+       "detail": {
+        "c": 8,
+        "r": 0,
+        "translation": [
+         1.0,
+         0.0
+        ],
+        "velocity": [
+         0.0,
+         0.0
+        ],
+        "to": "back"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "t1"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "2"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "t1"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "t2",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "t2",
+       "detail": {
+        "c": 1,
+        "r": 2,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      1,
+      3
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 1,
+        "r": 3
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "4"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 1,
+        "r": 3,
+        "translation": [
+         0.0,
+         1.0
+        ],
+        "to": "down"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "t2"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 2.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "5"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "t2"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "aim comes each time where a release would settle changes, after the drag of the same move: past d to the right is right, then past d to the left is left; a release held still there dismisses left, with the element's right edge on the surface's left edge (SPEC \u00a79.11)",
+   "requires": [
+    "feedback"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag aim\" data-release=\"dismiss(x 40%)\" style=\"left:calc(8*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 9,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      14,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 14,
+        "r": 0
+       }
+      },
+      {
+       "e": "aim",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "to": "right"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      4,
+      0
+     ],
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 4,
+        "r": 0
+       }
+      },
+      {
+       "e": "aim",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "to": "left"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "5"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "moving": false,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 4,
+        "r": 0,
+        "translation": [
+         -5.0,
+         0.0
+        ],
+        "velocity": [
+         0.0,
+         0.0
+        ],
+        "to": "left"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": -11.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true",
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "6"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "data-release=snap along x: aim comes only when the value a release would take changes, as written and trimmed, so a move along the other axis sends none; the release writes --p and the axis's translation 0, and the other axis stays where it was let go (SPEC \u00a79.11)",
+   "requires": [
+    "feedback"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=n data-on=\"drag aim\" data-release=\"snap(x --off:  0.0 , 20 )\" style=\"--off: 0;left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(16*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\">n</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "n",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      7,
+      1
+     ],
+     "events": [
+      {
+       "e": "aim",
+       "s": "x",
+       "t": "n",
+       "detail": {
+        "to": "20"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "2"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "events": [
+      {
+       "e": "aim",
+       "s": "x",
+       "t": "n",
+       "detail": {
+        "to": "0.0"
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "moving": false,
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "n",
+       "detail": {
+        "c": 1,
+        "r": 1,
+        "translation": [
+         0.0,
+         1.0
+        ],
+        "velocity": [
+         0.0,
+         0.0
+        ],
+        "to": "0.0"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "n"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 1.0,
+       "--off": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "4"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "n"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null,
+       "--off": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
   }
  ],
  "wire": [
