@@ -67,8 +67,8 @@ EVENT_GESTURE = "gesture"
 EVENT_GESTURE_END = "gestureend"
 EVENT_WHEEL = "wheel"
 EVENT_WHEEL_END = "wheelend"
-EVENT_COAST_END = "coastend"
-EVENT_HEADING = "heading"
+EVENT_COAST_CANCEL = "coastcancel"
+EVENT_AIM = "aim"
 EVENT_POINTER = "pointer"
 
 # The kinds of pointer, as Pointer Events name pointerType (SPEC §9). A
@@ -92,7 +92,7 @@ FEATURE_HOVER = "hover"
 FEATURE_COUNT = "count"
 FEATURE_MENU = "menu"
 FEATURE_BACKDROP = "backdrop"
-FEATURE_RELEASE = "release"
+FEATURE_FEEDBACK = "feedback"
 
 # Buttons as the DOM numbers them (SPEC §9). An auxclick, and another button's
 # dragstart, carry 1, 3, 4, or 6 and up for a later one, which has no name, and
@@ -957,8 +957,8 @@ _DETAIL = {
     EVENT_WHEEL: {"dx": "float", "dy": "float", "c": "int", "r": "int", "x": "int", "y": "int", "mods": "int", "pointer": "str", "precise": "bool",
                   "offset": _VEC2},
     EVENT_WHEEL_END: {"translation": _VEC2, "to": "str"},
-    EVENT_COAST_END: {"translation": _VEC2},
-    EVENT_HEADING: {"to": "str"},
+    EVENT_COAST_CANCEL: {"translation": _VEC2},
+    EVENT_AIM: {"to": "str"},
     EVENT_POINTER: {"pointer": "str"},
     EVENT_HOVER: {"c": "int", "r": "int", "out": "bool"},
     EVENT_MOVE: {"c": "int", "r": "int", "x": "int", "y": "int", "mods": "int", "pointer": "str", "out": "bool"},
@@ -1060,7 +1060,7 @@ class Event:
         """How far, in CSS pixels: the pointer's from a drag's press, a
         gesture's centre's from its start, the wheel's moves, or a coast's
         to where it stopped (SPEC §9.1, §9.8, §9.11); None when absent."""
-        return self._vec2("translation", (EVENT_DRAG_END, EVENT_GESTURE_END, EVENT_WHEEL_END, EVENT_COAST_END))
+        return self._vec2("translation", (EVENT_DRAG_END, EVENT_GESTURE_END, EVENT_WHEEL_END, EVENT_COAST_CANCEL))
 
     def velocity(self):
         """How fast the pointer moved when it was let go, in CSS pixels per
@@ -1078,9 +1078,9 @@ class Event:
         return self._vec2("offset", (EVENT_WHEEL,))
 
     def to(self):
-        """Where a release settles, or a drag is heading, as the document
-        wrote it (SPEC §9.11); "" when absent."""
-        if self.kind not in (EVENT_DRAG_END, EVENT_GESTURE_END, EVENT_WHEEL_END, EVENT_HEADING):
+        """Where a release settles, or where a dragged element is aimed,
+        as the document wrote it (SPEC §9.11); "" when absent."""
+        if self.kind not in (EVENT_DRAG_END, EVENT_GESTURE_END, EVENT_WHEEL_END, EVENT_AIM):
             return ""
         return self._d.get("to", "")
 

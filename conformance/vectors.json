@@ -34737,7 +34737,7 @@
    ]
   },
   {
-   "name": "in a 0.11 session the host shows nothing of a drag and reads no 0.12 word: data-release and heading are not read, so a paced drag's dragend carries no translation, velocity or to, and no heading comes (SPEC \u00a79.1, \u00a79.11, \u00a715; HOST.md \u00a75)",
+   "name": "in a 0.11 session the host shows nothing of a drag and reads no 0.12 word: data-release and aim are not read, so a paced drag's dragend carries no translation, velocity or to, and no aim comes (SPEC \u00a79.1, \u00a79.11, \u00a715; HOST.md \u00a75)",
    "requires": [
     "speaks-0.11"
    ],
@@ -34763,7 +34763,7 @@
       "s": "x",
       "q": "2"
      },
-     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag heading\" data-release=\"dismiss(x 40%)\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i>"
+     "payload": "<style>body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=a data-on=\"drag aim\" data-release=\"dismiss(x 40%)\" style=\"left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))\">A</i>"
     },
     {
      "send": {
@@ -42517,14 +42517,14 @@
    ]
   },
   {
-   "name": "a wheel the host moves carries offset, two floats; wheelend carries the wheel's translation, and to under a release policy; coastend where a coast stopped; heading where a release would settle; a to that is no string makes the body undecodable (SPEC \u00a73.3, \u00a79.11)",
+   "name": "a wheel the host moves carries offset, two floats; wheelend carries the wheel's translation, and to under a release policy; coastcancel where a coast stopped; aim where a release would settle; a to that is no string makes the body undecodable (SPEC \u00a73.3, \u00a79.11)",
    "seqs": [
     "\u001b]7279;a=ev:s=g:e=wheel:t=cv;iKJkeMsAAAAAAAAAAKJkecvAREAAAAAAAKFjA6FyAKRtb2RzBKdwb2ludGVypW1vdXNlp3ByZWNpc2XDpm9mZnNldJLLQEoAAAAAAADLQCUAAAAAAAA=\u001b\\",
     "\u001b]7279;a=ev:s=g:e=wheelend:t=toast;gqt0cmFuc2xhdGlvbpLLwGaAAAAAAADLAAAAAAAAAACidG+kbGVmdA==\u001b\\",
     "\u001b]7279;a=ev:s=g:e=wheelend:t=cv;gat0cmFuc2xhdGlvbpLLAAAAAAAAAADLwFgAAAAAAAA=\u001b\\",
-    "\u001b]7279;a=ev:s=g:e=coastend:t=card;gat0cmFuc2xhdGlvbpLLQHNkAAAAAADLAAAAAAAAAAA=\u001b\\",
-    "\u001b]7279;a=ev:s=g:e=heading:t=sheet;gaJ0b6RoYWxm\u001b\\",
-    "\u001b]7279;a=ev:s=g:e=heading:t=sheet;gaJ0bwM=\u001b\\"
+    "\u001b]7279;a=ev:s=g:e=coastcancel:t=card;gat0cmFuc2xhdGlvbpLLQHNkAAAAAADLAAAAAAAAAAA=\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=aim:t=sheet;gaJ0b6RoYWxm\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=aim:t=sheet;gaJ0bwM=\u001b\\"
    ],
    "bodies": [
     {
@@ -42640,11 +42640,11 @@
      "control": {
       "a": "ev",
       "s": "g",
-      "e": "coastend",
+      "e": "coastcancel",
       "t": "card"
      },
      "event": {
-      "kind": "coastend",
+      "kind": "coastcancel",
       "target": "card",
       "translation": [
        310.25,
@@ -42659,11 +42659,11 @@
      "control": {
       "a": "ev",
       "s": "g",
-      "e": "heading",
+      "e": "aim",
       "t": "sheet"
      },
      "event": {
-      "kind": "heading",
+      "kind": "aim",
       "target": "sheet",
       "to": "half",
       "translation": null,
@@ -42674,11 +42674,11 @@
      "control": {
       "a": "ev",
       "s": "g",
-      "e": "heading",
+      "e": "aim",
       "t": "sheet"
      },
      "event": {
-      "kind": "heading",
+      "kind": "aim",
       "target": "sheet",
       "to": ""
      }

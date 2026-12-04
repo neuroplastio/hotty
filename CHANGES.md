@@ -25,7 +25,7 @@ hotty's 0.12 hosts and SDKs speak 0.11 too, and no longer 0.10 (SPEC.md
 
 ### What changed
 
-- **Local feedback** (SPEC.md §9.11), the feature `release`. On a paced
+- **Local feedback** (SPEC.md §9.11), the feature `feedback`. On a paced
   surface the host moves what is dragged, pinched, coasted or wheeled
   itself, and holds it until the program answers the round of the event
   that ends it; it drops it in the frame that applies the answer, so the
@@ -35,23 +35,24 @@ hotty's 0.12 hosts and SDKs speak 0.11 too, and no longer 0.10 (SPEC.md
     transform, which the document's CSS reads with fallbacks. A document
     that moves many elements registers them itself, not inherited, with a
     wrapper; the host registers none.
-  - **`data-hotty-drag`** from the press to the release, through a gesture,
-    a coast and unanswered wheels, so a document turns its transitions
+  - **`data-hotty-moving`** from the press to the release, through a
+    gesture, a coast and unanswered wheels, so a document turns its transitions
     off while the hand moves, and **`aria-busy`** from the release until
     the answer, unless the program set its own.
   - **`data-release`:** `stay`, `return`, `grid(n)`, `dismiss(axis d)`
-    and `notches(axis --p: …)` settle a release at once, by projected
-    travel, and `dragend` says where in `to`. `heading` in `data-on`
-    reports where a release would settle while the hand is still down.
-  - **`data-coast`** carries a moving release on at iOS's rates, to a
-    rest known at the release; one cut short sends `coastend`.
+    and `snap(axis --p: …)` settle a release at once, by projected
+    travel, and `dragend` says where in `to`. `aim` in `data-on`
+    reports where a release would settle while the element is dragged.
+  - **`coast`** and `coast(fast)`, release policies, carry a moving
+    release on at iOS's rates, to a rest known at the release; one cut
+    short sends `coastcancel`.
   - **`data-wheel="move"`** moves an element by the wheel and scales it
     by Ctrl with the wheel, round by round; its rest, 150 ms on, sends
     `wheelend`, and under a release policy settles like a release, so a
     touchpad's swipe dismisses a toast.
-  - **Zoom:** `notches(scale --p: …)` settles a pinch on a notch, and
-    `data-zoom` keeps the scale within `minimum-scale` and
-    `maximum-scale`, with `bounce` for resistance past them.
+  - **Zoom:** `data-zoom` keeps the scale within `minimum-scale` and
+    `maximum-scale`, with `bounce` for resistance past them, and its
+    `snap(…)` settles a pinch, or a touchpad's Ctrl wheel, on a snap.
   - **`data-ink`** draws a stroke under the pointer, trimmed as the
     program's answers commit it.
 - **Where and how fast a drag was let go** (SPEC.md §9.1). `dragend`
@@ -69,8 +70,8 @@ hotty's 0.12 hosts and SDKs speak 0.11 too, and no longer 0.10 (SPEC.md
 **A program:**
 - Ask for `v=0.12`, or `v=0.11,0.12` to speak both.
 - Read `rotation` where it read `angle`.
-- Where a host lists `release`, give paced elements a policy and answer
-  each `dragend`, `gestureend`, `wheelend` and `coastend` with the delta
+- Where a host lists `feedback`, give paced elements a policy and answer
+  each `dragend`, `gestureend`, `wheelend` and `coastcancel` with the delta
   that puts the element where `translation` or `to` says, or `a=ready` to
   send it back.
 
@@ -79,7 +80,7 @@ hotty's 0.12 hosts and SDKs speak 0.11 too, and no longer 0.10 (SPEC.md
   K). A 0.10 host is no longer one it takes.
 - Read `Rotation` from `rotation` or a 0.11 host's `angle`, and
   `Translation`, `Velocity`, `Origin`, `Offset` and `To`; name the kinds
-  `wheelend`, `coastend` and `heading`, and the feature `release`. The
+  `wheelend`, `coastcancel` and `aim`, and the feature `feedback`. The
   `decode` vectors check them.
 - The test host skips the `speaks-0.11` vectors where it speaks 0.12 only.
 
@@ -88,7 +89,7 @@ hotty's 0.12 hosts and SDKs speak 0.11 too, and no longer 0.10 (SPEC.md
   0.11 (HOST.md §5). A 0.10 program is answered with `EVERSION`.
 - Send `rotation`, and the new fields; send `view` as elements come and
   go while something moves.
-- To list `release`, do all of SPEC.md §9.11 on paced surfaces.
+- To list `feedback`, do all of SPEC.md §9.11 on paced surfaces.
 
 **A multiplexer:**
 - Name a gesture's `rotation` `angle` for a program whose session is 0.11

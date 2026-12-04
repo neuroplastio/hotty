@@ -402,10 +402,10 @@ the version it answered in.
   and not 0.12 in 0.11, and speaks 0.11 to it from then on (SPEC.md §4). A
   query that lists both is answered in 0.12, the highest the two share.
 - **A 0.11 session hears 0.11's events.**
-  - Nothing is shown of a drag by the host (SPEC.md §9.11): `heading` in
-    `data-on` is not read, nor are `data-release`, `data-coast`,
-    `data-wheel`, `data-ink`, `data-zoom` and `data-view-margin`, and no
-    `wheelend`, `coastend` or `heading` is sent. The host sets none of its
+  - Nothing is shown of a drag by the host (SPEC.md §9.11): `aim` in
+    `data-on` is not read, nor are `data-release`, `data-wheel`,
+    `data-ink`, `data-zoom` and `data-view-margin`, and no `wheelend`,
+    `coastcancel` or `aim` is sent. The host sets none of its
     properties and attributes on the session's surfaces.
   - A gesture carries `angle`, the value 0.12 calls `rotation` (SPEC.md
     §9.8). No `translation`, `velocity`, `origin`, `offset` or `to` is

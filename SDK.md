@@ -204,14 +204,14 @@ And these sets, each value under its canonical name:
   `contextmenu` (`EventContextMenu`), `auxclick`, `focus`, `blur`, `fit`,
   `hover`, `move`, `view`, `dragstart`, `drag`, `dragend`, `gesturestart`
   (`EventGestureStart`), `gesture`, `gestureend` (`EventGestureEnd`),
-  `wheel`, `wheelend` (`EventWheelEnd`), `coastend` (`EventCoastEnd`),
-  `heading`, `command`, `caps`, `pointer` (SPEC.md §9, §9.8, §9.9,
-  §9.11);
+  `wheel`, `wheelend` (`EventWheelEnd`), `coastcancel`
+  (`EventCoastCancel`), `aim`, `command`, `caps`, `pointer` (SPEC.md §9,
+  §9.8, §9.9, §9.11);
 - **kinds of pointer**, as Pointer Events name them: `PointerMouse`
   `"mouse"`, `PointerPen` `"pen"`, `PointerTouch` `"touch"` (SPEC.md §9;
   a later kind has no name, and a program takes it as `PointerMouse`);
 - **features**: `passthrough`, `hover`, `count`, `menu`, `backdrop`,
-  `release` (SPEC.md §4);
+  `feedback` (SPEC.md §4);
 - **buttons**, as the DOM numbers them: `ButtonPrimary` 0, `ButtonMiddle` 1,
   `ButtonSecondary` 2, `ButtonBack` 3, `ButtonForward` 4 (SPEC.md §9; a
   later button is 6 or more, and has no name);
@@ -533,15 +533,14 @@ by step.
   (SPEC.md §4, §15). Versions compare as numbers, the minor too: 0.10 is
   after 0.9, where a comparison of strings would put it before.
   - **A 0.11 host** shows nothing of a drag itself (SPEC.md §9.11): it has
-    no `release`, reads no `heading` in `data-on` and none of
-    `data-release`, `data-coast`, `data-wheel`, `data-ink`, `data-zoom`
-    and `data-view-margin`, and sends no `wheelend`, `coastend` or
-    `heading`. Its events carry no `Translation`, `Velocity`, `Origin`,
+    no `feedback`, reads no `aim` in `data-on` and none of
+    `data-release`, `data-wheel`, `data-ink`, `data-zoom` and
+    `data-view-margin`, and sends no `wheelend`, `coastcancel` or `aim`. Its events carry no `Translation`, `Velocity`, `Origin`,
     `Offset` or `To`, and its gestures `angle`, which the SDK reads as
     `Rotation` (§3.9). It sends `view` only once a scroll rests (SPEC.md
     §9.5).
   - **A program that may meet one** follows a drag with its own deltas,
-    as on a host without `release`, and places what was dragged from
+    as on a host without `feedback`, and places what was dragged from
     `Drag`'s cell and steps. Or it writes its documents by `Caps.V`.
   - **Which version it met** is the capabilities' `V`, in `Caps`, which the
     program reads when it must tell them apart. The host speaks that
@@ -638,11 +637,11 @@ carries, each absent when the event does not carry it:
 | `Cut` | `cut`: true when something other than the release or the lift ended the drag, a gesture among them (SPEC.md §9.1); false when absent | `dragend` |
 | `Gesture` | `C` and `R`, the centre's cell; `X` and `Y`, its steps, each absent when the detail has none; `Scale` and `Rotation`, 1 and 0 when absent, as at the start, `Rotation` from `rotation`, or from `angle` where the detail has no `rotation`, as a 0.11 session's has; `Fingers`, how many are down, 0 when absent (SPEC.md §9.8). Absent when the detail has no `c` or `r` | `gesturestart`, `gesture`, `gestureend` |
 | `Wheel` | `DX` and `DY`, the CSS pixels, 0 when absent; `C` and `R`, the pointer's cell; `X` and `Y`, its steps, each absent when the detail has none; `Precise`, false when absent (SPEC.md §9.9). Absent when the detail has no `c` or `r` | `wheel` |
-| `Translation` | `translation`: how far, across and down, in CSS pixels, a `Vec2` of `X` and `Y`: the pointer's from the press, the gesture's centre's from its start, the wheel's moves, or a coast's to where it stopped (SPEC.md §9.1, §9.8, §9.11) | `dragend`, `gestureend`, `wheelend`, `coastend` |
+| `Translation` | `translation`: how far, across and down, in CSS pixels, a `Vec2` of `X` and `Y`: the pointer's from the press, the gesture's centre's from its start, the wheel's moves, or a coast's to where it stopped (SPEC.md §9.1, §9.8, §9.11) | `dragend`, `gestureend`, `wheelend`, `coastcancel` |
 | `Velocity` | `velocity`: how fast the pointer moved when it was let go, in CSS pixels per millisecond, a `Vec2` (SPEC.md §9.1) | `dragend` |
 | `Origin` | `origin`: where the gesture's centre was at its start, in CSS pixels from the top left of the element's border box, a `Vec2` (SPEC.md §9.8) | `gestureend` |
 | `Offset` | `offset`: the pointer in the element the wheel moves, in CSS pixels from the top left of its border box, a `Vec2` (SPEC.md §9.11) | `wheel` |
-| `To` | `to`: where a release settles, or where a drag is heading, as the document wrote it (SPEC.md §9.11); empty when absent | `dragend`, `gestureend`, `wheelend`, `heading` |
+| `To` | `to`: where a release settles, or where a dragged element is aimed, as the document wrote it (SPEC.md §9.11); empty when absent | `dragend`, `gestureend`, `wheelend`, `aim` |
 | `Link` | `href`, and `url` if present | `click` or `auxclick` on a link |
 | `FitRows` | `r` | `fit` |
 | `Drag` | `c` and `r`; the steps `x` and `y` in the element dragged, and `tx` and `ty` in a `t` with `drop` (as `TX` and `TY` where the language capitalises), each absent when the detail has none; `Points`, from `pts`, each a `Point` of `X`, `Y` and `MS`, oldest first, none when absent; `Pressure`, from `pressure`, floats, none when absent (SPEC.md §9.1) | `dragstart`, `drag`, `dragend` |
@@ -685,7 +684,7 @@ not a touch's. A `gesture` and a `gestureend` belong to their
 value of `Pressure`. A `Point` is an array of three ints, and a `pts`
 holding anything else does not decode. A `Vec2` is an array of two
 floats, and a `translation`, `velocity`, `origin` or `offset` holding
-anything else does not decode. A `wheelend`, a `coastend` and a `heading`
+anything else does not decode. A `wheelend`, a `coastcancel` and an `aim`
 belong to their drag or their wheel by `Surface` and `Target`.
 
 The detail is read by the event's kind, so a form field named `value` is in
@@ -1060,7 +1059,7 @@ A host that runs inside a test, so that a program's tests need no terminal.
   CSS hides it cannot see.
   So it skips the vectors marked `scroll`, `steps`, `drop`, `view` and
   `layout` (conformance/README.md), which every other host passes. It
-  shows nothing of a drag itself, and lists no `release` (SPEC.md §9.11).
+  shows nothing of a drag itself, and lists no `feedback` (SPEC.md §9.11).
 - **Strict by default.** A malformed message, an `EINVAL`, or a hotty
   command other than the query sent to a terminal that is not a host fails
   the test. A lenient host records them instead.
@@ -1242,7 +1241,7 @@ and the program never asks what the device is.
   - `wheel` for what takes the wheel in pixels (SPEC.md §9.9);
   - `path` beside `drag` for a stroke that needs every point (SPEC.md
     §9.1), and `move` for where the pointer hovers (SPEC.md §9.4);
-  - `heading` beside `drag` for where a release would settle (SPEC.md
+  - `aim` beside `drag` for where a release would settle (SPEC.md
     §9.11);
   - and `click`, `aux` or `rightbutton` as before. A whiteboard is
     `data-on="drag path move gesture wheel aux click"` with
@@ -1279,19 +1278,19 @@ and the program never asks what the device is.
   `data-steps` (SPEC.md §9): a canvas selects what lies under a tap, and
   opens its menu where the right click was.
 - **Local feedback.** On a surface placed with `Pace`, a host with
-  `release` (`Caps.Has`) moves what is dragged, pinched or wheeled itself
+  `feedback` (`Caps.Has`) moves what is dragged, pinched or wheeled itself
   until the program answers (SPEC.md §9.11). The document asks with
   attributes an SDK that writes them writes as the program gives them:
-  `data-release`, `data-coast`, `data-wheel="move"`, `data-ink`,
-  `data-zoom` and `data-view-margin`. The program then answers a
-  `dragend`, a `gestureend`, a `wheelend` and a `coastend` with the delta
+  `data-release`, `data-wheel="move"`, `data-ink`, `data-zoom` and
+  `data-view-margin`. The program then answers a `dragend`, a
+  `gestureend`, a `wheelend` and a `coastcancel` with the delta
   that puts the element where `Translation` or `To` says, or with `Ready`
   to send it back, in one round: the host drops what it showed in the
   frame that applies the answer. A document reads the host's properties
   with a fallback, `var(--hotty-translate-x, 0)`, and registers them
   itself where it moves many elements (SPEC.md §9.11).
 - **A 0.11 host** sends none of `Translation`, `Velocity`, `Origin`,
-  `Offset` or `To`, and no `wheelend`, `coastend` or `heading` (§3.8).
+  `Offset` or `To`, and no `wheelend`, `coastcancel` or `aim` (§3.8).
 
 ### 4.9 Pacing
 
@@ -1424,7 +1423,7 @@ The canonical names, in each language's case.
 | `Pointer`, `Finger`, `Cut` | `Pointer`, `Finger` (`HasFinger` false when absent), `Cut` | `pointer`, `finger` (`None` when absent), `cut` | as Python | as Python, `finger` an `Option` | `pointer`, `finger` (`undefined` when absent), `cut` |
 | `Gesture`, `Wheel` and their fields | `Event.Gesture`, a `*hotty.Gesture{Col, Row, X, Y, HasX, HasY, Scale, Rotation, Fingers}`; `Event.Wheel`, a `*hotty.Wheel{DX, DY, Col, Row, X, Y, HasX, HasY, Precise}`, `HasX` and `HasY` false when absent, as `hotty.Drag`'s | `e.gesture()`, `Gesture(c, r, x, y, scale, rotation, fingers)`; `e.wheel()`, `Wheel(dx, dy, c, r, x, y, precise)`, absent as `None` | tables with those keys | `Option<Gesture>`, `Option<Wheel>`, each step an `Option` | `{ c, r, x?, y?, scale, rotation, fingers }`, `{ dx, dy, c, r, x?, y?, precise }` |
 | `Translation`, `Velocity`, `Origin`, `Offset`, `To`, `Vec2` | `Event.Translation`, `.Velocity`, `.Origin`, `.Offset`, each a `*hotty.Vec2{X, Y}`, nil when absent; `Event.To`, a string | `e.translation()`, `e.velocity()`, `e.origin()`, `e.offset()`, each a `Vec2(x, y)`, absent as `None`; `e.to()` | tables with those keys | `Option<Vec2>`; `to` a `String` | `{ x, y }`, absent as `undefined`; `to` |
-| `EventWheelEnd`, `EventCoastEnd`, `EventHeading` | `hotty.EventWheelEnd`, `hotty.EventCoastEnd`, `hotty.EventHeading` | `EVENT_WHEEL_END`, `EVENT_COAST_END`, `EVENT_HEADING` | as Python | as Python | as Python |
+| `EventWheelEnd`, `EventCoastCancel`, `EventAim` | `hotty.EventWheelEnd`, `hotty.EventCoastCancel`, `hotty.EventAim` | `EVENT_WHEEL_END`, `EVENT_COAST_CANCEL`, `EVENT_AIM` | as Python | as Python | as Python |
 | a message as a `Reply` or an `Event`, `Err` | `hotty.ReplyOf(m)`, `hotty.EventOf(m)`, `hotty.Err(r)` | `m.reply()`, `m.event()`, `r.err()` | `m:reply()`, `m:event()`, `r:err()` | methods | `m.reply()`, `m.event()`, `r.err()` |
 | `Has`, `Light`, `Merge` | `hotty.HasFeature(c, feature)` (`hotty.Has` asks a control), `hotty.Light(c)`, `hotty.Merge(c, changed)` | `c.has(feature)`, `c.light()`, `c.merge(changed)` | `c:has(feature)`, … | methods | `c.has(feature)`, … |
 | `Command`, `Changed` | `Event.Command`, `Event.Changed` | `e.command`, `e.changed` | as Python | methods | `e.command`, `e.changed` |
@@ -1746,15 +1745,15 @@ places a port goes wrong:
   runner's copy of the vectors moves with them (§5.2). A 0.10 host is no
   longer one the SDK takes.
 - **A test host** that speaks 0.12 only skips the `speaks-0.11` vectors
-  (§4.4), and lists no `release`.
+  (§4.4), and lists no `feedback`.
 - **`Angle` is `Rotation`** (§3.9): a 0.12 host sends `rotation`, a 0.11
   host `angle`, and the SDK reads either into `Rotation`, so a program
   never asks which.
-- **The new kinds and fields** (§3.1, §3.9): `wheelend`, `coastend` and
-  `heading`; `Translation`, `Velocity`, `Origin`, `Offset` and `To`, and
+- **The new kinds and fields** (§3.1, §3.9): `wheelend`, `coastcancel`
+  and `aim`; `Translation`, `Velocity`, `Origin`, `Offset` and `To`, and
   the `Vec2` that holds the four pairs. A `Vec2` is two floats: a body
   with an int there does not decode, as `Scale` does not. The feature
-  `release`.
+  `feedback`.
 - **The vectors' new runner work** (conformance/README.md): a decode
   vector's `translation`, `velocity`, `origin`, `offset` and `to`, and the
   gesture's `rotation`.

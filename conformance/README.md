@@ -59,7 +59,7 @@ the events listed before the step. A vector with
 `"requires"` applies only to a host that has what it names, and others skip
 it. A list names several, all required:
 - a feature (SPEC §4): `"passthrough"` (§9.3), `"hover"` (§9.4),
-  `"count"` (§9), `"menu"` (§10.7), `"backdrop"` (§5.2), `"release"`
+  `"count"` (§9), `"menu"` (§10.7), `"backdrop"` (§5.2), `"feedback"`
   (§9.11);
 - `"touch"`, a host that takes touch (SPEC §9.1, §16);
 - `"commands"`, a host with a terminal that takes edit commands (§10.6);
@@ -235,7 +235,7 @@ checked).
     where it is under 1: a host may round them, and fingers move by
     device pixels.
   - **Where and how fast** (SPEC §9.1, §9.8, §9.11). A `dragend`'s, a
-    `gestureend`'s, a `wheelend`'s and a `coastend`'s `translation`, a
+    `gestureend`'s, a `wheelend`'s and a `coastcancel`'s `translation`, a
     `gestureend`'s `origin` and a `wheel`'s `offset` are written in
     cells, as a wheel's pixels are: a runner compares each part times the
     host's `cellcss` `w` or `h`, within a CSS pixel. A vector leaves a
