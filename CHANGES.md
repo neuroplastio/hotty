@@ -89,7 +89,10 @@ hotty's 0.12 hosts and SDKs speak 0.11 too, and no longer 0.10 (SPEC.md
   0.11 (HOST.md §5). A 0.10 program is answered with `EVERSION`.
 - Send `rotation`, and the new fields; send `view` as elements come and
   go while something moves.
-- To list `feedback`, do all of SPEC.md §9.11 on paced surfaces.
+- To list `feedback`, do all of SPEC.md §9.11 on paced surfaces. Its
+  vectors' runner reads what the host shows of an element (a Look step),
+  lets go of a drag moving or held still, and lets a wheel the host moves
+  rest, or not, within its step (conformance/README.md).
 
 **A multiplexer:**
 - Name a gesture's `rotation` `angle` for a program whose session is 0.11
