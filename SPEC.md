@@ -2,13 +2,13 @@
 group: Reference
 order: 10
 nav: Protocol
-description: the hotty protocol, version 0.11
+description: the hotty protocol, version 0.12
 path: protocol
 ---
 
 # hotty — HTML over the TTY
 
-    Version:  0.11
+    Version:  0.12
     Status:   Draft. Versions 0.x may change incompatibly (§15).
     Licence:  CC BY 4.0 (this document); the conformance vectors are
               Apache-2.0.
@@ -307,10 +307,10 @@ A program finds out whether it has a host by sending a query, then Primary
 Device Attributes as a fence:
 
 ```
-ESC ] 7279 ; a=q:n=1:v=0.11 ST   CSI c
+ESC ] 7279 ; a=q:n=1:v=0.12 ST   CSI c
 ```
 
-A program that speaks 0.10 as well asks `v=0.10,0.11` instead (Versions,
+A program that speaks 0.11 as well asks `v=0.11,0.12` instead (Versions,
 below).
 
 Every terminal answers DA1. A host answers the query first:
@@ -323,8 +323,8 @@ If the DA1 answer arrives with no hotty reply before it, there is no host. The
 program **SHOULD** then fall back (§14).
 
 **Versions.** `v` lists the hotty versions the program speaks,
-comma-separated: `v=0.11` for this document, and `v=0.10,0.11` for a
-program that speaks 0.10 as well. A version is `major.minor`, two numbers
+comma-separated: `v=0.12` for this document, and `v=0.11,0.12` for a
+program that speaks 0.11 as well. A version is `major.minor`, two numbers
 written without leading zeros, and versions compare as those numbers, the
 major first: 0.10 is after 0.9.
 - A host answers in the highest version it shares with the program: `a=ok`,
@@ -351,7 +351,7 @@ terminal attached. A program that can start using hotty after it has fallen
 back asks for a late answer with `late=1`:
 
 ```
-ESC ] 7279 ; a=q:n=1:v=0.11:late=1 ST   CSI c
+ESC ] 7279 ; a=q:n=1:v=0.12:late=1 ST   CSI c
 ```
 
 - A host answers it as any query, at once.
@@ -373,7 +373,7 @@ The capabilities, the body of that reply, are a map of these fields (§3.3):
 
 | field | type | meaning |
 | --- | --- | --- |
-| `v` | str | the hotty version the host answers in (Versions, above): `"0.11"` for this document |
+| `v` | str | the hotty version the host answers in (Versions, above): `"0.12"` for this document |
 | `cellcss` | `{"w": float, "h": float}` | one cell's size in CSS pixels (§5.3) |
 | `scale` | float | device pixels per CSS pixel when the host answers: a hint for the resolution of images, which a zoom changes without telling (§5.3) |
 | `scheme` | str | `"dark"` or `"light"`: the terminal's colour scheme |
@@ -400,6 +400,7 @@ a **feature**, and `features` lists those it has:
 | `count` | says that a click repeats one before it, with `count` (§9). Without it, every click reads as the first of its run, and a program offers another way to do what a double click would |
 | `menu` | keeps a program's menu, shows its levels and lets the user pick from it (§10.7). Without it, a program shows its menus itself |
 | `backdrop` | draws a placement with `b=1` under the cells, as a backdrop (§5.2). Without it, `b` is ignored and the surface is drawn above the cells, over the text, so a program draws in cells instead |
+| `release` | shows a paced surface's drags, gestures, coasts and wheel moves itself until the program answers, and settles a release by the element's policy (§9.11). Without it, an element moves only by the program's deltas, a round trip after the hand |
 
 A program **MUST** ignore a feature it does not know: later versions add
 them (§15).
@@ -558,7 +559,8 @@ ESC ] 7279 ; a=place:s=<name>:c=<cols>[:r=<rows>|auto][:x=<col>][:y=<row>][:w=<c
   - **Pacing:** with `pace=1`, the surface's frequent events are paced by
     the program's answers: the host holds and merges them while the
     program has not answered the last ones, and the program answers each
-    round of events it reads (§9.10).
+    round of events it reads (§9.10). A host with `release` also shows the
+    surface's drags itself until the program answers (§9.11).
 
   How often each is sent, and when a surface sends none, is in §9.
 - **Moving and removing:** placing a surface that is already placed moves
@@ -1258,11 +1260,14 @@ reads hotty messages from its input. A detached surface sends none (§5.5).
 | `auxclick` | another button (below), pressed on an element with `aux` in its `data-on`, or the secondary button on one with `rightbutton`, and released where it was pressed, without a drag (§9.1) | `{"button": int, "area": area, "c": int, "r": int, "mods": int}`: as a `click`'s, with `"href": str` and `"url": str` when the element is a link and `"value": str` when it has a `value` attribute, but no `count`; with the button, and the pointer's cell and the modifier keys held at the release; no `area` without `t`, but a link's, with `"x": int` and `"y": int`, the pointer's step, on an element with `data-steps` (*Steps*, below) |
 | `dragstart` | a mouse's or a pen's primary button pressed, or a touch that drags (§9.1), on an element with `data-on~=drag`, without Alt (§9.2); or another button (below) moved past the slop on one with `aux` as well, or the secondary button on one with `rightbutton` as well (§9.1) | `{"c": int, "r": int, "mods": int, "pointer": str}`: the pointer's cell, the modifier keys held and the kind of pointer, with `"x": int` and `"y": int`, its step, on an element with `data-steps`, `"finger": int` in a touch's drag, and `"button": int` in another button's drag (§9.1) |
 | `drag` | during a drag, the element under the pointer changed, or the pointer's step in the dragged element or in `t` (§9.1) | `{"c": int, "r": int, "mods": int}`, with `x`, `y` and `finger` as for `dragstart`, and `"tx": int` and `"ty": int`, the step in `t`, where `t` has `drop` in its `data-on` and `data-steps` (§9.1); on an element with `path`, `"pts": [[int, int, int]]` and a pen's `"pressure": [float]`, the points since the event before (§9.1) |
-| `dragend` | the drag ended: the button released or the finger lifted, wherever the pointer is, or something ended it early (§9.1) | as for `drag`, with `"cut": true` where something other than the release or the lift ended it (§9.1) |
+| `dragend` | the drag ended: the button released or the finger lifted, wherever the pointer is, or something ended it early (§9.1) | as for `drag`, with `"translation": [float, float]` and `"velocity": [float, float]`, how far and how fast the pointer moved (§9.1), `"cut": true` where something other than the release or the lift ended it (§9.1), and `"to": str`, where the release settles, on an element with a release policy (§9.11) |
 | `gesturestart` | two fingers on an element with `data-on~=gesture`, one of them past the tap slop, or a touchpad's pinch over it (§9.8) | `{"c": int, "r": int, "fingers": int, "mods": int, "pointer": str}`: the cell under the fingers' centre, how many fingers are down, the modifier keys held, and the kind of pointer, with `"x": int` and `"y": int`, the centre's step, on an element with `data-steps` (§9.8) |
-| `gesture` | the gesture's transform changed (§9.8) | `{"scale": float, "angle": float, "c": int, "r": int, "fingers": int}`, with `x` and `y` as for `gesturestart`: the spread over the spread at the start, the turn since the start in degrees, clockwise, and where the centre is now (§9.8) |
-| `gestureend` | fewer than two fingers are left, the touchpad's pinch ended, or something ended the gesture early (§9.8) | as for `gesture`, with the transform at the end |
-| `wheel` | a wheel or a touchpad's scroll over an element with `data-on~=wheel` (§9.9) | `{"dx": float, "dy": float, "c": int, "r": int, "mods": int, "pointer": str, "precise": bool}`: the CSS pixels it would have scrolled, the pointer's cell, the modifier keys held, the kind of pointer, and whether the device scrolls by pixels, with `"x": int` and `"y": int`, the pointer's step, on an element with `data-steps` (§9.9) |
+| `gesture` | the gesture's transform changed (§9.8) | `{"scale": float, "rotation": float, "c": int, "r": int, "fingers": int}`, with `x` and `y` as for `gesturestart`: the spread over the spread at the start, the turn since the start in degrees, clockwise, and where the centre is now (§9.8) |
+| `gestureend` | fewer than two fingers are left, the touchpad's pinch ended, or something ended the gesture early (§9.8) | as for `gesture`, with the transform at the end, and `"translation": [float, float]` and `"origin": [float, float]`, how far the centre moved and where it began (§9.8); `"to": str`, the zoom notch, on an element with one (§9.11) |
+| `wheel` | a wheel or a touchpad's scroll over an element with `data-on~=wheel` (§9.9) | `{"dx": float, "dy": float, "c": int, "r": int, "mods": int, "pointer": str, "precise": bool}`: the CSS pixels it would have scrolled, the pointer's cell, the modifier keys held, the kind of pointer, and whether the device scrolls by pixels, with `"x": int` and `"y": int`, the pointer's step, on an element with `data-steps` (§9.9), and `"offset": [float, float]`, the pointer in the element, on one the wheel moves (§9.11) |
+| `wheelend` | the wheel rested over an element it moves (§9.11) | `{"translation": [float, float]}`: how far the wheel moved it, with `"to": str` on an element with a release policy (§9.11) |
+| `coastend` | something stopped a coast before it rested (§9.11) | `{"translation": [float, float]}`: where it stopped, counted as `dragend`'s (§9.11) |
+| `heading` | during a drag, where its release would settle changed (§9.11) | `{"to": str}`, as `dragend`'s `to` would say now |
 | `focus` | the user focuses an element: the surface gains the keyboard, or its focus moves to another of its elements (§10.1); `t` names the element focused | none |
 | `blur` | the surface loses the keyboard (§10) | none |
 | `fit` | on a surface whose `f` is on (§5.2), the rows the document needs at the placement's width changed | `{"r": int}`: the rows `r=auto` would choose now |
@@ -1289,8 +1294,9 @@ reads hotty messages from its input. A detached surface sends none (§5.5).
   `"pen"` or `"touch"`. A touchpad is `"mouse"`, its clicks, its scrolls
   and its pinches, as in the DOM. It is absent from what the keyboard
   makes: a click by Enter or Space, a `contextmenu` by the menu key. The
-  events that follow from one of these, a drag's `drag` and `dragend`, a
-  gesture's `gesture` and `gestureend`, belong to it and carry none. A
+  events that follow from one of these, a drag's `drag`, `heading`,
+  `dragend` and `coastend`, a gesture's `gesture` and `gestureend`, and a
+  wheel's `wheelend`, belong to it and carry none. A
   program **MUST** take a kind it does not know as `"mouse"`: later
   versions may add kinds.
 
@@ -1305,20 +1311,23 @@ the program asked for it, and as often as this table says:
 | `dragstart`, `drag`, `dragend` | the element: `drag` in its `data-on`, with `aux` for another button's and `rightbutton` for the secondary button's, and `drop` for a target (§9.1) | from a press to its release | for each element, cell or step crossed (§9.1) |
 | `gesturestart`, `gesture`, `gestureend` | the element: `gesture` in its `data-on` (§9.8) | from its start until fewer than two fingers are left, or the touchpad's pinch ends | `gesture` each change, at most one a frame (§9.8) |
 | `wheel` | the element: `wheel` in its `data-on` (§9.9) | while it has it | summed, at most one a frame (§9.9) |
+| `wheelend` | the element: `wheel` in its `data-on` and `data-wheel="move"`, on a paced surface (§9.11) | while it has them | once the wheel rests |
+| `coastend` | the element: `data-coast`, with `drag` in its `data-on`, on a paced surface (§9.11) | from a release that coasts until it rests | at most once a coast |
+| `heading` | the element: `heading` in its `data-on`, with a release policy that says where (§9.11) | from a press to its release | each change, at most one a frame |
 | `press` | `p=1` on the surface (§5.2) | until `p=0` | each press |
 | `contextmenu` | the element: `contextmenu` in its `data-on` | while it has it | each gesture |
 | `auxclick` | the element: `aux` in its `data-on`, and `rightbutton` for the secondary button | while it has it | each release where it was pressed |
 | `hover` | `v=1` on the surface (§5.2) | until `v=0` | each change, at most one a frame (§9.4) |
 | `move` | the element: `move` in its `data-on` (§9.4) | while it has it | each move, at most one a frame (§9.4) |
 | `fit` | `f=1` on the surface (§5.2) | until `f=0` | at most one a frame, with the rows of the layout drawn in it |
-| `view` | the element: `view` in its `data-on` (§9.5) | while it has it | once a scroll rests, else at most one a frame |
+| `view` | the element: `view` in its `data-on` (§9.5) | while it has it | at most one a frame; while something moves, only as elements come into view or leave it, and once it rests (§9.5) |
 | `command` | `a=edit` (§10.6), and an item with a name in the program's menu (§10.7) | until the program takes others, or sends another menu, or leaves the screen | each key, each pick |
 | `caps` | the query (§4) | the session | each change |
 | `pointer` | the query (§4) | the session | each change of kind (below) |
 
 - **Paced.** On a surface placed with `pace=1` (§5.2), the program's answers
-  pace `drag`, `move`, `wheel`, `gesture`, `hover`, `caret`, `view`, `fit`
-  and `input` as well, and merge what they hold (§9.10).
+  pace `drag`, `move`, `wheel`, `gesture`, `heading`, `hover`, `caret`,
+  `view`, `fit` and `input` as well, and merge what they hold (§9.10).
 - **What needs a window.** A surface's `press`, drags, gestures, `wheel`,
   `hover`, `fit` and `view` need a placement the host draws: a surface
   hidden (§5.4), or placed and scrolled out of view, sends none of them.
@@ -1631,7 +1640,8 @@ let go. An element that is only a place to drop on opts in with `drop`
   `dragend`, `"tx": int` and `"ty": int` where `t` is a drop target with
   steps (below), in a touch's drag `"finger": int` (below), in
   `dragstart`, `"pointer": str`, the kind of pointer (§9), and in another
-  button's, `"button": int`, its number (§9); and in a `dragend` that ends
+  button's, `"button": int`, its number (§9); in a `dragend`,
+  `"translation"` and `"velocity"` (below); and in a `dragend` that ends
   a drag early, `"cut": true` (below):
   - `c` and `r` are the column and the row of the surface under the
     pointer, counted from 0 at the surface's top left cell, not its
@@ -1642,6 +1652,20 @@ let go. An element that is only a place to drop on opts in with `drop`
   - `mods` are the modifier keys held (§9), left out when none is. Alt
     is never in `dragstart`'s: a press with Alt held starts no drag
     (§9.2). Alt pressed later is reported, and the drag goes on.
+- **Where and how fast it was let go.** A `dragend` also carries
+  `"translation": [float, float]` and `"velocity": [float, float]`, across
+  and down, so a program places what was dragged, or throws it, without
+  steps:
+  - `translation` is how far the pointer moved from where the drag began
+    (the press, a touch's touch-down) to the release, in the surface's CSS
+    pixels.
+  - `velocity` is how fast it was moving when it was let go, in CSS pixels
+    per millisecond: the travel from the last move at or before 100 ms
+    before the release (else from the press) to the release, over the time
+    between them, taken as 1 ms at least. A pointer held still that long
+    before the release has `[0.0, 0.0]`.
+  - A `dragend` with `cut` (below) carries both, as they were when the
+    drag was cut.
 - **Where in the element: steps.** An element may say how many steps its width and its height are divided into, with
   `data-steps="<x>"` or `data-steps="<x> <y>"`: whole numbers from 0 to
   2^53 − 1 (§3.3), `0` for none along that axis. A slider from 0 to 20
@@ -2009,7 +2033,22 @@ a table of contents does, or to fetch what comes into view.
   view while some of its border box is shown: inside the window (§5.2), and
   neither scrolled away nor clipped by a box that holds it (§5.3). One that
   is not rendered (`display: none`, `visibility: hidden`) is not in view,
-  and one without an `id` is never reported.
+  and one without an `id` is never reported. Where it is shown counts,
+  what the host shows of a drag, a gesture, a coast or the wheel included
+  (§9.11).
+- **Near the view: `data-view-margin`.** On an element with `view` in its
+  `data-on`, it grows the box the element is in view of, as
+  `IntersectionObserver`'s `rootMargin` does: one to four values in `px`
+  or `%`, in the order CSS's `margin` takes them, a percentage being of
+  that box's height for the top and the bottom and of its width for the
+  left and the right. That box is the nearest one around the element that
+  clips it (a scroll container, or `overflow` `hidden` or `clip`), else
+  the surface's window. Only it clips such an element: a box around it
+  that clips too, or scrolls it out of view in turn, does not, as boxes
+  beneath an `IntersectionObserver`'s root would clip the margin away. So
+  a sentinel at the edge of what the program sent is in view a margin
+  before the user sees past it. A value that is not such a list grows
+  nothing.
 - **The event.** `view`, with no `t`, carries `{"in": {str: area},
   "end": bool}`: each element in view, by its id, with its area as a
   click's (§9), the whole of it however little is shown; and `end`,
@@ -2018,12 +2057,20 @@ a table of contents does, or to fetch what comes into view.
   view, not what changed.
 - **When.** A host sends `view` once the document is laid out in a
   placement, and then each time what it would carry changes: an element
-  comes into view or leaves it, an area changes, or `end` does. A scroll
-  changes the areas as it moves, so while one moves, a gesture with its
-  momentum or a smooth scroll, the host waits for it to come to rest and
-  sends one `view` then. Otherwise it sends at most one per surface per
-  frame it draws, with the layout drawn in it. A document with no element
-  that asks sends none.
+  comes into view or leaves it, an area changes, or `end` does. It sends
+  at most one per surface per frame it draws, with the layout drawn in
+  it. A document with no element that asks sends none.
+  - **While something moves:** a scroll, a gesture with its momentum or a
+    smooth scroll, or what the host shows of a drag, a gesture, a coast or
+    the wheel (§9.11). The areas change in every frame, so the host sends
+    `view` only in a frame where an element comes into view or leaves it,
+    with the areas as drawn in that frame, as `IntersectionObserver`
+    reports in the middle of a scroll. Areas that only move, and `end`
+    alone, send nothing until it rests, and then one `view`. A scroll
+    rests as the platform says, and a wheel 150 ms after its last event
+    (§9.11).
+  - On a paced surface with a round out, such a `view` is held and merged
+    as any (§9.10), which is what a margin is for.
 - **Lifetime.** It holds while an element asks, across placements and
   documents. Hidden, or scrolled out of view, a surface sends none, and
   reports how what it would carry differs from what the program last
@@ -2152,7 +2199,7 @@ hears nothing (§9.1), so nothing turns the cell into the row beneath it.
 
 An element opts in to gestures with `gesture` in its `data-on`. Two or
 more fingers on it are a **gesture**: one transform, from which the program
-takes what it needs, a pinch's scale, a rotation's angle, or the moving
+takes what it needs, a pinch's scale, a turn's rotation, or the moving
 centre of a two-finger pan. A touchpad's pinch over it is one too (below).
 The names and the values are those of Safari's `GestureEvent`.
 
@@ -2177,28 +2224,43 @@ The names and the values are those of Safari's `GestureEvent`.
     `data-steps`, `"x": int` and `"y": int` are the centre's step in it,
     measured against its box as a drag's steps are against the element
     dragged, and clamped.
-  - `gesture`: `{"scale": float, "angle": float, "c": int, "r": int,
+  - `gesture`: `{"scale": float, "rotation": float, "c": int, "r": int,
     "fingers": int}`, with `x` and `y` as for `gesturestart`. `scale` is
     the fingers' spread over their spread at the start, 2 for fingers twice
-    as far apart. `angle` is how far they have turned since the start, in
-    degrees, clockwise as the user sees it, and counted on past a whole
+    as far apart. `rotation` is how far they have turned since the start,
+    in degrees, clockwise as the user sees it, and counted on past a whole
     turn: a turn and a half is 540. `c`, `r`, `x` and `y` are where their
     centre is now. The centre is the mean of the fingers down, and the
     spread and the turn are between the first two of them.
   - `gestureend`: as `gesture`, with the transform when it ended, whether
     or not a `gesture` reported it, and the fingers that made it: `fingers`
-    counts the one that lifted.
+    counts the one that lifted. It also carries `"translation": [float,
+    float]`, how far the centre moved from `gesturestart` to the end,
+    across and down, in the surface's CSS pixels, as a `dragend`'s
+    translation (§9.1), and `"origin": [float, float]`, where the centre
+    was at `gesturestart`, in CSS pixels from the top left of the
+    element's border box as the document lays it out, before any
+    transform: the frame CSS's `transform-origin` uses. A drag the gesture
+    grew from reports its own (It takes over, below). So a program commits
+    a gesture, a pan and a zoom about where the fingers were, with no
+    steps.
+  - **`rotation` and `angle`.** A host sends `rotation` in a session of
+    0.12 or later, and `angle`, the same value, in a session of 0.11 or
+    earlier, which has none of `gestureend`'s `translation` and `origin`
+    either (§15). An SDK reads whichever its session's version has.
 - **It takes over.** A first finger that drags or pans when the gesture
   starts ends that first: its drag ends early, with a `dragend` with `cut`
   (§9.1), or its scroll stops where it is, with no momentum. Then
   `gesturestart`. So a map pans with one finger and pinches with two, and
-  a whiteboard's one finger draws until a second lands.
+  a whiteboard's one finger draws until a second lands. What the host
+  shows of the drag on a paced surface stays, and the gesture adds to it
+  (§9.11).
 - **A quick second finger is a tap.** One that lifts before either finger
   has gone past the slop since it touched is a tap (§9.1), and makes no
   gesture. The first finger goes on as it was.
 - **More fingers.** A third finger that touches the element joins the
   gesture, and a finger that lifts leaves it while two are left;
-  `fingers` follows. `scale` and `angle` go on from where they were, the
+  `fingers` follows. `scale` and `rotation` go on from where they were, the
   spread and the turn measured from then on between the first two fingers
   down, so neither jumps. A finger that touches outside the element does
   nothing until it lifts.
@@ -2265,6 +2327,10 @@ only the terminal's wheel, a cell at a time (§5.3).
 - **A gesture's route** (§5.3) holds: a wheel gesture that began over the
   element stays the element's until it ends, and one that began elsewhere
   does not become its.
+- **Moved by the host.** On a paced surface, the wheel moves an element
+  with `data-wheel="move"` on the host, and Ctrl with the wheel scales it,
+  until the program answers; its `wheel` then carries `offset`, and its
+  rest sends `wheelend` (§9.11).
 - **No momentum of the host's.** What the platform sends after a fling, a
   touchpad's momentum, is reported as it comes, and the host adds none: a
   program that wants its canvas to coast after a flick of the touchpad
@@ -2287,7 +2353,7 @@ browser aligns `pointermove` to its frames and keeps every point in
   from when the host sends it until the program answers it (below).
 - **What is held.** While a paced surface has as many rounds out as its
   window allows (below), at least one, or has rounds out and sent one
-  less than a frame ago, the host holds the surface's next `drag`, `move`, `wheel`, `gesture`, `hover`,
+  less than a frame ago, the host holds the surface's next `drag`, `move`, `wheel`, `gesture`, `heading`, `hover`,
   `caret`, `view`, `fit` and `input`: the **held kinds**. A `hover` or a
   `move` with `out` is never held, so a window's out still comes before
   the next one's `hover` (§9.4). When the program answers, the host sends
@@ -2307,7 +2373,8 @@ browser aligns `pointermove` to its frames and keeps every point in
   | `drag` | the last: its `c`, `r`, `x`, `y`, `tx` and `ty`. A precise one (§9.1) also has every point since the last one sent, in `pts`, with their `pressure` |
   | `move` | the last |
   | `wheel` | summed, as within a frame (§9.9) |
-  | `gesture` | the last: its scale, angle and centre count from its start (§9.8) |
+  | `gesture` | the last: its scale, rotation and centre count from its start (§9.8) |
+  | `heading` | the last: it says a state (§9.11) |
   | `hover`, `caret`, `view`, `fit` | the last: each says a state. A merged `hover` whose `t` is the one the program last heard is not sent (§9.4) |
   | `input` | the last: its `value`, `rev` and `sel` |
 
@@ -2391,6 +2458,352 @@ browser aligns `pointermove` to its frames and keeps every point in
   `pace` only in a session of 0.11 or later. A 0.10 session paces nothing:
   `pace` and `ack` are keys it does not know, and ignores, and `a=ready`
   is `EINVAL` (§15).
+
+### 9.11 Local feedback
+
+A program answers a drag a round trip after the hand moved: a frame or
+two locally, and later over SSH or through a relay. So on a paced surface
+the host shows the drag itself, in the ways below, and keeps showing it
+until the program's answer replaces it. The program's document stays the
+truth, as a browser's page is, and what the host shows is never part of
+it: no `inspect`, no morph (§6.2) and no delta sees or changes it. A host
+that does this has the feature `release` (§4).
+
+- **Only on a paced surface.** What the host shows lasts until an answer,
+  and only a paced surface's program answers (§9.10). So this section is
+  for a surface placed with `pace=1`, in a session of 0.12 or later
+  (§15). On any other, the host shows none of it, sets none of the
+  properties and attributes below, sends no `heading`, `coastend` or
+  `wheelend`, and ignores `data-ink`, `data-release`, `data-coast`,
+  `data-zoom` and `data-wheel`: an element moves only by the program's
+  deltas, a round trip after the hand.
+
+#### The hold
+
+- **What the host shows lasts until the answer.** What it shows for a
+  drag lasts from its `dragstart` until the program answers the round
+  that carried its `dragend` (§9.10), and the host drops it in the frame
+  that applies that answer. So the answer's delta and the end of the
+  host's feedback show together, and nothing flashes back to where the
+  drag began.
+  - The answer is any command that answers that round by its `ack`: a
+    delta that moves the element to where it was let go, which then stays
+    put, or `a=ready`, which refuses the move, so the element goes back.
+  - `pace=0` sends what is held as a round that needs no answer (§9.10),
+    and ends every hold of the surface at once.
+- **A gesture holds** as a drag does, from `gesturestart` until the
+  answer to the round that carried its `gestureend`. A coast holds as
+  The coast (below) says, and the wheel's moves until the answer to
+  `wheelend`'s round (Wheel moves, below).
+- **A `dragend` with `cut` holds nothing:** what the host showed ends at
+  once, unless a gesture takes the drag over (Gestures, below).
+- **Holds add up.** A new drag of an element that still holds adds to
+  what it holds, and the answer to each drag's round drops that drag's
+  part.
+- **`aria-busy` while it waits.** From a release until its answer, the
+  host sets `aria-busy="true"` on the element, unless the program set
+  `aria-busy` on it itself. A release is a `dragend` without `cut`, a
+  `gestureend`, or the wheel's rest (`wheelend`). The document styles the
+  element as waiting, and assistive technology reads it.
+
+#### What the host writes
+
+- **Its properties.** While an element is dragged, has a gesture, coasts
+  or is moved by the wheel, and while it holds, the host sets these custom
+  properties on it, as if in its inline style, each a unitless number:
+
+  | property | value |
+  | --- | --- |
+  | `--hotty-translate-x`, `--hotty-translate-y` | the translation, across and down, in the surface's CSS pixels. A drag's is the pointer's offset from where the drag began, as `dragend`'s `translation` counts it (§9.1) |
+  | `--hotty-scale` | the scale: a gesture's `scale` (§9.8), or the wheel's (Wheel moves, below) |
+  | `--hotty-rotate` | the turn in degrees, clockwise: a gesture's `rotation` (§9.8) |
+  | `--hotty-origin-x`, `--hotty-origin-y` | the point the scale and the turn are about, in CSS pixels from the top left of the element's border box as the document lays it out, before any transform: the frame CSS's `transform-origin` uses |
+
+  - Unitless works in any `calc()`, as `--hotty-px` (§8) does, and
+    becomes a length with `* 1px` and an angle with `* 1deg`.
+  - The host writes them in every frame where what it shows changed,
+    whether or not an event goes (§9.10). It sets them on the element
+    `dragstart` or `gesturestart` names, or the wheel moves, and on no
+    other.
+  - Outside a hold they are not set, so a document writes
+    `var(--hotty-translate-x, 0)` and `var(--hotty-scale, 1)`.
+  - A program's own value for one of them, in a `style` attribute or a
+    rule, loses to the host's while the host's is set.
+  - So any property can follow a drag, by the document's CSS: `translate:
+    calc(var(--hotty-translate-x, 0) * 1px) 0`, an opacity that fades with
+    the distance, or `round()` that puts a shape on a grid.
+- **One transform.** What a drag, a gesture, a coast and the wheel show of
+  an element at once is one transform, M, and the host writes the
+  properties so that they reproduce it. `--hotty-origin-x/-y` is the
+  latest pivot: a gesture's centre at `gesturestart`, or the pointer of a
+  Ctrl wheel. `--hotty-scale` and `--hotty-rotate` are M's scale and turn,
+  and `--hotty-translate-x/-y` is M(origin) − origin. So a pan of
+  (0, −30), then ×2 about (100, 40), writes origin (100, 40), scale 2 and
+  translate (0, −60). A document shows M with:
+
+  ```css
+  #map {
+    transform-origin: calc(var(--hotty-origin-x, 0) * 1px)
+                      calc(var(--hotty-origin-y, 0) * 1px);
+    translate: calc(var(--hotty-translate-x, 0) * 1px)
+               calc(var(--hotty-translate-y, 0) * 1px);
+    rotate: calc(var(--hotty-rotate, 0) * 1deg);
+    scale: var(--hotty-scale, 1);
+  }
+  ```
+
+  CSS applies `translate`, `rotate` and `scale` in that order, about
+  `transform-origin`, so what is under the fingers stays under them.
+- **`data-hotty-drag` while it moves.** From the press that starts a drag
+  until its release, through a gesture and a coast, and while the host
+  shows wheel moves the program has not answered, the host sets
+  `data-hotty-drag`, with an empty value, on the element, for every kind
+  of pointer. As with the properties, the program never sees it. A
+  document turns its transitions off on it, so the element follows the
+  hand exactly, and its transitions animate the release and the program's
+  answer. A document does not rely on `:active` for this: a browser drops
+  it on a touch that moves.
+- **The document registers them, if at all.** The host registers none of
+  these properties, so they inherit and take any value, as custom
+  properties do. Every element inside the one the host writes then
+  restyles in each frame they change, which in a canvas of many tiles is
+  most of the frame. Such a document registers them with `@property`,
+  not inherited and with no initial value, so that `var()` fallbacks
+  still apply. The element that shows the move, inside the one the host
+  writes, takes them with `inherit`, and one static wrapper between it
+  and the many elements keeps the restyle from them:
+
+  ```html
+  <style>
+    @property --hotty-translate-x { syntax: "*"; inherits: false; }
+    @property --hotty-translate-y { syntax: "*"; inherits: false; }
+    @property --hotty-scale { syntax: "*"; inherits: false; }
+    .world {
+      --hotty-translate-x: inherit;
+      --hotty-translate-y: inherit;
+      --hotty-scale: inherit;
+      translate: calc(var(--hotty-translate-x, 0) * 1px)
+                 calc(var(--hotty-translate-y, 0) * 1px);
+      scale: var(--hotty-scale, 1);
+    }
+  </style>
+  <div id=view data-on="drag gesture wheel" data-wheel=move>
+    <div class=world><div class=tiles>…</div></div>
+  </div>
+  ```
+
+  A host that registered them would break every document that moves a
+  child of the element without the `inherit`, so the choice is the
+  document's.
+
+#### Ink
+
+- **A stroke under the pointer.** An element with `data-ink` and `drag`
+  in its `data-on` gets a provisional stroke while it is dragged: the line
+  through every position the platform reported since `dragstart`, as the
+  Ink API's delegated ink trail draws under a pen.
+  - `--hotty-ink: <length> <color>`, in the element's style, gives its
+    width and colour; without it, `2px` and the element's `color`.
+  - It is drawn over the element's content, clipped to its border box,
+    with round caps and joins, at the positions the user sees, scrolling
+    included.
+  - Each finger's drag has its own stroke.
+- **It commits in chunks.** When the program answers a round of the drag,
+  the host trims the stroke to the points that round did not carry,
+  keeping the last one it did, so the line has no gap. The program draws
+  what it heard in its answer, so its stroke grows a round behind the
+  pointer, and only the last round's points are provisional. `path`
+  (§9.1) gives the program every one of them. The answer to `dragend`'s
+  round ends the stroke.
+
+#### Where a release settles
+
+- **`data-release`.** An element with `drag` in its `data-on` may say
+  where a release settles, so the host settles it at once and the program
+  confirms or corrects:
+
+  | `data-release` | on release |
+  | --- | --- |
+  | `stay` | it stays where it was let go. The default |
+  | `return` | it goes back to where it began |
+  | `grid(<n>)` | on n-pixel steps: the host rounds `--hotty-translate-x/-y` to multiples of n, while dragged too |
+  | `dismiss(<axis> <d>)` | off the side it was thrown towards along `x` or `y`, when its projected travel there is past `d`; otherwise back |
+  | `notches(<axis> <--p>: <v>, …)` | onto the value of the program's property `--p` nearest its value plus the projected travel along `x` or `y` |
+  | `notches(scale <--p>: <v>, …)` | a gesture's end: onto the scale notch nearest (Zoom, below) |
+
+  - Policies go space-separated: `stay notches(scale --zoom: 0.25, 0.5,
+    1, 2, 4)` settles a drag with `stay` and a pinch on the notches.
+  - **Projected** travel is `translation` plus `velocity` times 150 ms
+    (§9.1).
+  - **Values.** `n`, each notch `v`, and `d` where it is not a
+    percentage, are unitless numbers of CSS pixels. A percentage `d` is
+    of the element's border box along the axis. `--p` is read as a
+    number, 0 when unset.
+  - **`dismiss`** measures the border box where it was at `dragstart`. A
+    dismissal sets the other axis's translation to 0, and the translation
+    that puts the element's border box just past the surface's edge on
+    that side: for `right`, its left edge on the surface's right edge, and
+    likewise for the others. Going back sets both to 0.
+  - **`notches`** writes `--p` on the element, as the host writes the
+    properties, and sets the axis's translation to 0.
+  - **The host settles** in the frame of the release: it writes the
+    result into the properties. The document's transitions animate it,
+    since `data-hotty-drag` has gone.
+  - **The hold** keeps what it wrote, and `aria-busy`, until the answer,
+    as for any drag. A program confirms by sending the same result (a
+    `remove` for a dismissal, or a `var` with the notch), so nothing moves
+    when the hold ends, or corrects by sending something else, which the
+    transitions animate.
+  - **`to`.** A `dragend` of an element with `dismiss` or `notches`
+    carries `"to": str`: `"left"`, `"right"`, `"up"`, `"down"`, or
+    `"start"` for going back, for `dismiss`; the notch as written,
+    trimmed, for `notches`.
+- **Where it is heading: `heading`.** An element with `dismiss` or
+  `notches` along an axis and `heading` in its `data-on` hears `heading`
+  while it is dragged, each time the `to` a release would give changes,
+  with `{"to": str}`. It goes after the `drag` of the same move, if there
+  is one, in the same round, and none is sent for the `to` the drag began
+  with. So a sheet pulled up loads its list while the finger is still
+  down.
+
+#### Gestures
+
+- **A gesture moves too.** While an element has a gesture (§9.8), and
+  while it holds, the host sets `--hotty-scale` and `--hotty-rotate` from
+  the gesture's `scale` and `rotation`, `--hotty-translate-x/-y` from the
+  travel of the fingers' centre since `gesturestart`, and
+  `--hotty-origin-x/-y` to where that centre was at `gesturestart`, as
+  `gestureend`'s `origin` (One transform, above).
+- **A drag a gesture takes over** (§9.8) ends with a `dragend` with `cut`
+  that carries its `translation`, but what it showed is not dropped: the
+  gesture composes with it, and holds it until the answer to
+  `gestureend`'s round. The program composes the two.
+
+#### The coast
+
+- **`data-coast`**, on an element with `drag` in its `data-on`: after a
+  release that is moving, the host carries the element on along
+  `velocity` and slows it at a fixed rate, writing `--hotty-translate-x/-y`
+  each frame until it rests. The rate is a value, as iOS's
+  `decelerationRate` is: `data-coast` or `data-coast="normal"` keeps 0.998
+  of the speed each millisecond, `"fast"` 0.99, and any other value none.
+  A drag whose `data-release` settles it elsewhere (`return`, `grid`,
+  `dismiss`, or `notches` along an axis) does not coast, since the policy
+  settles it, and neither does a gesture's end, a zoom notch's included.
+- **Its rest is known at the release.** A coast of rate r has travelled
+  `velocity × (1 − rᵗ) / −ln r` along each axis after `t` ms, so it rests
+  at `translation + velocity / −ln r`. It ends in the first frame where
+  what is left, `|velocity × rᵗ / ln r|`, is under half a CSS pixel on
+  both axes, and that frame writes the rest exactly. Time, not frames,
+  sets it, so every host rests on the same point, and a program answers
+  `dragend` with that point at once.
+- **The hold.** An answer that comes during the coast moves the element
+  to the rest; from that frame the host shows the coast less the rest,
+  which comes to 0 at the rest, where that part drops. An answer that
+  comes after the rest drops it then, as for any drag.
+- **Cut short.** A press anywhere on the surface, the wheel, a key, or a
+  new document stops a coast where it is, as a touch stops a fling. The
+  press is taken by it: no click, though a drag from it goes on. The host
+  then sends `coastend`, with `t` the element and `{"translation":
+  [float, float]}`, where it stopped, counted as `dragend`'s was, and
+  holds what it shows until `coastend`'s round is answered: the program
+  moves the element to where it stopped. A coast that rests sends
+  nothing.
+
+#### Wheel moves
+
+- **`data-wheel="move"`**, on an element with `wheel` in its `data-on`:
+  the wheel and a touchpad's scroll over it (§9.9) move it on the host, as
+  a drag does, and Ctrl with the wheel scales it about the pointer.
+  - A scroll of `dx, dy` adds `−dx, −dy` to its translation, as a scroll
+    moves content the other way.
+  - Ctrl with the wheel multiplies its scale by `exp(−dy / 100)` where
+    `precise`, and by `exp(−dy / 500)` for a wheel's notches, about the
+    pointer, which becomes the pivot (One transform, above). A touchpad's
+    pinch is a gesture (§9.8) where the host gets it as one; a browser
+    host gets it as Ctrl with the wheel, `precise`, and moves the element
+    so.
+  - The program hears each `wheel` as before, merged by round and summed
+    (§9.10). Its detail also carries `"offset": [float, float]`: the
+    pointer less the top left of the element's border box as the document
+    lays it out, in CSS pixels, not mapped through any transform, so the
+    program zooms about the same point. (`x` and `y` are its steps,
+    §9.9.)
+  - While the host shows wheel moves the program has not answered, the
+    element has `data-hotty-drag`, so a document's transitions do not
+    animate each step.
+- **Round by round.** The host shows what the program has not answered:
+  when a round is answered, it takes that round's wheels out of what it
+  shows, as ink commits in chunks, and the program moves the element by
+  the sums it heard.
+- **The rest: `wheelend`.** The wheel rests 150 ms after its last event
+  over the element, for `view` (§9.5) as here. The host then sends
+  `wheelend`, with `t` the element and `{"translation": [float, float]}`:
+  the sum of the `−dx, −dy` it showed since the wheel began to move the
+  element after its last rest, in CSS pixels, as `dragend`'s. The answer
+  to its round ends the hold, as for a drag.
+- **A release policy settles the rest.** On an element whose
+  `data-release` settles a drag where it goes (`return`, `grid`,
+  `dismiss`, or `notches` along an axis), the wheel's moves are held as a
+  drag's are, not taken out round by round, and its rest settles like a
+  release with that policy, the projected travel being the translation
+  alone. `wheelend` then carries `to` as `dragend` would. So a touchpad's
+  swipe dismisses a toast with `data-release="dismiss(x 40%)"`, as a
+  finger's throw does.
+
+#### Zoom
+
+- **Zoom notches: `notches(scale <--p>: <v>, …)`**, in the `data-release`
+  of an element with `gesture` in its `data-on`. At `gestureend` the host
+  reads the program's `--p` on the element, the scale it shows the
+  content at, 1 when unset, and picks the notch nearest `--p` times the
+  whole `--hotty-scale` it shows then, held parts of earlier gestures and
+  wheels included, nearest by ratio (on a log scale).
+  - It scales what it shows by notch ÷ (`--p` × that) about the fingers'
+    final centre, `origin` plus `translation`, so what is under them
+    stays, and writes the result as always (One transform, above):
+    `--hotty-scale` is notch ÷ `--p`, the origin the gesture's, and the
+    translation M(origin) − origin.
+  - `gestureend` carries the fingers' own `scale`, `translation` and
+    `origin`, not the snapped ones, and `"to": str`, the notch as
+    written: the program takes the zoom from `to` about the final centre.
+  - The hold is as for any release.
+  - `stay` beside it allows a coast (The coast, above): the coast is where
+    a drag stays.
+- **Zoom bounds: `data-zoom="<--p> minimum-scale=<min>
+  maximum-scale=<max>"`**, in the viewport meta's words, on an element
+  with `gesture` in its `data-on` or `data-wheel="move"`. The host keeps
+  `--p` × `--hotty-scale` within [min, max] in every frame it shows,
+  through a pinch, a Ctrl wheel and a notch, and composes the translation
+  with the scale it kept, so the point under the fingers or the pointer
+  stays put while the bound holds. `--p` is read as for zoom notches.
+  - A notch settles about the latest gesture's final centre (its origin
+    plus its own translation), not the pivot carried through earlier held
+    parts.
+  - A document's CSS that clamped the scale itself would leave the host's
+    translation composed for a scale it did not show, so the bound is the
+    host's.
+- **Bounce: `bounce`**, a last word in `data-zoom`
+  (`data-zoom="--zoom minimum-scale=0.25 maximum-scale=4 bounce"`), as
+  iOS's `bouncesZoom`. While a pinch, or a touchpad's Ctrl wheel
+  (`precise`), holds the scale past a bound, the host shows it there with
+  resistance rather than stopping it. For S, `--p` times the fingers' own
+  scale, it shows min × (S / min)^0.3 below min, max × (S / max)^0.3
+  above max, and S between them. It writes that, over `--p`, as
+  `--hotty-scale`, and composes the translation with the scale it shows,
+  so the point under the fingers or the pointer stays put.
+  - At the release, a pinch's `gestureend` or a Ctrl wheel's rest, the
+    host eases `--hotty-scale` back to the bound over 250 ms, ease-out,
+    about the gesture's final centre. The point there stays put, and the
+    hold goes on as any release's until the answer.
+  - With zoom notches, the ease ends on the notch nearest the bounded
+    scale.
+  - A wheel's notches (not `precise`) stop at the bound, as without
+    `bounce`.
+  - `gestureend`'s `scale`, `translation` and `origin` stay the fingers'
+    own. The program commits the bound, as without `bounce`: it knows the
+    bounds, since it wrote them.
+  - Without `bounce`, the bound holds in every frame.
 
 ## 10. Keyboard and focus
 
@@ -3419,9 +3832,11 @@ the text of §11.
   pane's session can be older than the multiplexer's own with the
   terminal. It passes the terminal's events on as they come: an older
   program ignores the kinds and fields it does not know. It translates
-  nothing, but for three things a program would act on:
+  nothing, but for four things a program would act on:
   - it sends the `pointer` event (§9) only to a program whose session has
     it;
+  - for a program whose session is 0.11 or earlier, it names a gesture's
+    `rotation` `angle` (§9.8);
   - for a program whose session has no `finger` (§9.1), it drops a drag
     whose `finger` is above 0, so that the program hears one drag at a
     time. Its first finger's drag goes on to its lift, where the older
@@ -3463,7 +3878,7 @@ the text of §11.
 
 ## 16. Conformance
 
-A host conforms to hotty version 0.11 when:
+A host conforms to hotty version 0.12 when:
 - it meets every **MUST** of this document;
 - it passes `conformance/vectors.json` (`conformance/README.md`).
 
@@ -3474,7 +3889,7 @@ cells, backdrops, focus fixup, prefixes, edit commands, menus, keymaps and the e
 and their `keys`, `keymap` and `edit` sections a host's key names (§10.4), keymaps and
 actions (§10.2). They inspect documents and events, not pixels. The vectors
 marked with a feature (`"passthrough"`, `"hover"`, `"count"`, `"menu"`,
-`"backdrop"`, §4) apply to a host that has it, those marked `"commands"` to
+`"backdrop"`, `"release"`, §4) apply to a host that has it, those marked `"commands"` to
 a host with a terminal that takes edit commands (§10.6), those marked
 `"mouse"` to a host with a terminal that reports the mouse (§9.6), and
 those marked `"middle-paste"` to a host whose terminal's middle press
@@ -3533,8 +3948,8 @@ The vectors do not test it.
 Detection (payload shortened):
 
 ```
-program → ESC ] 7279 ; a=q:n=1:v=0.11 ST  CSI c
-host    → ESC ] 7279 ; a=ok:n=1:re=q ; haF2pDAuMTGnY2VsbGNz… ST  CSI ? 62 ; 22 c
+program → ESC ] 7279 ; a=q:n=1:v=0.12 ST  CSI c
+host    → ESC ] 7279 ; a=ok:n=1:re=q ; haF2pDAuMTKnY2VsbGNz… ST  CSI ? 62 ; 22 c
 ```
 
 A card placed below the prompt, asking for the rows it took, then a delta
@@ -4137,6 +4552,27 @@ program → ESC 7  ESC [ 1 ; 1 H  ESC ] 7279 ; a=place:s=canvas:c=80:r=24:b=1:C=
   link for a program that keeps up. Keeping several out fills the link,
   as TCP's window does; it is the host's estimate, so the spec allows it
   and leaves the estimate to the host.
+- **Why the host shows a drag until the answer.** Paced, a far program
+  still moves an element a round trip after the hand, and its first move
+  takes two: 170–176 ms on an 80 ms link. Shown by the host, the element
+  moves under the hand, and a release settles in one round trip, 83–88 ms
+  on the same link. The hold ends in the frame that applies the answer,
+  so the two never show apart and nothing flashes back. What the host
+  shows is never the document, so the program stays the truth, as a page
+  does while a browser scrolls it.
+- **Why release policies.** A thrown card, a sheet and a shape on a grid
+  move under a mouse, a pen and a finger alike when the host settles the
+  release by a rule the document names, and the program confirms it with
+  the delta it would send anyway. `to` tells the program what the host
+  chose, so it decides nothing twice. A coast's rest follows from the
+  release by a formula, not by frames, so the program answers with it at
+  once.
+- **Why the host registers no property.** On a canvas of 400 tiles,
+  registering the properties not inherited, with a wrapper, takes a
+  frame's restyle from 6.2 ms to 0.25 ms. A host that registered them
+  would break, without a word, every document that moves a child of the
+  element it writes without `inherit`; a document that registers them
+  knows it has.
 - **Why a bounce says nothing.** A rubber band past a scroll's edge and a
   coast after a fling are how scrolling feels on touch devices, and they
   are the host's, as scrollbars and snapping are (§5.3). Browsers fire no
