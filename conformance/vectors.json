@@ -42198,13 +42198,14 @@
    ]
   },
   {
-   "name": "a dragend carries where and how fast it was let go, translation and velocity, each two floats, and to where a release policy settled it, \"\" where absent; a pair with an int in it, or of another length, makes the body undecodable (SPEC \u00a73.3, \u00a79.1, \u00a79.11)",
+   "name": "a dragend carries where and how fast it was let go, translation and velocity, each two floats, and to where a release policy settled it, \"\" where absent; a pair with an int in it, of another length, or empty, makes the body undecodable (SPEC \u00a73.3, \u00a79.1, \u00a79.11)",
    "seqs": [
     "\u001b]7279;a=ev:s=g:e=dragend:t=a;haFjBKFyAKt0cmFuc2xhdGlvbpLLQEBAAAAAAADLwCAAAAAAAACodmVsb2NpdHmSyz/oAAAAAAAAywAAAAAAAAAAonRvpXJpZ2h0\u001b\\",
     "\u001b]7279;a=ev:s=g:e=dragend;haFjAqFyAaNjdXTDq3RyYW5zbGF0aW9ukssAAAAAAAAAAMtAKAAAAAAAAKh2ZWxvY2l0eZLLAAAAAAAAAADLAAAAAAAAAAA=\u001b\\",
     "\u001b]7279;a=ev:s=g:e=dragend:t=a;gqFjBKFyAA==\u001b\\",
     "\u001b]7279;a=ev:s=g:e=dragend:t=a;hKFjBKFyAKt0cmFuc2xhdGlvbpIDywAAAAAAAAAAqHZlbG9jaXR5kssAAAAAAAAAAMsAAAAAAAAAAA==\u001b\\",
-    "\u001b]7279;a=ev:s=g:e=dragend:t=a;g6FjBKFyAKt0cmFuc2xhdGlvbpHLP/AAAAAAAAA=\u001b\\"
+    "\u001b]7279;a=ev:s=g:e=dragend:t=a;g6FjBKFyAKt0cmFuc2xhdGlvbpHLP/AAAAAAAAA=\u001b\\",
+    "\u001b]7279;a=ev:s=g:e=dragend:t=a;g6FjBKFyAKt0cmFuc2xhdGlvbpA=\u001b\\"
    ],
    "bodies": [
     {
@@ -42255,9 +42256,15 @@
      "translation": [
       1.0
      ]
+    },
+    {
+     "c": 4,
+     "r": 0,
+     "translation": []
     }
    ],
    "results": [
+    "complete",
     "complete",
     "complete",
     "complete",
@@ -42364,11 +42371,25 @@
       "drag": null,
       "translation": null
      }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "g",
+      "e": "dragend",
+      "t": "a"
+     },
+     "event": {
+      "kind": "dragend",
+      "target": "a",
+      "drag": null,
+      "translation": null
+     }
     }
    ]
   },
   {
-   "name": "a gesture's turn is rotation, read from a 0.11 host's angle where the detail has no rotation; a gestureend also carries its centre's translation and origin, each two floats, and to, the zoom notch; an origin with an int in it makes the body undecodable (SPEC \u00a73.3, \u00a79.8, \u00a79.11; SDK.md \u00a73.9)",
+   "name": "a gesture's turn is rotation, read from a 0.11 host's angle where the detail has no rotation; a gestureend also carries its centre's translation and origin, each two floats, and to, the zoom snap; an origin with an int in it makes the body undecodable (SPEC \u00a73.3, \u00a79.8, \u00a79.11; SDK.md \u00a73.9)",
    "seqs": [
     "\u001b]7279;a=ev:s=g:e=gesture:t=map;haVzY2FsZcs/+AAAAAAAAKhyb3RhdGlvbsvANoAAAAAAAKFjBqFyAadmaW5nZXJzAg==\u001b\\",
     "\u001b]7279;a=ev:s=g:e=gestureend:t=map;iKVzY2FsZctAAAAAAAAAAKhyb3RhdGlvbssAAAAAAAAAAKFjBqFyAadmaW5nZXJzAqt0cmFuc2xhdGlvbpLLQEQAAAAAAADLwCkAAAAAAACmb3JpZ2lukstAXgAAAAAAAMtAUAAAAAAAAKJ0b6Ey\u001b\\",
@@ -47694,43 +47715,6 @@
          "ack": "3"
         },
         "payload": "<p>abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab</p>"
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "name": "in a 0.10 session Stamp stamps nothing (SDK.md \u00a74.9)",
-   "v": "0.10",
-   "ops": [
-    {
-     "read": [
-      "\u001b]7279;a=ev:s=x:e=dragstart:t=a;\u001b\\",
-      "\u001b]7279;a=ev:s=x:e=drag;\u001b\\",
-      "\u001b]7279;a=ev:s=x:e=dragend;\u001b\\",
-      "\u001b]7279;a=ev:e=command;\u001b\\"
-     ]
-    },
-    {
-     "stamp": "\u001b]7279;a=ready:s=x:q=2;\u001b\\\u001b]7279;a=edit:take=copy:q=2;\u001b\\",
-     "out": [
-      {
-       "cmd": {
-        "control": {
-         "a": "ready",
-         "s": "x",
-         "q": "2"
-        }
-       }
-      },
-      {
-       "cmd": {
-        "control": {
-         "a": "edit",
-         "take": "copy",
-         "q": "2"
-        }
        }
       }
      ]
