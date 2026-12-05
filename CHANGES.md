@@ -10,7 +10,7 @@ path: changes
 
 ## 0.12
 
-Not released yet.
+Released on 2026-12-05.
 
 hotty's 0.12 hosts and SDKs speak 0.11 too, and no longer 0.10 (SPEC.md
 §15), so versions meet as follows (§4, §14):
