@@ -38,17 +38,24 @@ events are enabled on the placement. Unrequested events are never sent:
 | `caret` | `caret` in a text field's `data-on` | on selection change, at most once per frame |
 | `press` | `p=1` on the placement | on every press |
 | `dragstart`, `drag`, `dragend` | `drag` in `data-on` (and `drop` for drop targets) | per element, cell, or step crossed |
+| `aim` | `aim` in `data-on`, with `dismiss` or `snap` in `data-release` ([Local feedback](pointers.md#where-a-release-settles)) | while dragged, when where a release would settle changes |
+| `coastcancel` | `coast` in `data-release` ([Local feedback](pointers.md#where-a-release-settles)) | once, when something stops a coast early |
 | `gesturestart`, `gesture`, `gestureend` | `gesture` in `data-on` ([Pointers and touch](pointers.md#gestures)) | `gesture` at most once per frame |
 | `wheel` | `wheel` in `data-on` ([Pointers and touch](pointers.md#the-wheel)) | summed, at most once per frame |
+| `wheelend` | `data-wheel="move"` beside `wheel` in `data-on` ([Local feedback](pointers.md#pinches-the-wheel-and-ink)) | once the wheel rests |
 | `contextmenu` | `contextmenu` in `data-on` | on each context-menu gesture: a right click, a long press, a pen's barrel button |
 | `auxclick` | `aux` in `data-on` (`rightbutton` for the secondary button) | on each release where the button was pressed |
 | `hover` | `v=1` on the placement | on target change, at most once per frame |
-| `view` | `view` in `data-on` | once scrolling settles, otherwise at most once per frame |
+| `move` | `move` in `data-on` | as the pointer moves with no button held, at most once per frame |
+| `view` | `view` in `data-on` | at most once per frame; while scrolling, only as elements come into view or leave it, and once it settles |
 | `fit` | `f=1` on the placement | at most once per frame |
 | `focus`, `blur` | always enabled (keyboard state is always reported) | on every change |
 | `command` | `a=edit`, or a named item in the program's menu | on each matching key or menu selection |
 | `caps` | capability query | on each capability change |
 | `pointer` | capability query | when the user switches to another kind of pointer ([Pointers and touch](pointers.md#the-pointer-event)) |
+
+`aim`, `coastcancel` and `wheelend` come only on a surface placed with
+`pace=1`, from a host with the `feedback` feature.
 
 Events are opt-in because they are written to the terminal's input stream. If a
 document remained active after its program exited, clicks or edits would inject
@@ -245,7 +252,9 @@ sliders.
   nearest element under the pointer that has an `id` and `drag` or `drop` in
   `data-on`. If no such element is under the pointer, `drag` fires on each cell
   boundary crossed instead.
-- **`dragend`** fires once on release, regardless of where the pointer is.
+- **`dragend`** fires once on release, regardless of where the pointer is. It
+  carries `translation` and `velocity`, how far and how fast the pointer moved
+  ([Pointers and touch](pointers.md#where-and-how-fast-it-was-let-go)).
 
 Every drag event includes `c` and `r`, the pointer's cell coordinates relative
 to the surface's top-left corner. A touch's drag also carries `finger`, so two
@@ -443,8 +452,12 @@ host → ESC ] 7279 ; a=ev:s=guide:e=view ; {"in": {"install": {"c": 0, "r": -3,
   your program does not need to track incremental visibility state.
 - **`end`** is `true` when the document root is scrolled to the bottom.
 - **Timing:** `view` fires once after initial layout, and again whenever the
-  payload changes. During active scrolling, the host waits for scrolling to
-  settle before emitting.
+  payload changes. During active scrolling, it fires only in a frame where an
+  element comes into view or leaves it, and once more when scrolling settles.
+- **`data-view-margin`** grows the box an element counts as in view of, as
+  `rootMargin` does for `IntersectionObserver`: with `data-view-margin="400px"`,
+  the last row of a long list is in view 400 pixels before the user sees it,
+  so the program can send the next page in time.
 
 To scroll an element into view programmatically, use the `reveal` delta op. To
 scroll in key-sized increments from your own keymap, use the `scroll` op

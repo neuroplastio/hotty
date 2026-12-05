@@ -8,7 +8,7 @@ A terminal program prints small HTML documents—**surfaces**—and the terminal
 
 ![hotty full screen in one terminal: the shell asks a form through askhot, plothot streams a chart, a metrics chart is hovered and pinned, a document scrolls, cards move in a feed, and an agent runs a diff, an approval and a load test.](demo.gif)
 
-[![status: 0.10 draft](https://img.shields.io/badge/status-0.10%20draft-orange)](#status)
+[![status: 0.12 draft](https://img.shields.io/badge/status-0.12%20draft-orange)](#status)
 [![spec: CC BY 4.0](https://img.shields.io/badge/spec-CC%20BY%204.0-lightgrey)](LICENSE-CC-BY-4.0)
 [![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue)](LICENSE-APACHE)
 
@@ -35,7 +35,7 @@ See [How hotty works](docs/concepts/how-it-works.md) for a step-by-step walkthro
 
 ## Status
 
-**Version 0.10 (draft).** Pre-1.0 versions may introduce breaking changes (§15 of [SPEC.md](SPEC.md)). Version 0.10 is wire-incompatible with 0.9 for single-version peers; official hosts and SDKs support both 0.9 and 0.10. Highlights in 0.10 include the pointer's kind (mouse, pen or touch) on events and in CSS media features, a drag per finger, pinch and rotation gestures from a touchscreen or a trackpad, and a canvas's own wheel, with whether it scrolls by pixels or by notches. See [`CHANGES.md`](CHANGES.md) for details and upgrade notes.
+**Version 0.12 (draft).** Pre-1.0 versions may introduce breaking changes (§15 of [SPEC.md](SPEC.md)). Version 0.12 is wire-incompatible with 0.11 for single-version peers; official hosts and SDKs support both 0.11 and 0.12. Highlights in 0.12 include local feedback, where the host moves what is dragged, pinched or scrolled while the hand moves and the program commits at the release, release policies such as coasting, snapping and dismissing, zoom bounds and snaps, and where and how fast a drag was let go. See [`CHANGES.md`](CHANGES.md) for details and upgrade notes.
 
 Two independent host implementations pass the conformance suite:
 [hotty-blitz](https://github.com/neuroplastio/hotty-blitz) (the native renderer inside `hottyterm`) and

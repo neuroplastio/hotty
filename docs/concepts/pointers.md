@@ -2,7 +2,7 @@
 group: Concepts
 order: 45
 nav: Pointers and touch
-description: Mice, pens, touchscreens and touchpads, a drag per finger, two-finger gestures, the wheel in pixels, and a canvas that pans and zooms with them
+description: Mice, pens, touchscreens and touchpads, a drag per finger, two-finger gestures, the wheel in pixels, a canvas that pans and zooms with them, and the host moving what the hand moves
 ---
 
 # Pointers and touch
@@ -19,9 +19,12 @@ program can hear when it wants more:
 - a drag for each finger;
 - two fingers on an element as one gesture: a pinch, a turn, a two-finger pan;
 - the wheel over an element, in pixels;
+- where and how fast a drag was let go;
 
 and how a canvas app, such as a map or a whiteboard, puts them together.
-[Input](input.md) covers clicks, presses and drags in general.
+[Local feedback](#local-feedback) covers the host moving what the hand moves
+while your program catches up. [Input](input.md) covers clicks, presses and
+drags in general.
 
 ## Styling for touch
 
@@ -114,7 +117,7 @@ number no other finger down holds, so `0` for the first finger.
 host → ESC ] 7279 ; a=ev:s=mixer:e=dragstart:t=fader-a ; {"c": 2, "r": 8, "y": 40, "pointer": "touch", "finger": 0} ST
 host → ESC ] 7279 ; a=ev:s=mixer:e=dragstart:t=fader-b ; {"c": 9, "r": 6, "y": 25, "pointer": "touch", "finger": 1} ST
 host → ESC ] 7279 ; a=ev:s=mixer:e=drag:t=fader-a ; {"c": 2, "r": 7, "y": 47, "finger": 0} ST
-host → ESC ] 7279 ; a=ev:s=mixer:e=dragend:t=fader-b ; {"c": 9, "r": 5, "y": 31, "finger": 1} ST
+host → ESC ] 7279 ; a=ev:s=mixer:e=dragend:t=fader-b ; {"c": 9, "r": 5, "y": 31, "finger": 1, "translation": [0.0, -18.0], "velocity": [0.0, -0.2]} ST
 ```
 
 - **Key drags by `s` and `finger`,** not by the surface alone. A mouse's and a
@@ -140,18 +143,27 @@ ended the drag:
 - a gesture took the finger over (below).
 
 ```text
-host → ESC ] 7279 ; a=ev:s=board:e=dragend ; {"c": 14, "r": 6, "finger": 0, "cut": true} ST
+host → ESC ] 7279 ; a=ev:s=board:e=dragend ; {"c": 14, "r": 6, "finger": 0, "translation": [42.0, 8.5], "velocity": [0.3, 0.1], "cut": true} ST
 ```
 
 A release off every element also has no `t`, so check `cut` to tell them
 apart. A whiteboard drops a stroke that a pinch cut short, and keeps one the
 user let go of.
 
+### Where and how fast it was let go
+
+Every `dragend` carries `translation`, how far the pointer moved from the
+press, and `velocity`, how fast it was moving at the release, each across and
+down, in CSS pixels and CSS pixels per millisecond
+([§9.1](../../SPEC.md#91-drags)). A pointer held still before the release has
+a `velocity` of `[0.0, 0.0]`. With them a program places what was dragged, or
+throws it, without steps.
+
 ## Gestures
 
 Add `gesture` to an element's `data-on`, with an `id`, and two fingers on it
 become one gesture ([§9.8](../../SPEC.md#98-gestures)). From its transform you
-take what you need: a pinch's scale, a turn's angle, or the moving centre of a
+take what you need: a pinch's scale, a turn's rotation, or the moving centre of a
 two-finger pan.
 
 ```html
@@ -160,25 +172,29 @@ two-finger pan.
 
 ```text
 host → ESC ] 7279 ; a=ev:s=stats:e=gesturestart:t=chart ; {"c": 20, "r": 5, "fingers": 2, "pointer": "touch"} ST
-host → ESC ] 7279 ; a=ev:s=stats:e=gesture:t=chart ; {"scale": 1.4, "angle": -3.5, "c": 21, "r": 5, "fingers": 2} ST
-host → ESC ] 7279 ; a=ev:s=stats:e=gestureend:t=chart ; {"scale": 1.8, "angle": -4.0, "c": 22, "r": 6, "fingers": 2} ST
+host → ESC ] 7279 ; a=ev:s=stats:e=gesture:t=chart ; {"scale": 1.4, "rotation": -3.5, "c": 21, "r": 5, "fingers": 2} ST
+host → ESC ] 7279 ; a=ev:s=stats:e=gestureend:t=chart ; {"scale": 1.8, "rotation": -4.0, "c": 22, "r": 6, "fingers": 2, "translation": [16.0, 18.0], "origin": [120.0, 46.0]} ST
 ```
 
 - **`scale`** is the fingers' spread over their spread at the start: `2` for
   fingers twice as far apart.
-- **`angle`** is how far they have turned since the start, in degrees,
+- **`rotation`** is how far they have turned since the start, in degrees,
   clockwise, and counted on past a full turn: a turn and a half is `540`.
 - **`c` and `r`** are the cell under the fingers' centre. On an element with
   `data-steps`, `x` and `y` give the centre's step too.
 - **`fingers`** is how many fingers are down. A third finger joins the
-  gesture, and one that lifts leaves it; `scale` and `angle` carry on without
-  a jump.
+  gesture, and one that lifts leaves it; `scale` and `rotation` carry on
+  without a jump.
 - **Every `gesture` holds the whole transform since the start,** never a step,
   so a missed event loses nothing. Apply it to the view as it was at
   `gesturestart`.
 - **`gesture` comes at most once a frame.** `gestureend` comes once, when fewer
   than two fingers are left, or when the placement goes away, the document is
   replaced, or the host loses a finger.
+- **`gestureend` says where the centre went:** `translation`, how far it moved
+  in CSS pixels, and `origin`, where it began, in CSS pixels from the
+  element's top left. So a program commits a pan and a zoom about where the
+  fingers were, without steps.
 
 A gesture starts once a second finger touches and one of the two moves past
 the tap slop. A second finger that lifts before anything moved is a tap, and
@@ -278,9 +294,121 @@ What each input does is the canvas's choice. A common one:
   about the starting centre, then move by how far the centre moved.
 - **A cut stroke is dropped.** When a second finger turns a drawing finger into
   a pinch, its `dragend` has `cut`: remove the mark it began.
-- **Offer keys and controls too.** A 0.9 host sends no `wheel` and no
-  gestures, and there two fingers are the host's. Zoom and pan keys, or
-  buttons, work everywhere.
+- **Offer keys and controls too.** Not every host has fingers or a touchpad:
+  under `hotty run` a program gets only the mouse, and the wheel in notches
+  ([Hosts](../hosts.md)). Zoom and pan keys, or buttons, work everywhere.
+
+## Local feedback
+
+> [!NOTE]
+> New in 0.12.
+
+Your program hears a drag a round trip after the hand moved: a frame or two
+locally, more over SSH. A host with the `feedback` feature fills that gap. It
+moves the element under the hand itself, and keeps it where it showed it until
+your program answers the event that ended the move. Your document stays the
+truth: what the host shows is never part of it, and the host drops it in the
+frame that applies your answer, so nothing jumps back
+([§9.11](../../SPEC.md#911-local-feedback)).
+
+It works on a surface placed with `pace=1`, whose program answers each round
+of its events ([§9.10](../../SPEC.md#910-pacing)). An SDK's session sends
+those answers for you.
+
+### The document says how it moves
+
+While the hand moves an element, the host sets custom properties on it, each
+a unitless number: `--hotty-translate-x` and `--hotty-translate-y` in CSS
+pixels, `--hotty-scale`, `--hotty-rotate` in degrees, and `--hotty-origin-x`
+and `--hotty-origin-y`, the point the scale and the turn are about. They
+stay until your answer, and are not set otherwise, so give each a fallback.
+Your CSS decides what they do:
+
+```html
+<style>
+  #card {
+    translate: calc((var(--x, 0) + var(--hotty-translate-x, 0)) * 1px)
+               calc((var(--y, 0) + var(--hotty-translate-y, 0)) * 1px);
+    transition: translate 150ms ease-out;
+    touch-action: none;
+  }
+  #card[data-hotty-moving] { transition: none; }
+  #card[aria-busy=true] { opacity: 0.8; }
+</style>
+<div id=card data-on=drag style="--x: 100; --y: 40">…</div>
+```
+
+- **`data-hotty-moving`** is set while the hand moves the element. Turn
+  transitions off there, so the element follows the hand exactly; they then
+  animate the release and your answer.
+- **`aria-busy="true"`** is set from the release until your answer, unless
+  you set `aria-busy` yourself.
+- **A canvas** that pans, zooms and turns applies all the properties as one
+  transform. §9.11 has the CSS, and how a document with many elements keeps
+  the restyle cheap.
+
+### Commit at the release
+
+Answer the `dragend` with the delta that puts the element where it was let go,
+from its `translation`:
+
+```text
+host    → ESC ] 7279 ; a=ev:s=board:e=dragend:t=card ; {"c": 30, "r": 4, "translation": [96.0, 12.0], "velocity": [0.0, 0.0]} ST
+program → ESC ] 7279 ; a=delta:s=board:q=2:ack=3 ; {"ops": [{"op": "var", "t": "card", "k": "x", "v": "196"}, {"op": "var", "t": "card", "k": "y", "v": "52"}]} ST
+```
+
+To refuse the move, send nothing else: the answer is then `a=ready`, and the
+element goes back. A gesture ends with `gestureend`, the wheel with
+`wheelend`, and a coast cut short with `coastcancel`. Each is answered the same
+way.
+
+### Where a release settles
+
+`data-release` names a policy, so the host settles a release at once and your
+program confirms it or corrects it:
+
+| `data-release` | on release, the element |
+| --- | --- |
+| `stay` | stays where it was let go (the default) |
+| `coast`, `coast(fast)` | carries on along its velocity and slows to a rest, as a fling does on a phone |
+| `return` | goes back to where it began |
+| `grid(8)` | lands on 8-pixel steps |
+| `dismiss(x 40%)` | leaves by the side it was thrown towards, if thrown far enough, and otherwise goes back |
+| `snap(y --sheet: 0, 300, 600)` | lands on the value of `--sheet` nearest where it was thrown |
+
+- **`to`.** A `dragend` under `dismiss` or `snap` says where it settled:
+  `"right"`, `"back"`, or the snap value. Answer with the same result, such
+  as removing the toast or setting `--sheet`, and nothing moves.
+- **`aim`** in `data-on`, under `dismiss` or `snap`, tells your program where
+  a release would settle while the element is still dragged, so a sheet
+  pulled up loads its list before the finger lifts.
+- **A coast's rest is known at the release,** so your program answers at once.
+  A press, the wheel or a key that stops a coast early sends `coastcancel`,
+  with where it stopped.
+
+### Pinches, the wheel and ink
+
+- **`data-zoom`** keeps a pinch and Ctrl with the wheel within bounds, and can
+  settle the zoom on snaps. `--zoom` names the property your document scales
+  by; `bounce` lets the scale go past a bound with resistance and spring back.
+- **`data-wheel="move"`**, beside `wheel` in `data-on`, lets the wheel and a
+  touchpad's scroll move the element on the host, and Ctrl with the wheel zoom
+  it. `wheelend` comes once the wheel rests, with how far it moved.
+- **`data-ink`**, beside `drag`, draws a stroke under the pointer while your
+  program catches up. `--hotty-ink: 3px red` sets its width and colour. Your
+  program draws the stroke for good from the drag's points (`path` in
+  `data-on`).
+
+So a canvas that pans with a fling and zooms onto a few scales is:
+
+```html
+<div id=map data-on="drag gesture wheel" data-wheel=move data-release=coast
+     data-zoom="--zoom minimum-scale=0.25 maximum-scale=4 snap(0.25, 0.5, 1, 2, 4)"
+     style="touch-action: none">…</div>
+```
+
+On a host without `feedback`, the same document moves only by your deltas, as
+in [A canvas that pans and zooms](#a-canvas-that-pans-and-zooms).
 
 ## Bounce and coast
 
@@ -290,12 +418,16 @@ lift, as on a phone ([§5.3](../../SPEC.md#53-geometry)). A wheel's notches do
 neither. `overscroll-behavior: none` turns the bounce off for a box, and
 `contain` keeps it from chaining outward; reduced motion turns both off.
 Your program hears nothing of the bounce: a coast is a scroll like any other,
-and `view` comes once it rests.
+and `view` comes as elements come into view or leave it, and once it rests
+([§9.5](../../SPEC.md#95-view)).
 
-## In a 0.9 session
+## In a 0.11 session
 
-A program that asks only for 0.9 hears 0.9's events, even on a 0.10 host: no
-`pointer` event or field, no `finger` or `cut`, and `gesture` and `wheel` in
-`data-on` are not read, so two fingers and the wheel are the host's there. A
-second finger ends a touch's drag, as before. The media features still follow
-the device, in every session. See [Degrading](degrading.md#versions).
+A program that asks only for 0.11 hears 0.11's events, even on a 0.12 host.
+Gestures carry `angle`, the value 0.12 calls `rotation`. No event carries
+`translation`, `velocity`, `origin`, `offset` or `to`, and no `aim`,
+`wheelend` or `coastcancel` is sent. The host moves nothing itself: it reads
+no `data-release`, `data-zoom`, `data-wheel`, `data-ink` or
+`data-view-margin`, so an element moves only by the program's deltas. `view`
+comes only once a scroll rests. The media features still follow the device,
+in every session. See [Degrading](degrading.md#versions).

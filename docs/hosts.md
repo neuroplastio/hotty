@@ -19,11 +19,11 @@ A **host** is the terminal (or proxy) that parses `OSC 7279` sequences and rende
 
 ### Version compatibility
 
-A hotty 0.10 program requires a 0.10 host, or a 0.9 one, since the official hosts and SDKs speak both. If a host only supports an older version, such as 0.8, the probe falls back cleanly to character-cell rendering.
+A hotty 0.12 program requires a 0.12 host, or a 0.11 one, since the official hosts and SDKs speak both. If a host only supports an older version, such as 0.10, the probe falls back cleanly to character-cell rendering. A host that moves dragged elements itself lists the `feedback` feature ([Local feedback](concepts/pointers.md#local-feedback)).
 
 ### Touch, touchpads and pens
 
-hotty 0.10 adds the kind of pointer, a drag per finger, two-finger gestures, and the wheel in pixels ([Pointers and touch](concepts/pointers.md)). What each host does with them depends on its platform:
+hotty reports the kind of pointer, a drag per finger, two-finger gestures, and the wheel in pixels ([Pointers and touch](concepts/pointers.md)). What each host does with them depends on its platform:
 
 | | hottyterm on Linux (GTK) | hottyterm on macOS | Browser (xterm.js) |
 | --- | --- | --- | --- |

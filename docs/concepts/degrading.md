@@ -40,7 +40,7 @@ At startup, the program sends a hotty query immediately followed by a
 standard terminal query ([§4](../../SPEC.md#4-detection-and-capabilities)):
 
 ```text
-program → ESC ] 7279 ; a=q:n=1:v=0.9,0.10 ST  CSI c
+program → ESC ] 7279 ; a=q:n=1:v=0.11,0.12 ST  CSI c
 ```
 
 `CSI c` requests Primary Device Attributes (DA1), which every terminal
@@ -75,8 +75,8 @@ selects the highest mutually supported version. If no version overlaps, the
 host replies with `EVERSION` and lists its supported versions in `detail`:
 
 ```text
-program → ESC ] 7279 ; a=q:n=1:v=0.9,0.10 ST  CSI c
-host    → ESC ] 7279 ; a=err:n=1:re=q ; {"code": "EVERSION", "detail": "0.8"} ST  CSI ? 62 ; 22 c
+program → ESC ] 7279 ; a=q:n=1:v=0.11,0.12 ST  CSI c
+host    → ESC ] 7279 ; a=err:n=1:re=q ; {"code": "EVERSION", "detail": "0.10"} ST  CSI ? 62 ; 22 c
 ```
 
 The program treats `EVERSION` as no host and falls back to cell rendering.
@@ -85,20 +85,21 @@ unrequested version. Prior to 1.0, protocol versions may change message
 semantics, so mismatched versions never interoperate
 ([§15](../../SPEC.md#15-versioning-and-extensions)).
 
-Current SDKs support 0.9 and 0.10, so programs built with them work on hosts
-running either version and fall back to cells on 0.8 hosts. The `detail`
+Current SDKs support 0.11 and 0.12, so programs built with them work on hosts
+running either version and fall back to cells on 0.10 hosts. The `detail`
 field allows a program to inform the user which versions the terminal
 supports. Compare versions as numbers, not as strings: 0.10 comes after 0.9.
 
 A session speaks the version the host answered in. A program that lists only
-0.9 hears 0.9's events from a 0.10 host, and a 0.10 program on a 0.9 host
-hears none of 0.10's: no gestures, no `wheel`, no `pointer`, and one finger's
-drag at a time ([Pointers and touch](pointers.md#in-a-09-session)). Offer
-another way to zoom and pan there, such as keys or buttons.
+0.11 hears 0.11's events from a 0.12 host, and a 0.12 program on a 0.11 host
+hears none of 0.12's: the host moves nothing itself, gestures carry `angle`
+rather than `rotation`, and no event says where or how fast a drag was let go
+([Pointers and touch](pointers.md#in-a-011-session)). There the program
+follows a drag with its own deltas.
 
 ## Features
 
-A 0.10 host implements the full 0.10 specification except for explicitly
+A 0.12 host implements the full 0.12 specification except for explicitly
 optional features ([§4](../../SPEC.md#4-detection-and-capabilities)). The
 `features` list in the capabilities payload advertises which optional
 features are available so programs can adapt when one is absent:
@@ -110,6 +111,7 @@ features are available so programs can adapt when one is absent:
 | `count` | offers another way to do what a double click would |
 | `menu` | shows its menu itself, in its cells or on a surface |
 | `backdrop` | draws in its cells what a backdrop would have shown under them: borders, gutters |
+| `feedback` | moves what is dragged, pinched or scrolled with its own deltas, a round trip after the hand ([Local feedback](pointers.md#local-feedback)) |
 
 Ignore unrecognized feature names, as future versions may introduce new
 ones. Cell-level edit commands require the `edit` capability
@@ -131,7 +133,7 @@ as after a reboot): initial detection finds no host, but a host terminal may
 attach later.
 
 ```text
-program  → ESC ] 7279 ; a=q:n=1:v=0.9,0.10:late=1 ST  CSI c
+program  → ESC ] 7279 ; a=q:n=1:v=0.11,0.12:late=1 ST  CSI c
 terminal → CSI ? 62 ; 22 c                                    (no host yet: the program draws in cells)
 host     → ESC ] 7279 ; a=ok:n=1:re=q ; <the capabilities> ST   (later: a host attached)
 ```
