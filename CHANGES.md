@@ -50,6 +50,9 @@ hotty's 0.12 hosts and SDKs speak 0.11 too, and no longer 0.10 (SPEC.md
     by Ctrl with the wheel, round by round; its rest, 150 ms on, sends
     `wheelend`, and under a release policy settles like a release, so a
     touchpad's swipe dismisses a toast.
+    `data-wheel="move hold"` holds the plain wheel's moves until the
+    answer to `wheelend`, as a drag's, so a touchpad pans a canvas with one
+    delta at the rest (added after the release, in place).
   - **Zoom:** `data-zoom` keeps the scale within `minimum-scale` and
     `maximum-scale`, with `bounce` for resistance past them, and its
     `snap(…)` settles a pinch, or a touchpad's Ctrl wheel, on a snap.

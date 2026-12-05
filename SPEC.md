@@ -1311,7 +1311,7 @@ the program asked for it, and as often as this table says:
 | `dragstart`, `drag`, `dragend` | the element: `drag` in its `data-on`, with `aux` for another button's and `rightbutton` for the secondary button's, and `drop` for a target (§9.1) | from a press to its release | for each element, cell or step crossed (§9.1) |
 | `gesturestart`, `gesture`, `gestureend` | the element: `gesture` in its `data-on` (§9.8) | from its start until fewer than two fingers are left, or the touchpad's pinch ends | `gesture` each change, at most one a frame (§9.8) |
 | `wheel` | the element: `wheel` in its `data-on` (§9.9) | while it has it | summed, at most one a frame (§9.9) |
-| `wheelend` | the element: `wheel` in its `data-on` and `data-wheel="move"`, on a paced surface (§9.11) | while it has them | once the wheel rests |
+| `wheelend` | the element: `wheel` in its `data-on` and `data-wheel="move"` or `"move hold"`, on a paced surface (§9.11) | while it has them | once the wheel rests |
 | `coastcancel` | the element: `drag` in its `data-on` and `coast` in its `data-release`, on a paced surface (§9.11) | from a release that coasts until it rests | at most once a coast |
 | `aim` | the element: `aim` in its `data-on`, with a release policy that says where (§9.11) | from a press to its release | each change, at most one a frame |
 | `press` | `p=1` on the surface (§5.2) | until `p=0` | each press |
@@ -2723,7 +2723,8 @@ that does this has the feature `feedback` (§4).
 
 #### Wheel moves
 
-- **`data-wheel="move"`**, on an element with `wheel` in its `data-on`:
+- **`data-wheel="move"`**, on an element with `wheel` in its `data-on`
+  (and `"move hold"`, below):
   the wheel and a touchpad's scroll over it (§9.9) move it on the host, as
   a drag does, and Ctrl with the wheel scales it about the pointer.
   - A scroll of `dx, dy` adds `−dx, −dy` to its translation, as a scroll
@@ -2753,12 +2754,20 @@ that does this has the feature `feedback` (§4).
   the sums it heard.
 - **The rest: `wheelend`.** The wheel rests 150 ms after its last event
   over the element, for `view` (§9.5) as here. On an element with
-  `data-wheel="move"`, and on no other, the host then sends
+  `data-wheel="move"` or `"move hold"`, and on no other, the host then sends
   `wheelend`, with `t` the element and `{"translation": [float, float]}`:
   the sum of the `−dx, −dy` it showed since the wheel began to move the
   element after its last rest, in CSS pixels, as `dragend`'s, the plain
   wheel's alone: a Ctrl wheel adds nothing to it. The answer
   to its round ends the hold, as for a drag.
+- **`data-wheel="move hold"`** holds the plain wheel's moves as a drag's
+  are, not taken out round by round: the element shows the whole scroll
+  since its last rest until the program answers `wheelend`'s round, and
+  the program moves it then, by `wheelend`'s `translation`. A touchpad's
+  scroll then pans as a finger's drag does, with a delta at the rest
+  rather than one each round. The program still hears each `wheel`, and
+  answers it without moving the element; Ctrl with the wheel scales it
+  round by round as above, and adds nothing to the translation held.
 - **A release policy settles the rest.** On an element whose
   `data-release` settles a drag where it goes (`return`, `grid`,
   `dismiss` or `snap`), the wheel's moves are held as a
@@ -2773,7 +2782,7 @@ that does this has the feature `feedback` (§4).
 
 - **`data-zoom="<--p> minimum-scale=<min> maximum-scale=<max> [bounce]
   [snap(<v>, …)]"`**, in the viewport meta's words, on an element with
-  `gesture` in its `data-on` or `data-wheel="move"`, says how far a pinch
+  `gesture` in its `data-on` or `data-wheel` (`"move"` or `"move hold"`), says how far a pinch
   and a Ctrl wheel scale it and where they settle. `--p` is the program's
   property that holds the scale it shows the content at, read as a
   number, 1 when unset. Its parts go separated by spaces or by commas, as
