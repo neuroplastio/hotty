@@ -2768,6 +2768,11 @@ that does this has the feature `feedback` (§4).
   rather than one each round. The program still hears each `wheel`, and
   answers it without moving the element; Ctrl with the wheel scales it
   round by round as above, and adds nothing to the translation held.
+  The program has not yet moved the element by what is held, so the host
+  shows such scaling beneath the held translation, and a `wheel`'s
+  `offset` is the pointer less the translation held: the program zooms
+  about the point under the pointer. At the rest it scales to
+  `wheelend`'s `to`, if any, first, and then moves by its `translation`.
 - **A release policy settles the rest.** On an element whose
   `data-release` settles a drag where it goes (`return`, `grid`,
   `dismiss` or `snap`), the wheel's moves are held as a
