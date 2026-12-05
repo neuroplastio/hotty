@@ -235,7 +235,8 @@ checked).
   with the event's control, `null` for a key it must not have (`"t":
   null`: the event names no element, SPEC §9), and `detail`, when present, with its body,
   decoded: equal as values, each of its type (Numbers, above), and `null`
-  when the event has none. Absent: events are not checked.
+  when the event has none. A detail key whose value is `null` must be absent
+  from the detail (`"to": null`: the event has no `to`). Absent: events are not checked.
   - **Per frame.** How many frames a step spans is the runner's, so a run
     of `gesture` events of one surface and `t`, with no other event
     between them, is compared as its last, and a run of `wheel` events of
@@ -294,8 +295,9 @@ of `expect` is checked, and keys it leaves out are not:
   within a CSS pixel; the others (`--hotty-scale`, `--hotty-rotate`, and
   the `--p` that a `snap` writes) as floats in a detail are (Floats,
   above). A translation may also be `{"rest": r}`: where a coast of rate
-  r rests along that axis (SPEC §9.11, The coast), the element's last
-  `dragend`'s `translation` plus its `velocity` over −ln r, from the
+  r rests along that axis (SPEC §9.11, The coast), the last
+  `dragend` of a drag whose `dragstart` named the element (a `dragend`'s
+  `t` is where it was dropped), its `translation` plus its `velocity` over −ln r, from the
   values the event carried.
 - `attrs`: the attributes the host sets, `aria-busy` and
   `data-hotty-moving`, as the element has them, a value the program gave
