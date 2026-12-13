@@ -12096,681 +12096,6 @@
    ]
   },
   {
-   "name": "a long press on an element with drag in its data-on and hold in its data-drag is its drag, and no contextmenu though it asks for one: it presses then, the finger's moves are the drag's whichever way they go, and its lift is no click; before the long press a swipe pans and a tap is a click, as on any element (SPEC \u00a79.1)",
-   "requires": "touch",
-   "steps": [
-    {
-     "send": {
-      "a": "doc",
-      "s": "x",
-      "q": "2"
-     },
-     "payload": "<style>body{margin:0}i,b,u{position:absolute;display:block;box-sizing:border-box;height:var(--hotty-cell-h);font-style:normal;font-weight:normal;text-decoration:none;margin:0;padding:0}#h{left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(6*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}#n{left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(6*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}</style><i id=h data-on=\"drag click contextmenu\" data-drag=hold>h</i><i id=n data-on=drop>n</i>"
-    },
-    {
-     "send": {
-      "a": "place",
-      "s": "x",
-      "c": "12",
-      "r": "4",
-      "q": "2",
-      "p": "1"
-     }
-    },
-    {
-     "touch": "down",
-     "s": "x",
-     "at": [
-      1,
-      0
-     ],
-     "events": []
-    },
-    {
-     "touch": "hold",
-     "events": [
-      {
-       "e": "press",
-       "s": "x",
-       "t": "h",
-       "detail": {
-        "area": {
-         "c": 0,
-         "r": 0,
-         "w": 6,
-         "h": 1
-        },
-        "pointer": "touch"
-       }
-      },
-      {
-       "e": "dragstart",
-       "s": "x",
-       "t": "h",
-       "detail": {
-        "c": 1,
-        "r": 0,
-        "pointer": "touch",
-        "finger": 0
-       }
-      }
-     ]
-    },
-    {
-     "touch": "move",
-     "s": "x",
-     "at": [
-      1,
-      2
-     ],
-     "terminal": false,
-     "events": [
-      {
-       "e": "drag",
-       "s": "x",
-       "t": "n",
-       "detail": {
-        "c": 1,
-        "r": 2,
-        "finger": 0
-       }
-      }
-     ]
-    },
-    {
-     "touch": "up",
-     "events": [
-      {
-       "e": "dragend",
-       "s": "x",
-       "t": "n",
-       "detail": {
-        "c": 1,
-        "r": 2,
-        "finger": 0,
-        "translation": [
-         0.0,
-         2.0
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "touch": "down",
-     "s": "x",
-     "at": [
-      1,
-      0
-     ],
-     "events": []
-    },
-    {
-     "touch": "hold",
-     "events": [
-      {
-       "e": "press",
-       "s": "x",
-       "t": "h",
-       "detail": {
-        "area": {
-         "c": 0,
-         "r": 0,
-         "w": 6,
-         "h": 1
-        },
-        "pointer": "touch"
-       }
-      },
-      {
-       "e": "dragstart",
-       "s": "x",
-       "t": "h",
-       "detail": {
-        "c": 1,
-        "r": 0,
-        "pointer": "touch",
-        "finger": 0
-       }
-      }
-     ]
-    },
-    {
-     "touch": "up",
-     "events": [
-      {
-       "e": "dragend",
-       "s": "x",
-       "t": "h",
-       "detail": {
-        "c": 1,
-        "r": 0,
-        "finger": 0,
-        "translation": [
-         0.0,
-         0.0
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "touch": "down",
-     "s": "x",
-     "at": [
-      1,
-      0
-     ],
-     "events": []
-    },
-    {
-     "touch": "move",
-     "s": "x",
-     "at": [
-      1,
-      1
-     ],
-     "terminal": true,
-     "events": []
-    },
-    {
-     "touch": "up",
-     "events": []
-    },
-    {
-     "touch": "down",
-     "s": "x",
-     "at": [
-      1,
-      0
-     ],
-     "events": []
-    },
-    {
-     "touch": "up",
-     "events": [
-      {
-       "e": "press",
-       "s": "x",
-       "t": "h",
-       "detail": {
-        "area": {
-         "c": 0,
-         "r": 0,
-         "w": 6,
-         "h": 1
-        },
-        "pointer": "touch"
-       }
-      },
-      {
-       "e": "click",
-       "s": "x",
-       "t": "h",
-       "detail": {
-        "area": {
-         "c": 0,
-         "r": 0,
-         "w": 6,
-         "h": 1
-        },
-        "pointer": "touch"
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "name": "of an element with contextmenu and one a long press drags, the nearer the touched element takes the long press; hold among other words of data-drag drags, and a long press on an element with drag and no hold, with another word, or with hold and no drag, is as before (SPEC \u00a79.1)",
-   "requires": "touch",
-   "steps": [
-    {
-     "send": {
-      "a": "doc",
-      "s": "x",
-      "q": "2"
-     },
-     "payload": "<style>body{margin:0}i,b,u{position:absolute;display:block;box-sizing:border-box;height:var(--hotty-cell-h);font-style:normal;font-weight:normal;text-decoration:none;margin:0;padding:0}#d{left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(9*var(--hotty-cell-w));height:calc(3*var(--hotty-cell-h))}#m{left:calc(3*var(--hotty-cell-w));top:calc(1*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}#c{left:calc(0*var(--hotty-cell-w));top:calc(4*var(--hotty-cell-h));width:calc(9*var(--hotty-cell-w));height:calc(3*var(--hotty-cell-h))}#k{left:calc(3*var(--hotty-cell-w));top:calc(1*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}#p{left:calc(10*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}#q{left:calc(10*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}#z{left:calc(10*var(--hotty-cell-w));top:calc(4*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}</style><b id=d data-on=drag data-drag=hold><u id=m data-on=contextmenu>m</u></b><b id=c data-on=contextmenu><u id=k data-on=drag data-drag=\"x hold\">k</u></b><i id=p data-on=\"drag contextmenu\">p</i><i id=q data-on=\"drag contextmenu\" data-drag=held>q</i><i id=z data-on=contextmenu data-drag=hold>z</i>"
-    },
-    {
-     "send": {
-      "a": "place",
-      "s": "x",
-      "c": "20",
-      "r": "8",
-      "q": "2",
-      "p": "0"
-     }
-    },
-    {
-     "touch": "down",
-     "s": "x",
-     "at": [
-      4,
-      1
-     ],
-     "events": []
-    },
-    {
-     "touch": "hold",
-     "events": [
-      {
-       "e": "contextmenu",
-       "s": "x",
-       "t": "m",
-       "detail": {
-        "area": {
-         "c": 3,
-         "r": 1,
-         "w": 3,
-         "h": 1
-        },
-        "c": 4,
-        "r": 1,
-        "pointer": "touch"
-       }
-      }
-     ]
-    },
-    {
-     "touch": "up",
-     "events": []
-    },
-    {
-     "touch": "down",
-     "s": "x",
-     "at": [
-      1,
-      0
-     ],
-     "events": []
-    },
-    {
-     "touch": "hold",
-     "events": [
-      {
-       "e": "dragstart",
-       "s": "x",
-       "t": "d",
-       "detail": {
-        "c": 1,
-        "r": 0,
-        "pointer": "touch",
-        "finger": 0
-       }
-      }
-     ]
-    },
-    {
-     "touch": "up",
-     "events": [
-      {
-       "e": "dragend",
-       "s": "x",
-       "t": "d",
-       "detail": {
-        "c": 1,
-        "r": 0,
-        "finger": 0,
-        "translation": [
-         0.0,
-         0.0
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "touch": "down",
-     "s": "x",
-     "at": [
-      4,
-      5
-     ],
-     "events": []
-    },
-    {
-     "touch": "hold",
-     "events": [
-      {
-       "e": "dragstart",
-       "s": "x",
-       "t": "k",
-       "detail": {
-        "c": 4,
-        "r": 5,
-        "pointer": "touch",
-        "finger": 0
-       }
-      }
-     ]
-    },
-    {
-     "touch": "up",
-     "events": [
-      {
-       "e": "dragend",
-       "s": "x",
-       "t": "k",
-       "detail": {
-        "c": 4,
-        "r": 5,
-        "finger": 0,
-        "translation": [
-         0.0,
-         0.0
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "touch": "down",
-     "s": "x",
-     "at": [
-      1,
-      4
-     ],
-     "events": []
-    },
-    {
-     "touch": "hold",
-     "events": [
-      {
-       "e": "contextmenu",
-       "s": "x",
-       "t": "c",
-       "detail": {
-        "area": {
-         "c": 0,
-         "r": 4,
-         "w": 9,
-         "h": 3
-        },
-        "c": 1,
-        "r": 4,
-        "pointer": "touch"
-       }
-      }
-     ]
-    },
-    {
-     "touch": "up",
-     "events": []
-    },
-    {
-     "touch": "down",
-     "s": "x",
-     "at": [
-      11,
-      0
-     ],
-     "events": []
-    },
-    {
-     "touch": "hold",
-     "events": [
-      {
-       "e": "contextmenu",
-       "s": "x",
-       "t": "p",
-       "detail": {
-        "area": {
-         "c": 10,
-         "r": 0,
-         "w": 3,
-         "h": 1
-        },
-        "c": 11,
-        "r": 0,
-        "pointer": "touch"
-       }
-      }
-     ]
-    },
-    {
-     "touch": "up",
-     "events": []
-    },
-    {
-     "touch": "down",
-     "s": "x",
-     "at": [
-      11,
-      2
-     ],
-     "events": []
-    },
-    {
-     "touch": "hold",
-     "events": [
-      {
-       "e": "contextmenu",
-       "s": "x",
-       "t": "q",
-       "detail": {
-        "area": {
-         "c": 10,
-         "r": 2,
-         "w": 3,
-         "h": 1
-        },
-        "c": 11,
-        "r": 2,
-        "pointer": "touch"
-       }
-      }
-     ]
-    },
-    {
-     "touch": "up",
-     "events": []
-    },
-    {
-     "touch": "down",
-     "s": "x",
-     "at": [
-      11,
-      4
-     ],
-     "events": []
-    },
-    {
-     "touch": "hold",
-     "events": [
-      {
-       "e": "contextmenu",
-       "s": "x",
-       "t": "z",
-       "detail": {
-        "area": {
-         "c": 10,
-         "r": 4,
-         "w": 3,
-         "h": 1
-        },
-        "c": 11,
-        "r": 4,
-        "pointer": "touch"
-       }
-      }
-     ]
-    },
-    {
-     "touch": "up",
-     "events": []
-    }
-   ]
-  },
-  {
-   "name": "hold adds a way to drag and takes none away: where its touch-action allows no pan along the first move, a touch drags an element with hold in its data-drag at once, and that drag is a click where it began (SPEC \u00a79.1)",
-   "requires": "touch",
-   "steps": [
-    {
-     "send": {
-      "a": "doc",
-      "s": "x",
-      "q": "2"
-     },
-     "payload": "<style>body{margin:0}i,b,u{position:absolute;display:block;box-sizing:border-box;height:var(--hotty-cell-h);font-style:normal;font-weight:normal;text-decoration:none;margin:0;padding:0}#h{left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(6*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none}</style><i id=h data-on=\"drag click\" data-drag=hold>h</i>"
-    },
-    {
-     "send": {
-      "a": "place",
-      "s": "x",
-      "c": "12",
-      "r": "2",
-      "q": "2",
-      "p": "0"
-     }
-    },
-    {
-     "touch": "down",
-     "s": "x",
-     "at": [
-      1,
-      0
-     ],
-     "events": []
-    },
-    {
-     "touch": "move",
-     "s": "x",
-     "at": [
-      4,
-      0
-     ],
-     "terminal": false,
-     "events": [
-      {
-       "e": "dragstart",
-       "s": "x",
-       "t": "h",
-       "detail": {
-        "c": 1,
-        "r": 0,
-        "pointer": "touch",
-        "finger": 0
-       }
-      }
-     ]
-    },
-    {
-     "touch": "up",
-     "events": [
-      {
-       "e": "dragend",
-       "s": "x",
-       "t": "h",
-       "detail": {
-        "c": 4,
-        "r": 0,
-        "finger": 0,
-        "translation": [
-         3.0,
-         0.0
-        ]
-       }
-      },
-      {
-       "e": "click",
-       "s": "x",
-       "t": "h",
-       "detail": {
-        "area": {
-         "c": 0,
-         "r": 0,
-         "w": 6,
-         "h": 1
-        },
-        "pointer": "touch"
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
-   "name": "a mouse drags an element with hold in its data-drag from its press, and its release where it began is a click, as on any element with drag (SPEC \u00a79.1)",
-   "steps": [
-    {
-     "send": {
-      "a": "doc",
-      "s": "x",
-      "q": "2"
-     },
-     "payload": "<style>body{margin:0}i,b,u{position:absolute;display:block;box-sizing:border-box;height:var(--hotty-cell-h);font-style:normal;font-weight:normal;text-decoration:none;margin:0;padding:0}#h{left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(6*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}</style><i id=h data-on=\"drag click\" data-drag=hold>h</i>"
-    },
-    {
-     "send": {
-      "a": "place",
-      "s": "x",
-      "c": "12",
-      "r": "2",
-      "q": "2",
-      "p": "0"
-     }
-    },
-    {
-     "pointer": "move",
-     "s": "x",
-     "at": [
-      1,
-      0
-     ],
-     "events": []
-    },
-    {
-     "pointer": "down",
-     "events": [
-      {
-       "e": "dragstart",
-       "s": "x",
-       "t": "h",
-       "detail": {
-        "c": 1,
-        "r": 0,
-        "pointer": "mouse"
-       }
-      }
-     ]
-    },
-    {
-     "pointer": "up",
-     "events": [
-      {
-       "e": "dragend",
-       "s": "x",
-       "t": "h",
-       "detail": {
-        "c": 1,
-        "r": 0,
-        "translation": [
-         0.0,
-         0.0
-        ]
-       }
-      },
-      {
-       "e": "click",
-       "s": "x",
-       "t": "h",
-       "detail": {
-        "area": {
-         "c": 0,
-         "r": 0,
-         "w": 6,
-         "h": 1
-        },
-        "pointer": "mouse"
-       }
-      }
-     ]
-    }
-   ]
-  },
-  {
    "name": "on a host that reports the menu key, ContextMenu and Shift+F10 on a focused element with contextmenu in its data-on are its contextmenu, with its area, no cell and no mods, and do not reach the program; on an element without it they are keys as before (SPEC \u00a79, \u00a710.2)",
    "requires": "menu-key",
    "steps": [
@@ -43117,6 +42442,681 @@
     {
      "pointer": "leave",
      "events": []
+    }
+   ]
+  },
+  {
+   "name": "a long press on an element with drag in its data-on and hold in its data-drag is its drag, and no contextmenu though it asks for one: it presses then, the finger's moves are the drag's whichever way they go, and its lift is no click; before the long press a swipe pans and a tap is a click, as on any element (SPEC \u00a79.1)",
+   "requires": "touch",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b,u{position:absolute;display:block;box-sizing:border-box;height:var(--hotty-cell-h);font-style:normal;font-weight:normal;text-decoration:none;margin:0;padding:0}#h{left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(6*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}#n{left:calc(0*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(6*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}</style><i id=h data-on=\"drag click contextmenu\" data-drag=hold>h</i><i id=n data-on=drop>n</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "4",
+      "q": "2",
+      "p": "1"
+     }
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "hold",
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": "h",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 6,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "h",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "s": "x",
+     "at": [
+      1,
+      2
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": "n",
+       "detail": {
+        "c": 1,
+        "r": 2,
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "n",
+       "detail": {
+        "c": 1,
+        "r": 2,
+        "finger": 0,
+        "translation": [
+         0.0,
+         2.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "hold",
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": "h",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 6,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "h",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "h",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "finger": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "s": "x",
+     "at": [
+      1,
+      1
+     ],
+     "terminal": true,
+     "events": []
+    },
+    {
+     "touch": "up",
+     "events": []
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "press",
+       "s": "x",
+       "t": "h",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 6,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "click",
+       "s": "x",
+       "t": "h",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 6,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "of an element with contextmenu and one a long press drags, the nearer the touched element takes the long press; hold among other words of data-drag drags, and a long press on an element with drag and no hold, with another word, or with hold and no drag, is as before (SPEC \u00a79.1)",
+   "requires": "touch",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b,u{position:absolute;display:block;box-sizing:border-box;height:var(--hotty-cell-h);font-style:normal;font-weight:normal;text-decoration:none;margin:0;padding:0}#d{left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(9*var(--hotty-cell-w));height:calc(3*var(--hotty-cell-h))}#m{left:calc(3*var(--hotty-cell-w));top:calc(1*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}#c{left:calc(0*var(--hotty-cell-w));top:calc(4*var(--hotty-cell-h));width:calc(9*var(--hotty-cell-w));height:calc(3*var(--hotty-cell-h))}#k{left:calc(3*var(--hotty-cell-w));top:calc(1*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}#p{left:calc(10*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}#q{left:calc(10*var(--hotty-cell-w));top:calc(2*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}#z{left:calc(10*var(--hotty-cell-w));top:calc(4*var(--hotty-cell-h));width:calc(3*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}</style><b id=d data-on=drag data-drag=hold><u id=m data-on=contextmenu>m</u></b><b id=c data-on=contextmenu><u id=k data-on=drag data-drag=\"x hold\">k</u></b><i id=p data-on=\"drag contextmenu\">p</i><i id=q data-on=\"drag contextmenu\" data-drag=held>q</i><i id=z data-on=contextmenu data-drag=hold>z</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "8",
+      "q": "2",
+      "p": "0"
+     }
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      4,
+      1
+     ],
+     "events": []
+    },
+    {
+     "touch": "hold",
+     "events": [
+      {
+       "e": "contextmenu",
+       "s": "x",
+       "t": "m",
+       "detail": {
+        "area": {
+         "c": 3,
+         "r": 1,
+         "w": 3,
+         "h": 1
+        },
+        "c": 4,
+        "r": 1,
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "events": []
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "hold",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "d",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "d",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "finger": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      4,
+      5
+     ],
+     "events": []
+    },
+    {
+     "touch": "hold",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "k",
+       "detail": {
+        "c": 4,
+        "r": 5,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "k",
+       "detail": {
+        "c": 4,
+        "r": 5,
+        "finger": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      1,
+      4
+     ],
+     "events": []
+    },
+    {
+     "touch": "hold",
+     "events": [
+      {
+       "e": "contextmenu",
+       "s": "x",
+       "t": "c",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 4,
+         "w": 9,
+         "h": 3
+        },
+        "c": 1,
+        "r": 4,
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "events": []
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      11,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "hold",
+     "events": [
+      {
+       "e": "contextmenu",
+       "s": "x",
+       "t": "p",
+       "detail": {
+        "area": {
+         "c": 10,
+         "r": 0,
+         "w": 3,
+         "h": 1
+        },
+        "c": 11,
+        "r": 0,
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "events": []
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      11,
+      2
+     ],
+     "events": []
+    },
+    {
+     "touch": "hold",
+     "events": [
+      {
+       "e": "contextmenu",
+       "s": "x",
+       "t": "q",
+       "detail": {
+        "area": {
+         "c": 10,
+         "r": 2,
+         "w": 3,
+         "h": 1
+        },
+        "c": 11,
+        "r": 2,
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "events": []
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      11,
+      4
+     ],
+     "events": []
+    },
+    {
+     "touch": "hold",
+     "events": [
+      {
+       "e": "contextmenu",
+       "s": "x",
+       "t": "z",
+       "detail": {
+        "area": {
+         "c": 10,
+         "r": 4,
+         "w": 3,
+         "h": 1
+        },
+        "c": 11,
+        "r": 4,
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "hold adds a way to drag and takes none away: where its touch-action allows no pan along the first move, a touch drags an element with hold in its data-drag at once, and that drag is a click where it began (SPEC \u00a79.1)",
+   "requires": "touch",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b,u{position:absolute;display:block;box-sizing:border-box;height:var(--hotty-cell-h);font-style:normal;font-weight:normal;text-decoration:none;margin:0;padding:0}#h{left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(6*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h));touch-action:none}</style><i id=h data-on=\"drag click\" data-drag=hold>h</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "2",
+      "q": "2",
+      "p": "0"
+     }
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "s": "x",
+     "at": [
+      4,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "h",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "touch",
+        "finger": 0
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "h",
+       "detail": {
+        "c": 4,
+        "r": 0,
+        "finger": 0,
+        "translation": [
+         3.0,
+         0.0
+        ]
+       }
+      },
+      {
+       "e": "click",
+       "s": "x",
+       "t": "h",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 6,
+         "h": 1
+        },
+        "pointer": "touch"
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "a mouse drags an element with hold in its data-drag from its press, and its release where it began is a click, as on any element with drag (SPEC \u00a79.1)",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}i,b,u{position:absolute;display:block;box-sizing:border-box;height:var(--hotty-cell-h);font-style:normal;font-weight:normal;text-decoration:none;margin:0;padding:0}#h{left:calc(0*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(6*var(--hotty-cell-w));height:calc(1*var(--hotty-cell-h))}</style><i id=h data-on=\"drag click\" data-drag=hold>h</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "2",
+      "q": "2",
+      "p": "0"
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      1,
+      0
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "h",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": "h",
+       "detail": {
+        "c": 1,
+        "r": 0,
+        "translation": [
+         0.0,
+         0.0
+        ]
+       }
+      },
+      {
+       "e": "click",
+       "s": "x",
+       "t": "h",
+       "detail": {
+        "area": {
+         "c": 0,
+         "r": 0,
+         "w": 6,
+         "h": 1
+        },
+        "pointer": "mouse"
+       }
+      }
+     ]
     }
    ]
   }
