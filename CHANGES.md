@@ -61,6 +61,18 @@ hotty's 0.12 hosts and SDKs speak 0.11 too, and no longer 0.10 (SPEC.md
 - **Where and how fast a drag was let go** (SPEC.md §9.1). `dragend`
   carries `translation` and `velocity`, in CSS pixels; `gestureend`
   `translation` and `origin` (§9.8); a wheel the host moves `offset`.
+- **A long press drags where an element asks** (SPEC.md §9.1), added
+  after the release, in place. On an element with `drag` in its
+  `data-on`, `data-drag="hold"` makes a touch's long press its drag, and
+  no `contextmenu`: a list scrolls under a finger that swipes, and a
+  finger that rests on a row picks it up. Its lift is no click. A mouse
+  and a pen are as before, and so is a touch that moves before the long
+  press. A 0.12 host from before it reads no `data-drag`, and there the
+  element is a drag element as it was: a touch drags it only where its
+  `touch-action` allows no pan, and a long press on it is a `contextmenu`
+  where one is asked for. Nothing tells a program which host it has, so
+  a document that needs a touch to drag on both keeps a handle with
+  `touch-action: none`.
 - **`angle` is `rotation`** (SPEC.md §9.8), Safari's name, in a 0.12
   session.
 - **`view` near and while moving** (SPEC.md §9.5). `data-view-margin`

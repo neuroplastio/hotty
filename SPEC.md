@@ -1392,7 +1392,7 @@ the program asked for it, and as often as this table says:
     the secondary button's does, and it is no `press` and no `click`, whatever
     `p` asks for (Appendix B);
   - a pen's barrel button;
-  - a touch's long press (§9.1);
+  - a touch's long press, unless it drags (§9.1);
   - on a host that reports it, the keyboard's menu key (below).
 
   An element takes it with `contextmenu` in its `data-on`, a subscription
@@ -1764,10 +1764,39 @@ let go. An element that is only a place to drop on opts in with `drop`
     any other element (§9): a tap presses at its lift. A long press on an
     element with `contextmenu` in its `data-on`, or inside one, is a
     `contextmenu` (§9), made when the host takes the touch as one. A long
-    press never becomes a drag.
+    press becomes a drag only where an element asks for it (below).
   - **Alt.** A touch that begins with Alt held is never a drag. `mods` are
     the modifier keys held on a keyboard when the finger touched, and as
     for a mouse after.
+- **A long press drags where an element asks: `data-drag="hold"`.** An
+  element with `drag` in its `data-on` and `hold` in its `data-drag` is
+  also dragged by a touch held on it. A list then scrolls under a finger
+  that swipes across its rows, and a finger that rests on a row picks it
+  up. `data-drag` holds words separated by spaces, as `data-on` does, and
+  a word a host does not know says nothing.
+  - **Which long press.** The element is the one a drag of the touch
+    would name: the nearest with `drag` in its `data-on`, from the touched
+    element outward. Where it has an `id` and `hold`, a long press of the
+    touch (above) is a drag of it, with the same time and the same slop
+    as any long press. An element with `contextmenu` in its `data-on`
+    takes the long press instead only where it is nearer the touched
+    element, inside the dragged one; an element with both is dragged.
+  - **The long press is the press.** When the host takes the touch as a
+    long press, it presses as a touch that becomes a drag does (above):
+    `press`, if the placement asked for it, then `dragstart`, both for
+    where the touch began, then everything else the press causes. From
+    then on the finger's moves are the drag's, whichever way they go and
+    whatever `touch-action` allows, and its lift ends it. No `contextmenu`
+    comes of the touch.
+  - **Its lift is no click,** wherever it ends, as a long press's is none
+    (§9).
+  - **Before the long press, nothing changes.** A first move past the
+    slop is decided as above: it drags at once where the `touch-action`
+    allows no pan along it, and pans otherwise, and a lift is a tap. So
+    under the initial `touch-action: auto` a touch drags the element by a
+    long press alone.
+  - **A mouse and a pen** drag it from the press, as any other element:
+    `data-drag` says nothing to them.
 - **A drag per finger.** A finger that touches while others are down is
   decided on its own, as a first finger is (above), while every other
   finger down drags or is still undecided:
@@ -3924,7 +3953,7 @@ the text of §11.
   another host.
 - `--hotty-*`, `data-hotty-*` and unprefixed control keys belong to this
   specification, and so do the unprefixed attributes hotty reads:
-  `data-on`, `data-keys`, `data-keys-inner`, `data-steps`,
+  `data-on`, `data-keys`, `data-keys-inner`, `data-steps`, `data-drag`,
   `data-release`, `data-zoom`, `data-wheel`, `data-ink` and
   `data-view-margin`.
 
@@ -3935,7 +3964,7 @@ A host conforms to hotty version 0.12 when:
 - it passes `conformance/vectors.json` (`conformance/README.md`).
 
 The vectors check replies, error codes, every delta op, morph, context
-parsing, `a=field` and revisions, resources, drags and their steps, precise drags' points, steps on clicks and presses, presses with Alt, context menus, other buttons and their drags, long presses, a drag per finger, gestures, the wheel, the kind of pointer, `fit`, hover, `move`, pacing (`pace`, `ack` and `a=ready`),
+parsing, `a=field` and revisions, resources, drags and their steps, precise drags' points, steps on clicks and presses, presses with Alt, context menus, other buttons and their drags, long presses and the drags they start, a drag per finger, gestures, the wheel, the kind of pointer, `fit`, hover, `move`, pacing (`pace`, `ack` and `a=ready`),
 `area`, scrolling and scroll snapping, `reveal`, `scroll` and `view`, local feedback (its holds, release policies, coasts, wheel moves and zoom), `hit`, touch in the
 cells, backdrops, focus fixup, prefixes, edit commands, menus, keymaps and the envelope,
 and their `keys`, `keymap` and `edit` sections a host's key names (§10.4), keymaps and
@@ -4249,6 +4278,13 @@ program → ESC 7  ESC [ 1 ; 1 H  ESC ] 7279 ; a=place:s=canvas:c=80:r=24:b=1:C=
     sliders and canvases already use, so the trap is per element and only
     over its area, and a swipe the element still allows scrolls. A tap is
     still a click.
+  - **A long press where the element is all of a row.** A list whose rows
+    are dragged has no way a finger may swipe without dragging one, if
+    its rows opt out of panning, and no way to drag one, if they do not.
+    `data-drag="hold"` is what touch platforms do there: the finger that
+    moves scrolls, and the one that rests picks the row up. It takes the
+    long press from the row's context menu, since one hold cannot mean
+    both, and a mouse loses nothing by it.
   - **No text selection,** because one gesture cannot select both text and
     cells.
   - **In a browser's order:** the press is reported before the focus moves,

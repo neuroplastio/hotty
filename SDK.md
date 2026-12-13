@@ -1235,7 +1235,9 @@ and the program never asks what the device is.
   that writes attributes for the program writes them together, space
   separated, in any order:
   - `drag`, with `touch-action: none` or a `pan-*` value that leaves the
-    other way to the page (SPEC.md §9.1), for what a finger drags;
+    other way to the page (SPEC.md §9.1), for what a finger drags, or
+    with `data-drag="hold"` and no `touch-action`, for what a finger
+    scrolls past and picks up by a long press, as a row of a list;
   - `gesture` for what two fingers pinch, turn or pan (SPEC.md §9.8), on
     the element itself or one around it;
   - `wheel` for what takes the wheel in pixels (SPEC.md §9.9);

@@ -407,6 +407,7 @@ the version it answered in.
     `data-ink`, `data-zoom` and `data-view-margin`, and no `wheelend`,
     `coastcancel` or `aim` is sent. The host sets none of its
     properties and attributes on the session's surfaces.
+  - `data-drag` is not read (SPEC.md §9.1): a long press starts no drag.
   - A gesture carries `angle`, the value 0.12 calls `rotation` (SPEC.md
     §9.8). No `translation`, `velocity`, `origin`, `offset` or `to` is
     sent.

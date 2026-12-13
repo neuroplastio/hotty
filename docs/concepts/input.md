@@ -346,8 +346,14 @@ the element explicitly disables panning along the drag axis:
   scrolls where a pan is allowed either way, and drags under `none`.
 - **Event order:** when a touch becomes a drag, the host emits `press` (if
   enabled) followed by `dragstart`, both at the touch start coordinates.
-- **Taps and long presses:** a tap emits `press` on lift. A long press never
-  becomes a drag.
+- **Taps and long presses:** a tap emits `press` on lift. A long press
+  becomes a drag only on an element that asks for it.
+- **`data-drag="hold"`** on an element with `data-on="drag"` makes a long
+  press drag it: the host emits `dragstart` in place of `contextmenu`, the
+  finger's later moves are the drag in any direction, and the lift emits no
+  click. Before the long press, a swipe still pans by `touch-action`, so a
+  row in a list scrolls under a swipe and is picked up by a hold. A mouse
+  and a pen drag it from the press as usual.
 - **Multi-touch:** each finger drags, taps, or long-presses on its own, while
   the others drag. Two fingers on an element with `gesture` in `data-on` are a
   pinch the program hears; elsewhere, once a finger pans, the host owns the

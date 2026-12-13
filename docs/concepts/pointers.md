@@ -101,6 +101,14 @@ browser ([Input](input.md#touch-on-a-surface)). An element with
 When a first move goes as far across as down, it pans if the `touch-action`
 allows a pan along either axis, and drags under `none`.
 
+An element that must scroll under a swipe and still be dragged, such as a row
+of a list, adds `data-drag="hold"`: a finger held still on it for the host's
+long-press time picks it up, and a finger that moves first pans.
+
+```html
+<li id=row-3 data-on="drag drop click" data-drag=hold>…</li>
+```
+
 ### A drag per finger
 
 Each finger is decided on its own while the others drag or are still
