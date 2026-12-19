@@ -2270,7 +2270,8 @@ The names and the values are those of Safari's `GestureEvent`.
     translation (§9.1), and `"origin": [float, float]`, where the centre
     was at `gesturestart`, in CSS pixels from the top left of the
     element's border box as the document lays it out, before any
-    transform: the frame CSS's `transform-origin` uses. A drag the gesture
+    transform, the root's scale included (§9.11): the frame CSS's
+    `transform-origin` uses. A drag the gesture
     grew from reports its own (It takes over, below). So a program commits
     a gesture, a pan and a zoom about where the fingers were, with no
     steps. The centre at `gesturestart` is where the fingers were when
@@ -2548,10 +2549,10 @@ that does this has the feature `feedback` (§4).
 
   | property | value |
   | --- | --- |
-  | `--hotty-translate-x`, `--hotty-translate-y` | the translation, across and down, in the surface's CSS pixels. A drag's is the pointer's travel from where the drag began, as `dragend`'s `translation` counts it (§9.1) |
+  | `--hotty-translate-x`, `--hotty-translate-y` | the translation, across and down, in the surface's CSS pixels over the root element's scale (The root's scale, below). A drag's is the pointer's travel from where the drag began, as `dragend`'s `translation` counts it (§9.1) |
   | `--hotty-scale` | the scale: a gesture's `scale` (§9.8), or the wheel's (Wheel moves, below). An element's zoom, not the capability `scale` (§4), which is the display's device pixels per CSS pixel |
   | `--hotty-rotate` | the turn in degrees, clockwise: a gesture's `rotation` (§9.8) |
-  | `--hotty-origin-x`, `--hotty-origin-y` | the point the scale and the turn are about, in CSS pixels from the top left of the element's border box as the document lays it out, before any transform: the frame CSS's `transform-origin` uses |
+  | `--hotty-origin-x`, `--hotty-origin-y` | the point the scale and the turn are about, in CSS pixels from the top left of the element's border box as the document lays it out, before any transform, the root's scale included: the frame CSS's `transform-origin` uses |
 
   - **Names.** The events' fields are nouns, as Safari's and UIKit's are
     (`translation`, `rotation`, `scale`, `origin`); the properties are
@@ -2591,6 +2592,22 @@ that does this has the feature `feedback` (§4).
 
   CSS applies `translate`, `rotate` and `scale` in that order, about
   `transform-origin`, so what is under the fingers stays under them.
+- **The root's scale is left out.** Where the document's root element is
+  scaled, by its `transform` or its `scale`, the host divides
+  `--hotty-translate-x` and `--hotty-origin-x` by its scale across and
+  `--hotty-translate-y` and `--hotty-origin-y` by its scale down, so an
+  element inside it stays under the pointer and zooms about it.
+  `gestureend`'s `origin` (§9.8) and a `wheel`'s `offset` (Wheel moves,
+  below) are divided as `--hotty-origin-x/-y` is, in the same frame. A
+  multiplexer that shows a surface at another size than its program laid
+  it out for scales the root so, and the program's CSS does not know.
+  - Only the root's: where another element around it is scaled, as a
+    canvas the program zooms is, the document divides by that itself.
+  - Not for the root itself, which its own `translate` moves unscaled.
+  - An event's `translation`, `velocity`, `dx` and `dy` stay in the
+    surface's CSS pixels. A program that scales its own root divides
+    them, and then adds `translation` to `origin` for the fingers' final
+    centre.
 - **`data-hotty-moving` while it moves.** From the press that starts a
   drag until its release, through a gesture and a coast, and from the
   wheel's first move until it rests (`wheelend`), the host sets
@@ -2769,9 +2786,9 @@ that does this has the feature `feedback` (§4).
   - The program hears each `wheel` as before, merged by round and summed
     (§9.10). Its detail also carries `"offset": [float, float]`: the
     pointer less the top left of the element's border box as the document
-    lays it out, in CSS pixels, not mapped through any transform, so the
-    program zooms about the same point. It is in the frame of
-    `gestureend`'s `origin`, and on a Ctrl wheel it is what
+    lays it out, in CSS pixels, before any transform, the root's scale
+    included, so the program zooms about the same point. It is in the frame
+    of `gestureend`'s `origin`, and on a Ctrl wheel it is what
     `--hotty-origin-x/-y` becomes. (`x` and `y` are its steps, §9.9.)
   - Until the wheel rests, the element has `data-hotty-moving`, so a
     document's transitions do not animate each step. It goes at

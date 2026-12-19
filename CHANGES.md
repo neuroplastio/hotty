@@ -73,6 +73,16 @@ hotty's 0.12 hosts and SDKs speak 0.11 too, and no longer 0.10 (SPEC.md
   where one is asked for. Nothing tells a program which host it has, so
   a document that needs a touch to drag on both keeps a handle with
   `touch-action: none`.
+- **The root's scale is left out of `--hotty-translate-x/-y` and
+  `--hotty-origin-x/-y`**, and of `gestureend`'s `origin` and a `wheel`'s
+  `offset` (SPEC.md §9.11), changed after the release, in place. In a
+  document whose root element is scaled, as a multiplexer scales a surface
+  to show it at another size, an element inside it now stays under the
+  pointer and zooms about it. Hosts from before it, hotty-blitz 0.12.3 and
+  xterm-addon-hotty 0.12.5 and older, move the element by the scale times
+  the pointer, and zoom about another point. A document
+  whose root has no scale sees no difference, and one that divided by its
+  own root's scale stops.
 - **`angle` is `rotation`** (SPEC.md §9.8), Safari's name, in a 0.12
   session.
 - **`view` near and while moving** (SPEC.md §9.5). `data-view-margin`

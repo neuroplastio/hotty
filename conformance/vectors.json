@@ -43119,6 +43119,634 @@
      ]
     }
    ]
+  },
+  {
+   "name": "in a root scaled by 2, --hotty-translate-x/-y is the pointer's travel over the root's scale, so the element stays under the pointer, and dragend's translation is the travel as it was (SPEC \u00a79.11)",
+   "requires": [
+    "feedback"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>html{transform:scale(2);transform-origin:0 0}body{margin:0}i{position:absolute;display:block;font-style:normal}</style><i id=a data-on=\"drag\" style=\"left:0;top:0;width:calc(2.5*var(--hotty-cell-w));height:calc(0.5*var(--hotty-cell-h))\"></i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "2",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "a",
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "dragstart",
+       "s": "x",
+       "t": "a",
+       "detail": {
+        "c": 2,
+        "r": 0,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      0
+     ],
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 2.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "drag",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "dragend",
+       "s": "x",
+       "t": null,
+       "detail": {
+        "c": 6,
+        "r": 0,
+        "translation": [
+         4.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 2.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true",
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "2"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": 2.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "delta",
+      "s": "x",
+      "n": "9",
+      "ack": "3"
+     },
+     "body": {
+      "ops": [
+       {
+        "op": "var",
+        "t": "a",
+        "k": "left",
+        "v": "3"
+       }
+      ]
+     },
+     "reply": {
+      "a": "ok",
+      "re": "delta",
+      "n": "9"
+     }
+    },
+    {
+     "look": [
+      "x",
+      "a"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "in a root scaled by 2, a gesture's --hotty-origin-x/-y and gestureend's origin are where the fingers were in the element's own CSS pixels, its --hotty-translate-x/-y the centre's travel over the root's scale, and gestureend's translation the travel as it was (SPEC \u00a79.8, \u00a79.11)",
+   "requires": [
+    "feedback",
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>html{transform:scale(2);transform-origin:0 0}body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=g data-on=\"gesture\" style=\"touch-action:none;left:calc(1*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(6*var(--hotty-cell-w));height:calc(5.5*var(--hotty-cell-h))\">g</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "14",
+      "r": "12",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      6,
+      2
+     ],
+     "events": []
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      8,
+      4
+     ],
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      10,
+      6
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "c": 7,
+        "r": 3,
+        "fingers": 2,
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-rotate": 0.0,
+       "--hotty-translate-x": 0.5,
+       "--hotty-translate-y": 0.5,
+       "--hotty-origin-x": 2.75,
+       "--hotty-origin-y": 1.75
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      2,
+      6
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "touch": "move",
+     "finger": 0,
+     "s": "x",
+     "at": [
+      6,
+      10
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-rotate": 180.0,
+       "--hotty-translate-x": -1.5,
+       "--hotty-translate-y": 2.5,
+       "--hotty-origin-x": 2.75,
+       "--hotty-origin-y": 1.75
+      },
+      "attrs": {
+       "data-hotty-moving": ""
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "1"
+     },
+     "reply": null,
+     "events": [
+      {
+       "e": "gesture",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "rotation": 180.0,
+        "c": 4,
+        "r": 8,
+        "fingers": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "events": [
+      {
+       "e": "gestureend",
+       "s": "x",
+       "t": "g",
+       "detail": {
+        "scale": 2.0,
+        "rotation": 180.0,
+        "c": 4,
+        "r": 8,
+        "fingers": 2,
+        "translation": [
+         -3.0,
+         5.0
+        ],
+        "origin": [
+         2.75,
+         1.75
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-rotate": 180.0,
+       "--hotty-translate-x": -1.5,
+       "--hotty-translate-y": 2.5,
+       "--hotty-origin-x": 2.75,
+       "--hotty-origin-y": 1.75
+      },
+      "attrs": {
+       "aria-busy": "true",
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "s": "x",
+     "at": [
+      2,
+      2
+     ],
+     "terminal": false,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-rotate": 180.0,
+       "--hotty-translate-x": -1.5,
+       "--hotty-translate-y": 2.5
+      }
+     }
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "g"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": null,
+       "--hotty-rotate": null,
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null,
+       "--hotty-origin-x": null,
+       "--hotty-origin-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "in a root scaled by 2, a Ctrl wheel scales an element about the pointer: its offset and --hotty-origin-x/-y are the pointer in the element's own CSS pixels (SPEC \u00a79.11)",
+   "requires": [
+    "feedback"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>html{transform:scale(2);transform-origin:0 0}body{margin:0}i,b{position:absolute;display:block;font-style:normal;font-weight:normal}</style><i id=z1 data-on=\"wheel click\" data-wheel=\"move\" data-zoom=\"--zoom minimum-scale=0.5 maximum-scale=3 snap(1, 2, 8)\" style=\"left:calc(1*var(--hotty-cell-w));top:calc(0*var(--hotty-cell-h));width:calc(5*var(--hotty-cell-w));height:calc(2*var(--hotty-cell-h))\">z1</i>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "12",
+      "r": "4",
+      "q": "2",
+      "pace": "1"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": [
+      6,
+      1
+     ],
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": []
+    },
+    {
+     "pointer": "up",
+     "events": [
+      {
+       "e": "click",
+       "s": "x",
+       "t": "z1"
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      -20
+     ],
+     "precise": true,
+     "keys": [
+      "ctrl"
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "wheel",
+       "s": "x",
+       "t": "z1",
+       "detail": {
+        "dx": 0.0,
+        "dy": -20.0,
+        "c": 6,
+        "r": 1,
+        "mods": 4,
+        "pointer": "mouse",
+        "precise": true,
+        "offset": [
+         2.25,
+         0.75
+        ]
+       }
+      },
+      {
+       "e": "wheelend",
+       "s": "x",
+       "t": "z1",
+       "detail": {
+        "translation": [
+         0.0,
+         0.0
+        ],
+        "to": "2"
+       }
+      }
+     ]
+    },
+    {
+     "look": [
+      "x",
+      "z1"
+     ],
+     "rest": true,
+     "expect": {
+      "props": {
+       "--hotty-scale": 2.0,
+       "--hotty-origin-x": 2.25,
+       "--hotty-origin-y": 0.75,
+       "--hotty-translate-x": 0.0,
+       "--hotty-translate-y": 0.0
+      },
+      "attrs": {
+       "aria-busy": "true",
+       "data-hotty-moving": null
+      }
+     },
+     "events": []
+    },
+    {
+     "send": {
+      "a": "ready",
+      "s": "x",
+      "ack": "3"
+     },
+     "reply": null,
+     "events": []
+    },
+    {
+     "look": [
+      "x",
+      "z1"
+     ],
+     "expect": {
+      "props": {
+       "--hotty-scale": null,
+       "--hotty-origin-x": null,
+       "--hotty-origin-y": null,
+       "--hotty-translate-x": null,
+       "--hotty-translate-y": null
+      },
+      "attrs": {
+       "aria-busy": null,
+       "data-hotty-moving": null
+      }
+     }
+    },
+    {
+     "pointer": "leave",
+     "events": []
+    }
+   ]
   }
  ],
  "wire": [

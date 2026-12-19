@@ -328,9 +328,10 @@ those answers for you.
 While the hand moves an element, the host sets custom properties on it, each
 a unitless number: `--hotty-translate-x` and `--hotty-translate-y` in CSS
 pixels, `--hotty-scale`, `--hotty-rotate` in degrees, and `--hotty-origin-x`
-and `--hotty-origin-y`, the point the scale and the turn are about. They
-stay until your answer, and are not set otherwise, so give each a fallback.
-Your CSS decides what they do:
+and `--hotty-origin-y`, the point the scale and the turn are about. Where
+the root element is scaled, the host divides the pixels by that scale, so
+your CSS needs nothing for it. They stay until your answer, and are not set
+otherwise, so give each a fallback. Your CSS decides what they do:
 
 ```html
 <style>
