@@ -2,13 +2,13 @@
 group: Reference
 order: 10
 nav: Protocol
-description: the hotty protocol, version 0.12
+description: the hotty protocol, version 0.13
 path: protocol
 ---
 
 # hotty — HTML over the TTY
 
-    Version:  0.12
+    Version:  0.13
     Status:   Draft. Versions 0.x may change incompatibly (§15).
     Licence:  CC BY 4.0 (this document); the conformance vectors are
               Apache-2.0.
@@ -177,7 +177,8 @@ alphabet).
 - **Bodies with fields are msgpack**
   ([MessagePack](https://github.com/msgpack/msgpack/blob/master/spec.md)).
   The body of a reply (§3.6, §4) or an event (§9) is one msgpack map, with
-  nothing after it, and so are a program's deltas (§6.1), touch areas
+  nothing after it, and so are a program's motion plans (§5.6),
+  deltas (§6.1), touch areas
   (§9.6) and menus (§10.7). Documents are text, and resources bytes.
 - **Each field has a type.** This document shows a body as JSON with types
   in place of values: `{"c": int, "keys": [str]}` is a map with an int
@@ -257,7 +258,7 @@ ESC ] 7279 ; a=ok|err [:n=<n>] [:s=<s>] :re=<action> [:<more>] [; <payload>] ST
 
 | code | when |
 | --- | --- |
-| `EINVAL` | an unknown action or op; a bad surface name; a missing `s`, `t`, `k`, `c` or `id`, or `r` in an `a=hit`; `c` or `r` out of range; a program's body that does not decode, or holds a field of another type (§3.3); a document that is not UTF-8 (§3.3); an `a=field` that does not fit its target (§6.4); `a=focus` on a backdrop (§5.2) |
+| `EINVAL` | an unknown action or op; a bad surface name; a missing `s`, `t`, `k`, `c` or `id`, or `r` in an `a=hit`; `c` or `r` out of range; a program's body that does not decode, or holds a field of another type (§3.3); a document that is not UTF-8 (§3.3); an `a=field` that does not fit its target (§6.4); `a=focus` on a backdrop (§5.2), or an invalid stage, source or cells command (§5.6) |
 | `ENOENT` | no surface of that name |
 | `ENOTARGET` | no element with that id. The detail is the id, or the missing ids comma-separated (§6.2) |
 | `EDETACHED` | the surface is detached (§5.5) |
@@ -307,10 +308,10 @@ A program finds out whether it has a host by sending a query, then Primary
 Device Attributes as a fence:
 
 ```
-ESC ] 7279 ; a=q:n=1:v=0.12 ST   CSI c
+ESC ] 7279 ; a=q:n=1:v=0.13 ST   CSI c
 ```
 
-A program that speaks 0.11 as well asks `v=0.11,0.12` instead (Versions,
+A program that also speaks 0.11 and 0.12 asks `v=0.11,0.12,0.13` instead (Versions,
 below).
 
 Every terminal answers DA1. A host answers the query first:
@@ -323,8 +324,8 @@ If the DA1 answer arrives with no hotty reply before it, there is no host. The
 program **SHOULD** then fall back (§14).
 
 **Versions.** `v` lists the hotty versions the program speaks,
-comma-separated: `v=0.12` for this document, and `v=0.11,0.12` for a
-program that speaks 0.11 as well. A version is `major.minor`, two numbers
+comma-separated: `v=0.13` for this document, and `v=0.11,0.12,0.13` for a
+program that speaks 0.11 and 0.12 as well. A version is `major.minor`, two numbers
 written without leading zeros, and versions compare as those numbers, the
 major first: 0.10 is after 0.9.
 - A host answers in the highest version it shares with the program: `a=ok`,
@@ -351,7 +352,7 @@ terminal attached. A program that can start using hotty after it has fallen
 back asks for a late answer with `late=1`:
 
 ```
-ESC ] 7279 ; a=q:n=1:v=0.12:late=1 ST   CSI c
+ESC ] 7279 ; a=q:n=1:v=0.13:late=1 ST   CSI c
 ```
 
 - A host answers it as any query, at once.
@@ -373,7 +374,7 @@ The capabilities, the body of that reply, are a map of these fields (§3.3):
 
 | field | type | meaning |
 | --- | --- | --- |
-| `v` | str | the hotty version the host answers in (Versions, above): `"0.12"` for this document |
+| `v` | str | the hotty version the host answers in (Versions, above): `"0.13"` for this document |
 | `cellcss` | `{"w": float, "h": float}` | one cell's size in CSS pixels (§5.3) |
 | `scale` | float | device pixels per CSS pixel when the host answers: a hint for the resolution of images, which a zoom changes without telling (§5.3) |
 | `scheme` | str | `"dark"` or `"light"`: the terminal's colour scheme |
@@ -400,6 +401,8 @@ a **feature**, and `features` lists those it has:
 | `count` | says that a click repeats one before it, with `count` (§9). Without it, every click reads as the first of its run, and a program offers another way to do what a double click would |
 | `menu` | keeps a program's menu, shows its levels and lets the user pick from it (§10.7). Without it, a program shows its menus itself |
 | `backdrop` | draws a placement with `b=1` under the cells, as a backdrop (§5.2). Without it, `b` is ignored and the surface is drawn above the cells, over the text, so a program draws in cells instead |
+| `motion` | retains sources and moves views on a stage (§5.6, §9.12). Without it, use ordinary placements |
+| `cells` | opens a stage onto live terminal cells (§5.6). Requires `motion`. Without it, use document views |
 | `feedback` | shows a paced surface's drags, gestures, coasts and wheel moves itself until the program answers, and settles a release by the element's policy (§9.11). Without it, an element moves only by the program's deltas, a round trip after the hand |
 
 A program **MUST** ignore a feature it does not know: later versions add
@@ -419,8 +422,9 @@ different at the new scale: the host then sends `caps` with the new
 
 ## 5. Surfaces
 
-A **surface** is one HTML document, named by the program, and at most one
-**placement**: a rectangle of cells showing it.
+A **surface** is an HTML document or a region of native cells (§5.6).
+The program names it. It has at most one **placement**, a rectangle of
+cells showing it.
 
 ### 5.1 Documents: `a=doc`
 
@@ -430,7 +434,8 @@ ESC ] 7279 ; a=doc:s=<name>[:d=1][:scroll=<axes>] ; <HTML> ST
 
 - The payload is an HTML document or a fragment, parsed with the HTML parsing
   algorithm. It creates the surface, or replaces its whole document.
-- Replacing a document keeps the surface's placement and size.
+- Replacing a document keeps the surface's placement and size. For a
+  stage this ends the plan (§5.6).
 - `d=1` creates the surface detached (§5.5), so a program that will hear
   nothing from a document, even one it keeps changing with deltas, gives it
   up in the same command. A document sent without `d=1` makes the surface
@@ -784,6 +789,136 @@ or creates it detached, with `d=1` on the `a=doc` that sends its document
   without `d=1` replaces its document.
 - `ENOENT` if there is no such surface. Detaching a detached surface does
   nothing.
+
+### 5.6 Motion stages and native cells
+
+With `motion` (§4), a program prepares several arrangements of surfaces.
+The host can then show a move between them, including a change of mind
+halfway through, without waiting for the program (§9.12). The program
+chooses the destinations. A host **MUST** negotiate 0.13 before enabling
+this feature, `cells`, or the two additions to feedback in §9.11.
+
+#### A stage and its sources
+
+Here are controls and decoded bodies, in order. The program has entered
+the alternate screen and put the cursor at home. The last body is shown
+as JSON for reading and sent as one msgpack map (§3.3).
+
+```text
+a=doc:s=scene
+<body>Ordinary placement fallback</body>
+a=doc:s=frame:c=80:r=24:source=scene
+<body>One document at two sizes</body>
+a=place:s=scene:c=120:r=36:C=1:motion=1
+{"rev":1,"views":[
+  {"id":"pane","src":"frame","r":[0,0,640,384],"hit":{"left":"next"}},
+  {"id":"card","src":"frame","r":[700,20,160,96],"hit":{"tap":"next"}}],
+ "routes":{"next":{"views":[
+  {"id":"pane","src":"frame","r":[12.5,20,800,480]}]}}}
+```
+
+- A **stage** starts as an ordinary attached document. A **source** is
+  another, unplaced document sent with `source` naming that stage and
+  explicit `c` and `r` (§5.2, each 1 to 1000). It belongs to that
+  generation of the stage document. A source cannot itself be a stage or
+  be placed. A new stage document makes the old bindings stale. Send the
+  sources again to bind them to it.
+- A source takes deltas (§6). Its views are inert copies of its rendering
+  at its specified size. Drawing more views, resizing a view or hiding it
+  **MUST NOT** resize the source or a PTY, change focus or deliver input
+  to a copy. Until the source changes, the host may reuse its frame. A
+  program can update a preview less often by sending fewer deltas.
+- To place the stage, send `a=place` with `motion=1`, explicit `c` and
+  `r`, `C=1`, no window and no backdrop, at home on the alternate
+  screen. A host that knows the cursor and screen checks both. At most
+  one stage may be placed. A stage or source may cover at most 16,777,216
+  device pixels. The stage shows the plan in place of its own document.
+  Its ground is transparent unless it binds cells, when it is the opaque
+  terminal background.
+- A plain placement of the stage, replacing its document, hiding,
+  deleting or detaching it, leaving the alternate screen, a terminal
+  reset or negotiating an earlier version ends the plan. Release capture,
+  discard private images and forget the revision. A surviving ordinary
+  placement shows its document. Delete unused sources with `a=del`.
+
+#### The plan
+
+A **pose** is a map with a required `views` array of at most 512 view
+maps in paint order, back to front, and an optional `camera`. A plan is
+the current pose with these further fields, at most 1 MiB decoded.
+
+| field | type and meaning |
+| --- | --- |
+| `rev` | required positive int (§3.3), strictly greater than the last accepted revision of this placement |
+| `ms` | int from 0 to 2000, duration of a program's change of pose in milliseconds, default 300. Zero installs it at once |
+| `shift` | [dx, dy] for unmatched views (§9.12), default [0, 0] |
+| `routes` | map of at most 128 action names to destinations, empty by default |
+| `ack` | action name confirming a motion event (§9.12), independent of the control's pacing `ack` |
+| `reveal` | action name for zooming out to another pose |
+
+Each destination is a pose with optional `shift` as above, `distance`
+(CSS pixels of travel to complete the scrub, default 140) and `threshold`
+(CSS pixels to commit at release, default 42). Both are nonnegative.
+A destination has its own camera if it needs one.
+
+Names in the plan are strings of 1 to 64 ASCII letters, digits, periods,
+underscores or hyphens. Omit an unused name. For optional action names,
+`src` and `scroll`, the empty string also means absent. Geometry, opacity,
+distances and camera components accept ints or floats, finite and no
+further than 1,000,000 from zero. Rectangles are [left, top, width, height]
+with positive width and height in CSS pixels from the stage's top left.
+
+| view field | meaning |
+| --- | --- |
+| `id` | required name unique in this pose. The same name in another pose identifies the same moving view |
+| `r` | required rectangle, except for a view of cells below. Stretch the source to this rectangle |
+| `src` | a source of this stage. Without a source or cells a view paints nothing and may still take input |
+| `cells` | name of a placed native cells surface, current pose only |
+| `clip` | optional rectangle in stage coordinates. Paint and hit only the intersection with the view and stage |
+| `alpha` | opacity from 0 to 1, default 1 |
+| `world` | bool, default false. If true the pose must have a camera [x, y, k], scale k from 0.035 to 1.5. Project each point (u, v) to (x + k·u, y + k·v), leaving the clip fixed |
+| `scroll` | vertical scroll group name. Members in stage coordinates move together under their clips (§9.12) |
+| `hit` | optional map of gestures to action names (§9.12) |
+
+Validate the whole command, including all destinations, before changing
+anything. An unknown stage to place gives `ENOENT`. Invalid geometry,
+types, references or bindings, exceeding these limits, stale revisions,
+a second stage and violations of the placement rules give `EINVAL`.
+Keep the previous plan and its revision on failure.
+
+#### A view of the terminal
+
+With `cells` (§4), declare a **cells surface** with `a=cells:s=grid`
+and an empty body. At the desired cursor position, place it with e.g.
+`a=place:s=grid:c=80:r=24:C=1`. Its position and size come entirely
+from ordinary terminal coordinates. The declaration sends no text.
+Write and update those cells with ordinary terminal output.
+
+- A cells surface has no document. Switching between `a=doc` and
+  `a=cells` replaces the surface and drops its placement. Declaring
+  cells again keeps their placement. A delta, focus or detach on cells
+  gives `EINVAL`. A placement needs fixed `c` and `r` as above, with
+  ordinary cursor semantics including optional `C=1`. A missing or
+  automatic height or any of `x y w h z b p f v pace motion` gives
+  `EINVAL`.
+- At most one current view may bind cells, e.g.
+  `{"id":"pane","cells":"grid","src":"frame"}`. Use the placement
+  inside the stage, wholly contained, in stage-relative CSS pixels.
+  An explicit `r` must agree to within 0.5 CSS pixel per component.
+  No world transform, scroll group, clip or opacity other than 1 is
+  allowed. Sample the placement on each plan. Moving it takes effect
+  on the next plan. Hiding, deleting or replacing the cells surface
+  releases the binding and leaves the view's source, if any.
+- At rest the view opens a hole onto the live grid in paint order.
+  Higher views can cover it. On motion the host **MUST** hold the
+  rendered cells fixed, mask the original and transform the held image
+  with the view. VT processing continues. On return or confirmed handoff
+  expose the latest live grid and release the image. A program **SHOULD**
+  send the new grid, placement and plan in synchronized output.
+- Held images are private to the presenter. A host **MUST NOT** make
+  them available as resources, send them to a program or sample another
+  pane. A multiplexer may offer these features only where it can isolate
+  the stage, grid, input capture and lifetime to the owning program.
 
 ## 6. Deltas
 
@@ -1240,7 +1375,7 @@ are reserved for this specification.
 ## 9. Events
 
 ```
-ESC ] 7279 ; a=ev:s=<name>:e=<kind>[:t=<element id>] [; <base64 msgpack detail>] ST
+ESC ] 7279 ; a=ev:s=<name>:e=<kind>[:t=<target>] [; <base64 msgpack detail>] ST
 ```
 
 The host reports what the user did. Events are not replies: they are sent
@@ -1267,6 +1402,8 @@ reads hotty messages from its input. A detached surface sends none (§5.5).
 | `wheel` | a wheel or a touchpad's scroll over an element with `data-on~=wheel` (§9.9) | `{"dx": float, "dy": float, "c": int, "r": int, "mods": int, "pointer": str, "precise": bool}`: the CSS pixels it would have scrolled, the pointer's cell, the modifier keys held, the kind of pointer, and whether the device scrolls by pixels, with `"x": int` and `"y": int`, the pointer's step, on an element with `data-steps` (§9.9), and `"offset": [float, float]`, the pointer in the element, on one the wheel moves (§9.11) |
 | `wheelend` | the wheel rested over an element it moves (§9.11) | `{"translation": [float, float]}`: how far the wheel moved it, with `"to": str` on an element with a release policy, or the zoom notch a precise Ctrl wheel settled on (§9.11) |
 | `coastcancel` | something stopped a coast before it rested (§9.11) | `{"translation": [float, float]}`: where it stopped, counted as `dragend`'s (§9.11) |
+| `motion` | a stage action commits (§9.12) | `{"rev": int, "travel": [float, float], "drop": str, "camera": [float, float, float]}` |
+| `camera` | a stage camera changes (§9.12) | `{"rev": int, "camera": [float, float, float]}` |
 | `aim` | while an element is dragged, where its release would settle changed (§9.11) | `{"to": str}`, as `dragend`'s `to` would say now |
 | `focus` | the user focuses an element: the surface gains the keyboard, or its focus moves to another of its elements (§10.1); `t` names the element focused | none |
 | `blur` | the surface loses the keyboard (§10) | none |
@@ -1278,7 +1415,8 @@ reads hotty messages from its input. A detached surface sends none (§5.5).
 | `caps` | a capability changed (§4) | the fields that changed, as the capabilities have them. One that became absent comes as its type's empty value: `"edit": {}`, the host takes no edit commands now (§10.6), and `"features": []`, it has none of them |
 | `pointer` | the user pressed, touched or scrolled in the program's screen, surfaces and cells alike, with another kind of pointer than the program last heard of, or for the first time (below) | `{"pointer": str}`: the kind (below) |
 
-- **`t` names an element**, by its id, and is absent where none is meant:
+- **`t` names an element**, by its id, or a stage action in a `motion`
+  event (§9.12). It is absent from `camera` and where none is meant,
   in a `blur`, a `fit` and a `view`, a `hover` that says the pointer left,
   and where the element found has no id (below).
 - **Events of the terminal,** `command`, `caps` and `pointer`, belong to
@@ -1313,6 +1451,8 @@ the program asked for it, and as often as this table says:
 | `wheel` | the element: `wheel` in its `data-on` (§9.9) | while it has it | summed, at most one a frame (§9.9) |
 | `wheelend` | the element: `wheel` in its `data-on` and `data-wheel="move"` or `"move hold"`, on a paced surface (§9.11) | while it has them | once the wheel rests |
 | `coastcancel` | the element: `drag` in its `data-on` and `coast` in its `data-release`, on a paced surface (§9.11) | from a release that coasts until it rests | at most once a coast |
+| `motion` | the stage, `t` names the action | on commit | once |
+| `camera` | the stage, no target | while navigating | coalesced (§9.12) |
 | `aim` | the element: `aim` in its `data-on`, with a release policy that says where (§9.11) | from a press to its release | each change, at most one a frame |
 | `press` | `p=1` on the surface (§5.2) | until `p=0` | each press |
 | `contextmenu` | the element: `contextmenu` in its `data-on` | while it has it | each gesture |
@@ -2487,7 +2627,7 @@ browser aligns `pointermove` to its frames and keeps every point in
   stream.
 - **Through a multiplexer** (§15), the terminal holds and merges, the
   multiplexer relays and translates, and each count is its own hop's.
-- **Only in a 0.11 session.** A program sends `a=ready`, `ack` and
+- **Since 0.11.** A program sends `a=ready`, `ack` and
   `pace` only in a session of 0.11 or later. A 0.10 session paces nothing:
   `pace` and `ack` are keys it does not know, and ignores, and `a=ready`
   is `EINVAL` (§15).
@@ -2662,6 +2802,14 @@ that does this has the feature `feedback` (§4).
     with round caps and joins, at the positions the user sees, scrolling
     included.
   - Each finger's drag has its own stroke.
+  - **Variable width (0.13).** With `data-ink="variable"`, multiply the
+    base width at each sample by `0.25 + 0.75 * p`. Use reported pen
+    pressure, including zero, clamped to [0, 1]. Without pressure use
+    `p = 1 / (1 + speed)`, where speed is the Euclidean distance from the
+    previous sample in CSS pixels divided by elapsed milliseconds. Take
+    speed as zero at the first sample or for nonpositive elapsed time.
+    Keep the computed widths through a chunk trim. Other values and
+    earlier sessions use constant width. Drag events are unchanged.
 - **It commits in chunks.** When the program answers a round of the drag,
   the host trims the stroke to the points that round did not carry,
   keeping the last one it did, so the line has no gap. The program draws
@@ -2773,6 +2921,13 @@ that does this has the feature `feedback` (§4).
   (and `"move hold"`, below):
   the wheel and a touchpad's scroll over it (§9.9) move it on the host, as
   a drag does, and Ctrl with the wheel scales it about the pointer.
+  - **Pan sensitivity (0.13).** On a paced surface where the host moves
+    this element, `data-pan-gain` is a finite decimal from 0.1 to 10
+    inclusive, default 1 when absent or invalid. Multiply both axes of a
+    precise scroll without Ctrl by this gain once, before integration
+    and merging. Report those same scaled deltas and resulting translation
+    through `wheelend`. Leave notches, pinch, Ctrl zoom, ordinary scrolling,
+    unpaced surfaces and earlier sessions unchanged.
   - A scroll of `dx, dy` adds `−dx, −dy` to its translation, as a scroll
     moves content the other way.
   - Ctrl with the wheel multiplies its scale by `exp(−dy / 100)` where
@@ -2899,6 +3054,75 @@ that does this has the feature `feedback` (§4).
     own. The program commits the bound, as without `bounce`: it knows the
     bounds, since it wrote them.
   - Without `bounce`, the bound holds in every frame.
+
+### 9.12 Moving a stage
+
+A stage (§5.6) maps input to actions locally. At rest pick the last view
+with a `hit` map and positive opacity containing the point after projection,
+scroll and clipping. Use the same geometry for input and paint. A view
+without a map takes no input. Over exposed live cells the terminal keeps
+ordinary input, including selection and scrolling, unless an overlying
+region claims it. A stage may take a pinch to reveal or zoom. An input
+sequence has one owner through release or cancellation, even when the
+pointer leaves its starting region. Preserve terminal keyboard input.
+Never pass a captured sequence on to a preview or replay it to the grid.
+
+| key in `hit` | action |
+| --- | --- |
+| `tap` | activate on a click or tap without a drag. A route is optional |
+| `left`, `right`, `up`, `down` | scrub the named route along the dominant direction of the drag or content movement in a scroll |
+| `tip` | show the route's views over the pose on hover, including a hovering pen. Remove them on exit. They are inert and send no action |
+| `reorder` | drag with a mouse, or hold then drag with touch or pen. Release over a different reorder region to report its action as `drop` |
+| `resize` | drag a divider. Append `L` or `R` to the action for its negative or positive preview route. Report the unsuffixed action and the displacement |
+
+- A camera lets the user pan the world by dragging or precise scrolling
+  and zoom about the pointer or pinch centre by wheel notches, Ctrl with
+  the wheel or pinch. Clamp the scale to §5.6. When zooming in reaches 1.5,
+  activate the `tap` of the world view hit at the zoom centre, if any.
+  A plan's `reveal` can scrub a prepared route by zooming out. In a scroll group with no
+  directional action, scroll vertically to reveal the clipped content.
+  Bound the offset between zero and the greatest excess of a member's
+  bottom over its clip's bottom. A host **SHOULD** group a touchpad
+  burst, including momentum, so one gesture does not visit twice.
+- Project both poses before interpolating. Use one progress value for
+  all views. While scrubbing a directional route, divide signed travel
+  along the chosen direction by at least one CSS pixel of `distance`
+  and clamp to [0, 1]. Reversing retraces the same path. Commit on
+  release with positive travel at least `threshold`. Below it, on
+  cancellation or on loss of capture before release, return without
+  an action. Recognizing holds, pinches, slop and the end of a burst
+  follows platform input conventions.
+- Match by `id`. Interpolate rectangle, opacity and clip continuously
+  at sub-cell precision, using a missing clip's rectangle when the
+  other pose clips. At progress 0.65 switch to the destination source
+  if specified. Until then keep the starting image, including a frozen
+  grid. With no destination source keep that image through the move.
+  Draw departing unmatched views behind the destination order. Translate
+  departing views by progress times `shift` and arriving ones by
+  (progress − 1) times `shift`, clips included. With zero shift fade
+  them out and in instead.
+- The host runs the move, reversal and finish on its clock. A program
+  update uses `ms`. A prepared action can still animate when updates
+  are instant (default finish 300 ms). Respect reduced motion by
+  skipping timed interpolation. Neither a round trip nor a stream of
+  program frames may be required to complete a prepared move.
+- Send one `a=ev:s=scene:e=motion:t=next` on commit, naming the stage
+  and action. The detail is `{"rev":int,"travel":[float,float],"drop":str,
+  "camera":[float,float,float]}`. Give the initiating revision, signed
+  displacement in CSS pixels ([0, 0] for a tap), an empty string except
+  on a drop, and the current camera or [0, 0, 1]. For an action without
+  a preview keep showing the current pose.
+- Hold the result and take no further stage actions until the program
+  answers with a higher revision or ends the plan. The program **SHOULD**
+  answer even if it declines the action. With `ack` equal to the action,
+  finish the local move once, even on an early answer, and settle at
+  the supplied pose without replay. A different new plan may correct
+  the pose. Use `rev` to discard events from superseded plans.
+- Coalesce changes of camera (about 120 ms between reports) and report
+  the final camera with `a=ev:s=scene:e=camera`, no target and detail
+  `{"rev":int,"camera":[float,float,float]}`. Neither event clocks
+  animation frames. Visit history, Back, pane relationships and the
+  preview update schedule belong to the program and its embedding.
 
 ## 10. Keyboard and focus
 
@@ -3976,18 +4200,18 @@ the text of §11.
 
 ## 16. Conformance
 
-A host conforms to hotty version 0.12 when:
+A host conforms to hotty version 0.13 when:
 - it meets every **MUST** of this document;
 - it passes `conformance/vectors.json` (`conformance/README.md`).
 
 The vectors check replies, error codes, every delta op, morph, context
 parsing, `a=field` and revisions, resources, drags and their steps, precise drags' points, steps on clicks and presses, presses with Alt, context menus, other buttons and their drags, long presses and the drags they start, a drag per finger, gestures, the wheel, the kind of pointer, `fit`, hover, `move`, pacing (`pace`, `ack` and `a=ready`),
-`area`, scrolling and scroll snapping, `reveal`, `scroll` and `view`, local feedback (its holds, release policies, coasts, wheel moves and zoom), `hit`, touch in the
+`area`, scrolling and scroll snapping, `reveal`, `scroll` and `view`, motion plans, native cell bindings, local feedback (its holds, release policies, coasts, ink, pan gain, wheel moves and zoom), `hit`, touch in the
 cells, backdrops, focus fixup, prefixes, edit commands, menus, keymaps and the envelope,
 and their `keys`, `keymap` and `edit` sections a host's key names (§10.4), keymaps and
 actions (§10.2). They inspect documents and events, not pixels. The vectors
 marked with a feature (`"passthrough"`, `"hover"`, `"count"`, `"menu"`,
-`"backdrop"`, `"feedback"`, §4) apply to a host that has it, those marked `"commands"` to
+`"backdrop"`, `"feedback"`, `"motion"`, `"cells"`, §4) apply to a host that has it, those marked `"commands"` to
 a host with a terminal that takes edit commands (§10.6), those marked
 `"mouse"` to a host with a terminal that reports the mouse (§9.6), and
 those marked `"middle-paste"` to a host whose terminal's middle press
@@ -4040,7 +4264,7 @@ fields (SDK.md §4.6), and `pace`, the `ack` it keeps (SDK.md).
 
 A multiplexer that is a host itself (§2) conforms as a host. One that
 passes hotty through conforms when it does what this document says of
-one (§2, §3.6, §4, §5.2 to §5.4, §7.1, §9's `pointer`, §9.6, §9.7, §10.5 to
+one (§2, §3.6, §4, §5.2 to §5.4, §5.6, §7.1, §9's `pointer`, §9.6, §9.7, §10.5 to
 §10.7, §13, and §15's multiplexer).
 The vectors do not test it.
 
@@ -4051,8 +4275,8 @@ The vectors do not test it.
 Detection (payload shortened):
 
 ```
-program → ESC ] 7279 ; a=q:n=1:v=0.12 ST  CSI c
-host    → ESC ] 7279 ; a=ok:n=1:re=q ; haF2pDAuMTKnY2VsbGNz… ST  CSI ? 62 ; 22 c
+program → ESC ] 7279 ; a=q:n=1:v=0.13 ST  CSI c
+host    → ESC ] 7279 ; a=ok:n=1:re=q ; haF2pDAuMTOnY2VsbGNz… ST  CSI ? 62 ; 22 c
 ```
 
 A card placed below the prompt, asking for the rows it took, then a delta

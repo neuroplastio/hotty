@@ -30,7 +30,7 @@ too little.
 ## Format
 
 ```
-{ "version": "0.12",
+{ "version": "0.13",
   "vectors": [ { "name": …, "steps": [ step, … ] } ],
   "wire":    [ { "name": …, "stream": …, "commands": [ … ], "invalid": n } ],
   "build":   [ … ], "encode": [ … ], "decode": [ … ], "scan": [ … ],
@@ -84,11 +84,15 @@ it. A list names several, all required:
 - `"pressed"`, a host that sees the key the user pressed (§10.4): its
   runner offers a key step's key as pressed, by both its names, and then
   as the bytes a terminal sends for it, as the host would;
-- `"speaks-0.11"`: a host that speaks 0.11 as well as 0.12 (SPEC §15;
+- `"motion"` and `"cells"` apply to hosts offering the respective
+  features (§5.6). Feed the alternate-screen write to the terminal
+  before placing the stage. Test hosts without a presenter may skip
+  these cases. As with all features, start each vector with fresh state.
+- `"speaks-0.11"`: a host that speaks 0.11 as well as 0.13 (SPEC §15;
   HOST.md §5), which answers a `v=0.11` query in 0.11. A host that speaks
-  0.12 only, and an SDK's test host (SDK.md §4.4) that does, skips these
-  vectors. The vectors without it hold for every 0.12 host: `v=0.11,0.12`
-  is answered in 0.12, a `v=0.10` query is `EVERSION`, and an `EVERSION`
+  0.13 only, and an SDK's test host (SDK.md §4.4) that does, skips these
+  vectors. The vectors without it hold for every 0.13 host: `v=0.11,0.12,0.13`
+  is answered in 0.13, a `v=0.10` query is `EVERSION`, and an `EVERSION`
   reply is checked for its code, not its detail (the versions the host
   speaks, SPEC §4), which differs between a host that speaks 0.11 and one
   that does not;
@@ -254,7 +258,7 @@ checked).
     `gestureend`'s `origin` and a `wheel`'s `offset` are written in
     cells, as a wheel's pixels are: a runner compares each part times the
     host's `cellcss` `w` or `h`, within a CSS pixel. Every `dragend` and
-    `gestureend` of a 0.12 session writes its `translation`, and every
+    `gestureend` of a 0.12 or later session writes its `translation`, and every
     `gestureend` its `origin`, but where the vector's points are not
     cells' centres (a mark sized in cells' widths alone, below). A vector
     leaves a `dragend`'s `velocity` out, since how fast a runner's moves

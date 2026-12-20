@@ -38,8 +38,8 @@ OSC_NUMBER = NUMBER  # the name this client had first
 CHUNK = 4096
 MAX_SIZE = 1000
 MAX_NAME = 64
-VERSION = "0.12"
-VERSIONS = ("0.11", "0.12")  # every version this client speaks, which its query lists
+VERSION = "0.13"
+VERSIONS = ("0.11", "0.12", "0.13")  # every version this client speaks, which its query lists
 COMPRESS_FROM = 256
 SCAN_MAX = 64 << 10
 
@@ -69,6 +69,8 @@ EVENT_WHEEL = "wheel"
 EVENT_WHEEL_END = "wheelend"
 EVENT_COAST_CANCEL = "coastcancel"
 EVENT_AIM = "aim"
+EVENT_MOTION = "motion"
+EVENT_CAMERA = "camera"
 EVENT_POINTER = "pointer"
 
 # The kinds of pointer, as Pointer Events name pointerType (SPEC §9). A
@@ -93,6 +95,8 @@ FEATURE_COUNT = "count"
 FEATURE_MENU = "menu"
 FEATURE_BACKDROP = "backdrop"
 FEATURE_FEEDBACK = "feedback"
+FEATURE_MOTION = "motion"
+FEATURE_CELLS = "cells"
 
 # Buttons as the DOM numbers them (SPEC §9). An auxclick, and another button's
 # dragstart, carry 1, 3, 4, or 6 and up for a later one, which has no name, and
@@ -226,7 +230,7 @@ def _command(pairs, payload, default_q, n=None, q=None, ack=None):
 
 def query(n=1, late=False):
     """Asks whether the terminal is a host that speaks a version in
-    VERSIONS (0.11 and 0.12), fenced with DA1 (SPEC §4); with late, a late answer is welcome."""
+    VERSIONS (0.11 through 0.13), fenced with DA1 (SPEC §4); with late, a late answer is welcome."""
     pairs = [("a", "q"), ("n", n), ("v", ",".join(VERSIONS))]
     if late:
         pairs.append(("late", 1))
@@ -355,6 +359,23 @@ def doc(surface, html, detached=False, scroll=0, n=None, q=None, ack=None):
     if scroll:
         pairs.append(("scroll", str(scroll)))
     return _command(pairs, html, REPLY_ON_ERROR, n, q, ack)
+
+
+def source(surface, stage, cols, rows, html, n=None, q=None, ack=None):
+    """Retain a fixed document for views in stage (SPEC §5.6)."""
+    return _command([("a", "doc"), ("s", surface), ("c", str(cols)), ("r", str(rows)), ("source", stage)],
+                    html, REPLY_ON_ERROR, n, q, ack)
+
+
+def cells(surface, n=None, q=None, ack=None):
+    """Declare a native cell surface. Place it at the cursor with place (SPEC §5.6)."""
+    return _command([("a", "cells"), ("s", surface)], b"", REPLY_ON_ERROR, n, q, ack)
+
+
+def motion(surface, cols, rows, plan, n=None, q=None, ack=None):
+    """Place a stage with a MessagePack plan and preserve the cursor (SPEC §5.6)."""
+    return _command([("a", "place"), ("s", surface), ("c", str(cols)), ("r", str(rows)), ("C", "1"), ("motion", "1")],
+                    pack(plan), REPLY_ON_ERROR, n, q, ack)
 
 
 @dataclass
@@ -959,6 +980,8 @@ _DETAIL = {
     EVENT_WHEEL_END: {"translation": _VEC2, "to": "str"},
     EVENT_COAST_CANCEL: {"translation": _VEC2},
     EVENT_AIM: {"to": "str"},
+    EVENT_MOTION: {"rev": "int", "travel": _VEC2, "drop": "str", "camera": ("float", "float", "float")},
+    EVENT_CAMERA: {"rev": "int", "camera": ("float", "float", "float")},
     EVENT_POINTER: {"pointer": "str"},
     EVENT_HOVER: {"c": "int", "r": "int", "out": "bool"},
     EVENT_MOVE: {"c": "int", "r": "int", "x": "int", "y": "int", "mods": "int", "pointer": "str", "out": "bool"},
@@ -997,8 +1020,21 @@ class Event:
         return self._d.get("checked") if self.kind == EVENT_CHANGE else None
 
     def rev(self):
-        """The control's revision (SPEC §6.4), which set_field sends back."""
-        return self._d.get("rev") if self.kind in (EVENT_CHANGE, EVENT_INPUT, EVENT_CARET) else None
+        """A control's revision (§6.4) or the plan a stage event came from (§9.12)."""
+        return self._d.get("rev") if self.kind in (EVENT_CHANGE, EVENT_INPUT, EVENT_CARET, EVENT_MOTION, EVENT_CAMERA) else None
+
+    def travel(self):
+        """Signed displacement of a committed motion in CSS pixels (§9.12)."""
+        return self._vec2("travel", (EVENT_MOTION,))
+
+    def drop(self):
+        """Reorder target token, empty for an ordinary commit, None when absent."""
+        return self._d.get("drop") if self.kind == EVENT_MOTION else None
+
+    def camera(self):
+        """Stage camera (x, y, scale), or None when absent (§9.12)."""
+        c = self._d.get("camera") if self.kind in (EVENT_MOTION, EVENT_CAMERA) else None
+        return tuple(c) if c is not None else None
 
     def sel(self):
         """(anchor, caret) in bytes of the value's UTF-8 (SPEC §6.4), in
@@ -1240,8 +1276,7 @@ class Caps:
         self.version = d.get("version")
 
     def has(self, feature):
-        """Whether the host has a feature (SPEC §4): passthrough, hover,
-        count or menu."""
+        """Whether the host advertised this feature (SPEC §4)."""
         return feature in self.features
 
     def light(self):
@@ -2797,6 +2832,15 @@ class Hotty:
 
     def doc(self, surface, html, quiet=None, detached=False, scroll=0):
         self.write(doc(surface, html, detached=detached, scroll=scroll, q=quiet))
+
+    def source(self, surface, stage, cols, rows, html, quiet=None):
+        self.write(source(surface, stage, cols, rows, html, q=quiet))
+
+    def cells(self, surface, quiet=None):
+        self.write(cells(surface, q=quiet))
+
+    def motion(self, surface, cols, rows, plan, quiet=None):
+        self.write(motion(surface, cols, rows, plan, q=quiet))
 
     def place(self, surface, cols, rows="auto", move_cursor=True, quiet=None, window=None, z=0, press=None, fit=None, hover=None, backdrop=False,
               pace=None):

@@ -8,7 +8,7 @@ path: sdk-design
 
 # hotty SDKs
 
-    Version:  0.12, with SPEC.md 0.12
+    Version:  0.13, with SPEC.md 0.13
     Status:   Draft. It changes with SPEC.md (§15 there).
     Licence:  CC BY 4.0
 
@@ -38,7 +38,7 @@ The SDKs that follow it are listed in the documentation, not here
 4. The SDK layer
 5. Conformance
 
-Appendices: A. Names · B. Rationale · C–K. Moving from 0.2 to 0.11
+Appendices: A. Names · B. Rationale · C–L. Moving from 0.2 to 0.12
 
 ---
 
@@ -195,8 +195,8 @@ An SDK **MUST** provide every component of this section.
 | `Chunk` | 4096, the most base64 bytes in one sequence |
 | `MaxSize` | 1000, the most columns or rows of a surface |
 | `MaxName` | 64, the longest surface name |
-| `Version` | `"0.12"`, the newest protocol version the SDK speaks (SPEC.md §4) |
-| `Versions` | `["0.11", "0.12"]`, every version the SDK speaks, which its query lists (§3.8) |
+| `Version` | `"0.13"`, the newest protocol version the SDK speaks (SPEC.md §4) |
+| `Versions` | `["0.11", "0.12", "0.13"]`, every version the SDK speaks, which its query lists (§3.8) |
 | `DefaultMax` | 16777216 (16 MiB), the most bytes a Decoder decodes one message to unless its `Max` says otherwise (§3.6) |
 
 And these sets, each value under its canonical name:
@@ -205,13 +205,13 @@ And these sets, each value under its canonical name:
   `hover`, `move`, `view`, `dragstart`, `drag`, `dragend`, `gesturestart`
   (`EventGestureStart`), `gesture`, `gestureend` (`EventGestureEnd`),
   `wheel`, `wheelend` (`EventWheelEnd`), `coastcancel`
-  (`EventCoastCancel`), `aim`, `command`, `caps`, `pointer` (SPEC.md §9,
-  §9.8, §9.9, §9.11);
+  (`EventCoastCancel`), `aim`, `motion`, `camera`, `command`, `caps`, `pointer` (SPEC.md §9,
+  §9.8, §9.9, §9.11, §9.12);
 - **kinds of pointer**, as Pointer Events name them: `PointerMouse`
   `"mouse"`, `PointerPen` `"pen"`, `PointerTouch` `"touch"` (SPEC.md §9;
   a later kind has no name, and a program takes it as `PointerMouse`);
 - **features**: `passthrough`, `hover`, `count`, `menu`, `backdrop`,
-  `feedback` (SPEC.md §4);
+  `feedback`, `motion`, `cells` (SPEC.md §4);
 - **buttons**, as the DOM numbers them: `ButtonPrimary` 0, `ButtonMiddle` 1,
   `ButtonSecondary` 2, `ButtonBack` 3, `ButtonForward` 4 (SPEC.md §9; a
   later button is 6 or more, and has no name);
@@ -276,6 +276,9 @@ which SPEC.md leaves to the program; these are the levels every SDK uses.
 | --- | --- | --- | --- |
 | `Query` | `a=q:n=<n>:v=<Versions>`, joined by `,`; `late=1` with the `Late` option, then DA1 (`ESC [ c`) | n | 0 |
 | `Doc` | `a=doc:s` and the HTML; `d=1` with the `Detached` option, `scroll` with `Scroll`, never `o=z` with `Plain` | surface, html | 1 |
+| `Source` | `a=doc:s:c:r:source` and the HTML, `source` names the stage | surface, stage, cols, rows, html | 1 |
+| `Cells` | `a=cells:s`, empty body | surface | 1 |
+| `Motion` | `a=place:s:c:r:C=1:motion=1` and the plan as msgpack | surface, cols, rows, plan | 1 |
 | `Place` | `a=place` (§3.4.1) | surface, placement | 1 |
 | `PlaceAt` | `ESC 7`, `ESC [ <y+1> ; <x+1> H`, `Place` with `C=1`, `ESC 8` | surface, x, y, placement | 1 |
 | `Hide` | `a=hide:s` | surface | 2 |
@@ -305,7 +308,7 @@ which SPEC.md leaves to the program; these are the levels every SDK uses.
 | `Touch` | `a=touch` and `{"areas": [area]}` as msgpack (below); with no areas, no payload, which leaves none (SPEC.md §9.6) | areas | 2 |
 | `Hit` | `a=hit:s:c:r`: which element is at the surface's cell (c, r), counted from its top left cell, negative above and to its left (SPEC.md §9.7) | surface, c, r | 0 |
 
-- **`Doc`, `Place` and `SetField` answer errors**, since a refused document
+- **`Doc`, `Source`, `Cells`, `Motion`, `Place` and `SetField` answer errors**, since a refused document
   or placement (`EQUOTA`, `ENOENT`), and a field the user changed first
   (`ESTALE`), are something a program must hear. Everything else
   answers nothing unless asked: a program that sends deltas every frame would
@@ -313,6 +316,13 @@ which SPEC.md leaves to the program; these are the levels every SDK uses.
 - **`PlaceAt`** places a surface at screen cell (x, y), counted from 0, and
   leaves the cursor where it was: for a full-screen program, which places
   surfaces where it draws them. The coordinates have no leading zeros.
+- **`Motion`** accepts a typed plan or a map supporting all of SPEC.md
+  §5.6. Preserve fractional geometry, pose order, empty arrays and the
+  distinction between a missing `hit` and an empty map. A view binding
+  cells can omit `r`. Omit absent fields and send no nil. A plan's
+  `ack` is an action name in its body. The command's `Ack` option is
+  independently a count in its control (§3.4.2). Use `Place` or
+  `PlaceAt` with fixed dimensions for the rectangle of a cells surface.
 - **`Sync`** takes commands already built, and brackets them.
 - **`Menu`** takes a `MenuTree`: `Label` and `Items`, each item a
   `MenuItem` with `Key`, `Label`, `Name`, `Enabled` and `Items`, its own.
@@ -528,10 +538,13 @@ by step.
   `Tick` next, or none once done.
 - **Every input first lets the time pass**: whatever was due at or before
   `now` happens before the input is taken.
-- **It speaks both 0.11 and 0.12.** An SDK of 0.12 lists `0.11,0.12` in
-  its query (`Versions`), and takes the host that answers in either
+- **It speaks 0.11, 0.12 and 0.13.** An SDK of 0.13 lists `0.11,0.12,0.13`
+  in its query (`Versions`) and accepts an answer in any of them
   (SPEC.md §4, §15). Versions compare as numbers, the minor too: 0.10 is
   after 0.9, where a comparison of strings would put it before.
+  - Check for a 0.13 answer and `motion` before using `Source` or
+    `Motion`, and `cells` as well for `Cells`. A 0.12 session keeps
+    its original feedback, including constant ink and unit pan gain.
   - **A 0.11 host** shows nothing of a drag itself (SPEC.md §9.11): it has
     no `feedback`, reads no `aim` in `data-on` and none of
     `data-release`, `data-wheel`, `data-ink`, `data-zoom` and
@@ -628,7 +641,10 @@ carries, each absent when the event does not carry it:
 | --- | --- | --- |
 | `Value` | `value`, a string | `click`, `auxclick`, `change`, `input` |
 | `Checked` | `checked`, a boolean | `change` |
-| `Rev` | `rev`: the control's revision (SPEC.md §6.4), which `SetField` sends back | `change`, `input`, `caret` |
+| `Rev` | `rev`: the control's revision (SPEC.md §6.4), which `SetField` sends back, or a stage plan's revision (§9.12 of SPEC.md) | `change`, `input`, `caret`, `motion`, `camera` |
+| `Travel` | `travel`, a pair of floats as a `Vec2` in CSS pixels | `motion` |
+| `Drop` | `drop`, the reorder destination name or an empty string | `motion` |
+| `Camera` | `camera`, three floats in order x, y, scale. A wrong length or type here or in `travel` invalidates the entire detail | `motion`, `camera` |
 | `Sel` | `sel`: the selection, its anchor and its caret, in bytes of the value's UTF-8 (SPEC.md §6.4) | `input`, `caret` |
 | `Fields` | `fields`: the pairs of a name and a value, in order (SPEC.md §9) | `submit` |
 | `Mods` | `mods`: the modifier bits (§3.1), 0 when absent | `click`, `press`, `contextmenu`, `auxclick`, `dragstart`, `drag`, `dragend`, `gesturestart`, `wheel`, `move` |
@@ -1365,7 +1381,7 @@ provides `Acks` (§4.9).
 - **`requires`.** A vector that needs something an SDK may not have yet
   names it in `requires`. A runner declares what it implements, and skips
   the vectors whose `requires` it lacks (the host sections' `speaks-0.11`
-  among them, for a test host that speaks 0.12 only), so the list of what an
+  among them, for a test host that speaks 0.13 only), so the list of what an
   SDK lacks is its runner's, not a list kept by hand.
 - **A copy, checked.** An SDK keeps a copy of `vectors.json` in its tests,
   a way to refresh it from a checkout of this repository, and a test that
@@ -1390,6 +1406,8 @@ The canonical names, in each language's case.
 | --- | --- | --- | --- | --- | --- |
 | `Encode` | `hotty.Encode` | `hotty.encode` | `hotty.encode` | `hotty::encode` | `encode` |
 | `Query` | `hotty.Query` | `query` | `query` | `query` | `query` |
+| `Source`, `Cells`, `Motion` | `Source`, `Cells`, `Motion` | `source`, `cells`, `motion` | as Python | as Python | as Python |
+| `Travel`, `Drop`, `Camera` | `Event.Travel`, `.Drop`, `.Camera` | `e.travel()`, `e.drop()`, `e.camera()` | methods | fields | methods |
 | `Doc` | `Doc` | `doc` | `doc` | `doc` | `doc` |
 | `Place`, `PlaceAt` | `Place`, `PlaceAt` | `place`, `place_at` | `place`, `place_at` | `place`, `place_at` | `place`, `placeAt` |
 | `Hide`, `Delta` | `Hide`, `Delta` | `hide`, `delta` | `hide`, `delta` | `hide`, `delta` | `hide`, `delta` |
@@ -1758,3 +1776,20 @@ places a port goes wrong:
 - **The vectors' new runner work** (conformance/README.md): a decode
   vector's `translation`, `velocity`, `origin`, `offset` and `to`, and the
   gesture's `rotation`.
+
+## Appendix L. Moving from 0.12
+
+Informative. A 0.13 SDK can still talk to 0.11 and 0.12 hosts.
+
+- Query with `0.11,0.12,0.13`. Check the negotiated version and features
+  before preparing a stage. Keep ordinary placements as a fallback.
+- Define the stage document first. Use `Source` for repeated inert views.
+  Use `Cells` and a fixed placement for a live terminal region. Keep
+  writing the terminal stream as usual.
+- At home on the alternate screen use `Motion` to install a plan. For
+  `EventMotion`, check `Rev` and use the event target as the action.
+  Answer with a new revision and that action as the plan's `ack`.
+  `EventCamera` reports a coalesced camera change. Keep navigation history
+  in the application and record only committed visits.
+- A paced surface with 0.13 feedback can use `data-ink="variable"` or
+  `data-pan-gain`. Do not scale reported wheel deltas again.

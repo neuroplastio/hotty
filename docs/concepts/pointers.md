@@ -419,6 +419,29 @@ So a canvas that pans with a fling and zooms onto a few scales is:
 On a host without `feedback`, the same document moves only by your deltas, as
 in [A canvas that pans and zooms](#a-canvas-that-pans-and-zooms).
 
+### Variable ink and touchpad sensitivity
+
+In a 0.13 session with feedback, put `data-ink="variable"` on the drag
+target to vary the provisional width from a quarter of the declared width
+to the full width. Greater pen pressure makes the line wider. Without
+pressure, faster movement makes it narrower. Keep `data-ink` with no
+value for a constant stroke.
+
+For a faster touchpad pan use `data-wheel="move hold" data-pan-gain="2"`.
+The host applies the gain to precise plain scrolling and reports the
+scaled deltas. Use the reported displacement directly on `wheelend`.
+A wheel's notches, Ctrl zoom, pinch and ordinary terminal scroll keep
+their normal sensitivity.
+
+## Moving several surfaces together
+
+A [stage](../../SPEC.md#56-motion-stages-and-native-cells) pairs views
+by name across prepared destinations. Try
+[`python3 examples/stage.py --delay`](../../examples/stage.py) in a 0.13
+host with `motion`. Drag the header partway and reverse to cancel. Tap to
+commit. With `cells`, the clock is real terminal output. Its image moves
+with the header even while the example holds its reply for 1.5 seconds.
+
 ## Bounce and coast
 
 A host may let a touchpad's or a finger's scroll go a little past the edge of a

@@ -40,7 +40,7 @@ At startup, the program sends a hotty query immediately followed by a
 standard terminal query ([§4](../../SPEC.md#4-detection-and-capabilities)):
 
 ```text
-program → ESC ] 7279 ; a=q:n=1:v=0.11,0.12 ST  CSI c
+program → ESC ] 7279 ; a=q:n=1:v=0.11,0.12,0.13 ST  CSI c
 ```
 
 `CSI c` requests Primary Device Attributes (DA1), which every terminal
@@ -75,7 +75,7 @@ selects the highest mutually supported version. If no version overlaps, the
 host replies with `EVERSION` and lists its supported versions in `detail`:
 
 ```text
-program → ESC ] 7279 ; a=q:n=1:v=0.11,0.12 ST  CSI c
+program → ESC ] 7279 ; a=q:n=1:v=0.11,0.12,0.13 ST  CSI c
 host    → ESC ] 7279 ; a=err:n=1:re=q ; {"code": "EVERSION", "detail": "0.10"} ST  CSI ? 62 ; 22 c
 ```
 
@@ -85,8 +85,8 @@ unrequested version. Prior to 1.0, protocol versions may change message
 semantics, so mismatched versions never interoperate
 ([§15](../../SPEC.md#15-versioning-and-extensions)).
 
-Current SDKs support 0.11 and 0.12, so programs built with them work on hosts
-running either version and fall back to cells on 0.10 hosts. The `detail`
+Current SDKs support 0.11, 0.12 and 0.13, so programs built with them work on hosts
+running any of those versions and fall back to cells on 0.10 hosts. The `detail`
 field allows a program to inform the user which versions the terminal
 supports. Compare versions as numbers, not as strings: 0.10 comes after 0.9.
 
@@ -99,7 +99,7 @@ follows a drag with its own deltas.
 
 ## Features
 
-A 0.12 host implements the full 0.12 specification except for explicitly
+A 0.13 host implements the full 0.13 specification except for explicitly
 optional features ([§4](../../SPEC.md#4-detection-and-capabilities)). The
 `features` list in the capabilities payload advertises which optional
 features are available so programs can adapt when one is absent:
@@ -112,6 +112,8 @@ features are available so programs can adapt when one is absent:
 | `menu` | shows its menu itself, in its cells or on a surface |
 | `backdrop` | draws in its cells what a backdrop would have shown under them: borders, gutters |
 | `feedback` | moves what is dragged, pinched or scrolled with its own deltas, a round trip after the hand ([Local feedback](pointers.md#local-feedback)) |
+| `motion` | uses ordinary placements instead of a stage |
+| `cells` | uses a document preview in the stage and ordinary VT outside it |
 
 Ignore unrecognized feature names, as future versions may introduce new
 ones. Cell-level edit commands require the `edit` capability
@@ -133,7 +135,7 @@ as after a reboot): initial detection finds no host, but a host terminal may
 attach later.
 
 ```text
-program  → ESC ] 7279 ; a=q:n=1:v=0.11,0.12:late=1 ST  CSI c
+program  → ESC ] 7279 ; a=q:n=1:v=0.11,0.12,0.13:late=1 ST  CSI c
 terminal → CSI ? 62 ; 22 c                                    (no host yet: the program draws in cells)
 host     → ESC ] 7279 ; a=ok:n=1:re=q ; <the capabilities> ST   (later: a host attached)
 ```

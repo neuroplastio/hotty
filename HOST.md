@@ -8,7 +8,7 @@ path: host-design
 
 # hotty hosts
 
-    Version:  0.12, with SPEC.md 0.12
+    Version:  0.13, with SPEC.md 0.13
     Status:   Draft. Guidance for hosts, not part of the protocol.
     Licence:  CC BY 4.0
 
@@ -31,7 +31,7 @@ ask for it. A document may use what it describes, but it can't count on it
 2. Fonts
 3. Buttons
 4. What the media features follow
-5. Speaking 0.11 as well
+5. Speaking 0.11 and 0.12 as well
 6. Pacing's window
 7. Implementations
 
@@ -388,19 +388,20 @@ Where a host reads the pointers that `pointer`, `any-pointer`, `hover` and
   the browser already applies to the surfaces' CSS, so the addon does
   nothing. A phone's browser says `coarse` and no hover.
 
-## 5. Speaking 0.11 as well
+## 5. Speaking 0.11 and 0.12 as well
 
-hotty's own stack, hosts and SDKs, speaks 0.11 along with 0.12. SPEC.md §15
+hotty's own stack, hosts and SDKs, speaks 0.11, 0.12 and 0.13. SPEC.md §15
 lets a host speak several versions, and the rest is what the stack does
 with it. A host that does not speak a program's version answers it with
 `EVERSION` (SPEC.md §4), and the program falls back: a 0.10 program meets
-a 0.12 host so. Each version is the session's in its wire: a host switches
+a 0.13 host so. Each version is the session's in its wire: a host switches
 the events it sends, their fields, and the words of `data-on` it reads, by
 the version it answered in.
 
-- **A host that speaks 0.11 as well** answers a program that lists 0.11
-  and not 0.12 in 0.11, and speaks 0.11 to it from then on (SPEC.md §4). A
-  query that lists both is answered in 0.12, the highest the two share.
+- **Answer with the highest shared version.** Enable motion, native cells,
+  variable ink and pan gain only after negotiating 0.13. Leave earlier
+  feedback at constant width and unit gain. On downgrade release all
+  stage input and private images before the new session takes input.
 - **A 0.11 session hears 0.11's events.**
   - Nothing is shown of a drag by the host (SPEC.md §9.11): `aim` in
     `data-on` is not read, nor are `data-release`, `data-wheel`,
@@ -416,6 +417,23 @@ the version it answered in.
   the media features follow the device (SPEC.md §8, and §4.2 here), and
   a bounce or a coast past a scroll's edge (SPEC.md §5.3) sends nothing in
   any version.
+
+### 5.1 Keeping the presenter replaceable
+
+Keep validation, projected geometry and the gesture state machine separate
+from the code that samples frames. Give the presenter one consistent set
+of transforms, clips, draw order and snapshot identity per frame. When
+freezing a mutable grid, take a private copy whose pixels cannot change
+under later terminal writes. Drop it on every exit path. A host unable to
+do that can omit `cells` and still support document motion.
+
+For an optimization baseline, repeat a scrub, reverse, commit and return
+with an updating grid and several views of a single source. Hold the
+program's answer for longer than the animation. Check that the host
+finishes once, that the PTY stays the same size, and that rollback reveals
+the latest output. Compare frame times at the same window and display
+scale, counting captures and source paints separately. Try again with
+motion disabled and verify ordinary placements and feedback still work.
 
 ## 6. Pacing's window
 

@@ -8,7 +8,7 @@ A terminal program prints small HTML documents—**surfaces**—and the terminal
 
 ![hotty full screen in one terminal: the shell asks a form through askhot, plothot streams a chart, a metrics chart is hovered and pinned, a document scrolls, cards move in a feed, and an agent runs a diff, an approval and a load test.](demo.gif)
 
-[![status: 0.12 draft](https://img.shields.io/badge/status-0.12%20draft-orange)](#status)
+[![status: 0.13 draft](https://img.shields.io/badge/status-0.13%20draft-orange)](#status)
 [![spec: CC BY 4.0](https://img.shields.io/badge/spec-CC%20BY%204.0-lightgrey)](LICENSE-CC-BY-4.0)
 [![code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue)](LICENSE-APACHE)
 
@@ -35,7 +35,7 @@ See [How hotty works](docs/concepts/how-it-works.md) for a step-by-step walkthro
 
 ## Status
 
-**Version 0.12 (draft).** Pre-1.0 versions may introduce breaking changes (§15 of [SPEC.md](SPEC.md)). Version 0.12 is wire-incompatible with 0.11 for single-version peers; official hosts and SDKs support both 0.11 and 0.12. Highlights in 0.12 include local feedback, where the host moves what is dragged, pinched or scrolled while the hand moves and the program commits at the release, release policies such as coasting, snapping and dismissing, zoom bounds and snaps, and where and how fast a drag was let go. See [`CHANGES.md`](CHANGES.md) for details and upgrade notes.
+**Version 0.13 (draft).** Official SDKs negotiate 0.11, 0.12 or 0.13. Check for `motion` to move views together on the host and `cells` to keep a live terminal inside the scene. Paced surfaces with 0.13 feedback can vary ink width and adjust touchpad sensitivity. Pre-1.0 versions may introduce breaking changes. See [the spec](SPEC.md#56-motion-stages-and-native-cells) and [upgrade notes](CHANGES.md#013).
 
 Two independent host implementations pass the conformance suite:
 [hotty-blitz](https://github.com/neuroplastio/hotty-blitz) (the native renderer inside `hottyterm`) and
@@ -91,7 +91,7 @@ To try hotty without installing anything, open [hotty.neuroplast.io](https://hot
 | [`docs/`](docs/) | Guides: hosts, SDKs, concepts, and glossary |
 | [`conformance/`](conformance/README.md) | Data-driven conformance test vectors for hosts and SDKs |
 | [`corpus/`](corpus/) | HTML/CSS test pages for host rendering coverage |
-| [`examples/`](examples/) | Standalone example programs (card, dashboard, form, grid, game, menu) |
+| [`examples/`](examples/) | Standalone programs including [a reversible motion stage](examples/stage.py) |
 | [`clients/python/hotty.py`](clients/python/hotty.py) | Zero-dependency Python reference client implementing `SDK.md`; tested by `test_vectors.py` |
 
 `examples/bubbros.py` requires fetching assets first via `scripts/bubbros-fetch.sh`.

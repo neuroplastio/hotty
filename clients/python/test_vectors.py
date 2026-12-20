@@ -102,6 +102,8 @@ def build(b):
         return hotty.withdraw_late()
     if name == "doc":
         return hotty.doc(a["surface"], a["html"], detached=o.get("detached", False), scroll=o.get("scroll", 0), **ro)
+    if name in ("source", "cells", "motion"):
+        return getattr(hotty, name)(**a, **ro)
     if name == "place":
         return hotty.place(a["surface"], placement(a["placement"]), **ro)
     if name == "place_at":
@@ -268,6 +270,9 @@ def event_view(e):
         "value": e.value(),
         "checked": e.checked(),
         "rev": e.rev(),
+        "travel": list(e.travel()) if e.travel() else None,
+        "drop": e.drop(),
+        "camera": list(e.camera()) if e.camera() else None,
         "sel": list(e.sel()) if e.sel() is not None else None,
         "fields": [list(p) for p in e.fields()] if e.fields() is not None else None,
         "mods": e.mods(),
@@ -463,7 +468,7 @@ def run_detect(v):
             return (True, "") if c is None else (False, f"caps {c!r}, want none")
         if c is None:
             return False, "no caps"
-        ok, why = match({"v": c.v}, v["caps"], "caps")
+        ok, why = match(caps_view(c, v["caps"]), v["caps"], "caps")
         if not ok:
             return ok, why
     return True, ""

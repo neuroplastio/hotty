@@ -8,6 +8,23 @@ path: changes
 
 # Changes
 
+## 0.13
+
+- **Move surfaces together.** With `motion`, prepare views of retained
+  documents and routes between poses (§5.6). The host projects, clips,
+  scrubs, reverses and settles them locally (§9.12). One `motion` event
+  commits the action. The program confirms it with the next plan.
+  Camera changes are coalesced.
+- **Keep native terminals live.** With `cells`, declare a cells surface,
+  place it at the cursor and name it in a view. During a move the host
+  freezes its image while ordinary terminal output continues.
+- **Tune local feedback.** On paced surfaces `data-ink="variable"`
+  responds to pressure or speed. `data-pan-gain` scales precise plain
+  scrolling on elements moved by the host. It defaults to 1 (§9.11).
+- **Upgrade from 0.12.** Official SDKs query `0.11,0.12,0.13`. Check
+  the negotiated version and optional features. Both older sessions
+  retain their previous behaviour. See SDK.md Appendix L and HOST.md §5.
+
 ## 0.12
 
 Released on 2026-12-05.

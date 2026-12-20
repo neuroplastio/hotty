@@ -19,7 +19,7 @@ A **host** is the terminal (or proxy) that parses `OSC 7279` sequences and rende
 
 ### Version compatibility
 
-A hotty 0.12 program requires a 0.12 host, or a 0.11 one, since the official hosts and SDKs speak both. If a host only supports an older version, such as 0.10, the probe falls back cleanly to character-cell rendering. A host that moves dragged elements itself lists the `feedback` feature ([Local feedback](concepts/pointers.md#local-feedback)).
+The official SDKs negotiate 0.11, 0.12 and 0.13. In a 0.13 session, check for `motion` before using a stage and `cells` before binding a region of live terminal output. If a host only supports an older version, such as 0.10, the probe falls back cleanly to character-cell rendering. A host that moves dragged elements itself lists the `feedback` feature ([Local feedback](concepts/pointers.md#local-feedback)).
 
 ### Touch, touchpads and pens
 

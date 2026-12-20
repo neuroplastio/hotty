@@ -17,7 +17,7 @@ An SDK handles host detection, `OSC 7279` encoding/decoding, delta generation, a
 | [Lua](#lua) | Neovim plugins and `plx` scripts | Lua 5.1 wire codec, `hotty.nvim`, `hotty.plx` |
 | [Python](#python) | Prototyping and examples | Single-file, zero-dependency client |
 
-All official SDKs speak hotty 0.12 and 0.11 and pass the SDK [conformance vectors](../conformance/README.md) (the Python and Lua implementations count code points rather than grapheme clusters per `SDK.md §4.6`).
+All official SDKs speak hotty 0.13, 0.12 and 0.11 and pass the SDK [conformance vectors](../conformance/README.md) (the Python and Lua implementations count code points rather than grapheme clusters per `SDK.md §4.6`).
 
 ## Go
 
