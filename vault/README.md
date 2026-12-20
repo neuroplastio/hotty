@@ -11,6 +11,7 @@ itself is [`SPEC.md`](../SPEC.md); this holds what is being weighed for it.
 | [`tasks/0.6.md`](tasks/0.6.md) | 0.6, cut 2026-11-01: a backdrop, the controls' ring, Enter commits, scroll snapping |
 | [`tasks/0.7.md`](tasks/0.7.md) | 0.7, cut 2026-11-06: a secondary press |
 | [`tasks/0.8.md`](tasks/0.8.md) | 0.8, paused (plans only): `scroll`, Tab in a field and a key given back, moved from 0.7; reduced motion (V8-01); and two proposals |
+| [`tasks/0.13.md`](tasks/0.13.md) | 0.13 scope for surface motion, native cells, variable-width ink and touchpad sensitivity |
 | [`tasks/hottyterm.md`](tasks/hottyterm.md) | hottyterm's own features and bugs, which change no spec item |
 | [`knowledge/wire-sizes.md`](knowledge/wire-sizes.md) | What 0.2's messages cost on the wire, and the script that measures them |
 | [`knowledge/sdlc-hotty-surf-pipeline.md`](knowledge/sdlc-hotty-surf-pipeline.md) | For the SDLC Agent: where hotty-surf's checks and gate cost time, what misled, and proposals (2026-11-10) |
