@@ -44883,6 +44883,1445 @@
      "events": []
     }
    ]
+  },
+  {
+   "name": "zones: require a query, validate each replacement and clear (\u00a79.13)",
+   "requires": [
+    "zones"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "zones",
+      "n": "1"
+     },
+     "reply": {
+      "a": "err",
+      "re": "zones",
+      "n": "1",
+      "code": "EINVAL"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "head",
+        "c": 3,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": true
+       }
+      ]
+     }
+    },
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.13"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.13"
+      }
+     }
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "2"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "zones",
+      "n": "2"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "work",
+        "c": 2,
+        "r": 1,
+        "w": 20,
+        "h": 10,
+        "gesture": true,
+        "wheel": [
+         8
+        ]
+       },
+       {
+        "id": "head",
+        "c": 3,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": true
+       }
+      ]
+     }
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "3"
+     },
+     "reply": {
+      "a": "err",
+      "re": "zones",
+      "n": "3",
+      "code": "EINVAL"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "head",
+        "c": 3,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": true
+       },
+       {
+        "id": "head",
+        "c": 3,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": true
+       }
+      ]
+     }
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "4"
+     },
+     "reply": {
+      "a": "err",
+      "re": "zones",
+      "n": "4",
+      "code": "EINVAL"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "a:b",
+        "c": 3,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": true
+       }
+      ]
+     }
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "5"
+     },
+     "reply": {
+      "a": "err",
+      "re": "zones",
+      "n": "5",
+      "code": "EINVAL"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "head",
+        "c": 3,
+        "r": 2,
+        "w": 0,
+        "h": 1,
+        "swipe": true
+       }
+      ]
+     }
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "6"
+     },
+     "reply": {
+      "a": "err",
+      "re": "zones",
+      "n": "6",
+      "code": "EINVAL"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "head",
+        "c": -1,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": true
+       }
+      ]
+     }
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "7"
+     },
+     "reply": {
+      "a": "err",
+      "re": "zones",
+      "n": "7",
+      "code": "EINVAL"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "head",
+        "c": 3,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": false
+       }
+      ]
+     }
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "8"
+     },
+     "reply": {
+      "a": "err",
+      "re": "zones",
+      "n": "8",
+      "code": "EINVAL"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "work",
+        "c": 2,
+        "r": 1,
+        "w": 20,
+        "h": 10,
+        "gesture": true,
+        "wheel": [
+         0
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "9"
+     },
+     "reply": {
+      "a": "err",
+      "re": "zones",
+      "n": "9",
+      "code": "EINVAL"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "work",
+        "c": 2,
+        "r": 1,
+        "w": 20,
+        "h": 10,
+        "gesture": true,
+        "wheel": [
+         8,
+         8
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "10"
+     },
+     "reply": {
+      "a": "err",
+      "re": "zones",
+      "n": "10",
+      "code": "EINVAL"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "work",
+        "c": 2,
+        "r": 1,
+        "w": 20,
+        "h": 10,
+        "gesture": true,
+        "wheel": [
+         16
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "11"
+     },
+     "reply": {
+      "a": "err",
+      "re": "zones",
+      "n": "11",
+      "code": "EINVAL"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "work",
+        "c": 2,
+        "r": 1,
+        "w": 20,
+        "h": 10,
+        "gesture": true,
+        "wheel": [
+         8.0
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "12"
+     },
+     "reply": {
+      "a": "err",
+      "re": "zones",
+      "n": "12",
+      "code": "EINVAL"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "head",
+        "c": 3,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": 1
+       }
+      ]
+     }
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "13"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "zones",
+      "n": "13"
+     },
+     "body": {
+      "areas": []
+     }
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "14"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "zones",
+      "n": "14"
+     }
+    }
+   ]
+  },
+  {
+   "name": "zones: modified wheel under a swipe area, rejected replacement leaves the list intact (\u00a79.13)",
+   "requires": [
+    "zones",
+    "mouse"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.13"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.13"
+      }
+     }
+    },
+    {
+     "write": "\u001b[?1049h\u001b[?1002h\u001b[?1006h"
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "2"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "zones",
+      "n": "2"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "work",
+        "c": 2,
+        "r": 1,
+        "w": 20,
+        "h": 10,
+        "gesture": true,
+        "wheel": [
+         8
+        ]
+       },
+       {
+        "id": "head",
+        "c": 3,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": true
+       }
+      ]
+     }
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "3"
+     },
+     "reply": {
+      "a": "err",
+      "re": "zones",
+      "n": "3",
+      "code": "EINVAL"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "head",
+        "c": 3,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": true
+       },
+       {
+        "id": "head",
+        "c": 3,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": true
+       }
+      ]
+     }
+    },
+    {
+     "pointer": "move",
+     "at": [
+      7,
+      2
+     ],
+     "events": []
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      2
+     ],
+     "keys": [
+      "super"
+     ],
+     "precise": false,
+     "terminal": false,
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "mouse"
+       }
+      },
+      {
+       "e": "wheel",
+       "s": null,
+       "t": "work",
+       "detail": {
+        "dx": 0.0,
+        "dy": 2.0,
+        "c": 7,
+        "r": 2,
+        "pointer": "mouse",
+        "mods": 8,
+        "precise": false
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      1
+     ],
+     "precise": false,
+     "terminal": true,
+     "events": []
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "4"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "zones",
+      "n": "4"
+     }
+    },
+    {
+     "pointer": "wheel",
+     "by": [
+      0,
+      1
+     ],
+     "keys": [
+      "super"
+     ],
+     "precise": false,
+     "terminal": true,
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "zones: swipe outside, reverse through zero and lift once (\u00a79.13)",
+   "requires": [
+    "zones",
+    "mouse",
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.13"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.13"
+      }
+     }
+    },
+    {
+     "write": "\u001b[?1049h\u001b[?1002h\u001b[?1006h"
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "2"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "zones",
+      "n": "2"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "work",
+        "c": 2,
+        "r": 1,
+        "w": 20,
+        "h": 10,
+        "gesture": true,
+        "wheel": [
+         8
+        ]
+       },
+       {
+        "id": "head",
+        "c": 3,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": true
+       }
+      ]
+     }
+    },
+    {
+     "touch": "down",
+     "at": [
+      7,
+      2
+     ],
+     "mouse": [],
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "at": [
+      2,
+      2
+     ],
+     "mouse": [],
+     "events": [
+      {
+       "e": "swipestart",
+       "s": null,
+       "t": "head",
+       "detail": {
+        "c": 7,
+        "r": 2,
+        "pointer": "touch",
+        "translation": [
+         0.0,
+         0.0
+        ]
+       }
+      },
+      {
+       "e": "swipe",
+       "s": null,
+       "t": "head",
+       "detail": {
+        "c": 7,
+        "r": 2,
+        "pointer": "touch",
+        "translation": [
+         -5.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "at": [
+      7,
+      2
+     ],
+     "mouse": [],
+     "events": [
+      {
+       "e": "swipe",
+       "s": null,
+       "t": "head",
+       "detail": {
+        "c": 7,
+        "r": 2,
+        "pointer": "touch",
+        "translation": [
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "at": [
+      9,
+      2
+     ],
+     "mouse": [],
+     "events": [
+      {
+       "e": "swipe",
+       "s": null,
+       "t": "head",
+       "detail": {
+        "c": 7,
+        "r": 2,
+        "pointer": "touch",
+        "translation": [
+         2.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "at": [
+      9,
+      2
+     ],
+     "mouse": [],
+     "events": [
+      {
+       "e": "swipeend",
+       "s": null,
+       "t": "head",
+       "detail": {
+        "c": 7,
+        "r": 2,
+        "pointer": "touch",
+        "translation": [
+         2.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "zones: removing the captured area cuts once and drains the finger (\u00a79.13)",
+   "requires": [
+    "zones",
+    "mouse",
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.13"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.13"
+      }
+     }
+    },
+    {
+     "write": "\u001b[?1049h\u001b[?1002h\u001b[?1006h"
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "2"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "zones",
+      "n": "2"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "work",
+        "c": 2,
+        "r": 1,
+        "w": 20,
+        "h": 10,
+        "gesture": true,
+        "wheel": [
+         8
+        ]
+       },
+       {
+        "id": "head",
+        "c": 3,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": true
+       }
+      ]
+     }
+    },
+    {
+     "touch": "down",
+     "at": [
+      7,
+      2
+     ],
+     "mouse": [],
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "touch"
+       }
+      }
+     ]
+    },
+    {
+     "touch": "move",
+     "at": [
+      2,
+      2
+     ],
+     "mouse": [],
+     "events": [
+      {
+       "e": "swipestart",
+       "s": null,
+       "t": "head",
+       "detail": {
+        "c": 7,
+        "r": 2,
+        "pointer": "touch",
+        "translation": [
+         0.0,
+         0.0
+        ]
+       }
+      },
+      {
+       "e": "swipe",
+       "s": null,
+       "t": "head",
+       "detail": {
+        "c": 7,
+        "r": 2,
+        "pointer": "touch",
+        "translation": [
+         -5.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "3"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "zones",
+      "n": "3"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "work",
+        "c": 2,
+        "r": 1,
+        "w": 20,
+        "h": 10,
+        "gesture": true,
+        "wheel": [
+         8
+        ]
+       }
+      ]
+     },
+     "events": [
+      {
+       "e": "swipeend",
+       "s": null,
+       "t": "head",
+       "detail": {
+        "c": 7,
+        "r": 2,
+        "pointer": "touch",
+        "translation": [
+         -5.0,
+         0.0
+        ],
+        "cut": true
+       }
+      }
+     ]
+    },
+    {
+     "touch": "up",
+     "at": [
+      2,
+      2
+     ],
+     "mouse": [],
+     "events": []
+    }
+   ]
+  },
+  {
+   "name": "zones: two fingers pinch before either pans, current centre and original screen origin (\u00a79.13)",
+   "requires": [
+    "zones",
+    "mouse",
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.13"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.13"
+      }
+     }
+    },
+    {
+     "write": "\u001b[?1049h\u001b[?1002h\u001b[?1006h"
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "2"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "zones",
+      "n": "2"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "work",
+        "c": 2,
+        "r": 1,
+        "w": 20,
+        "h": 10,
+        "gesture": true,
+        "wheel": [
+         8
+        ]
+       },
+       {
+        "id": "head",
+        "c": 3,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": true
+       }
+      ]
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "at": [
+      3,
+      4
+     ],
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "touch"
+       }
+      }
+     ],
+     "mouse": []
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "at": [
+      11,
+      4
+     ],
+     "events": [],
+     "mouse": []
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "at": [
+      7,
+      4
+     ],
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": null,
+       "t": "work",
+       "detail": {
+        "c": 7,
+        "r": 4,
+        "fingers": 2,
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "gesture",
+       "s": null,
+       "t": "work",
+       "detail": {
+        "c": 5,
+        "r": 4,
+        "fingers": 2,
+        "scale": 0.5,
+        "rotation": 0.0
+       }
+      }
+     ],
+     "mouse": []
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "at": [
+      7,
+      4
+     ],
+     "events": [
+      {
+       "e": "gestureend",
+       "s": null,
+       "t": "work",
+       "detail": {
+        "c": 5,
+        "r": 4,
+        "fingers": 2,
+        "scale": 0.5,
+        "rotation": 0.0,
+        "translation": [
+         -2.0,
+         0.0
+        ],
+        "origin": [
+         7.5,
+         4.5
+        ]
+       }
+      }
+     ],
+     "mouse": []
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "at": [
+      3,
+      4
+     ],
+     "events": [],
+     "mouse": []
+    }
+   ]
+  },
+  {
+   "name": "zones: a platform pinch over ordinary cells (\u00a79.13)",
+   "requires": [
+    "zones",
+    "mouse",
+    "pinch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.13"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.13"
+      }
+     }
+    },
+    {
+     "write": "\u001b[?1049h\u001b[?1002h\u001b[?1006h"
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "2"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "zones",
+      "n": "2"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "work",
+        "c": 2,
+        "r": 1,
+        "w": 20,
+        "h": 10,
+        "gesture": true,
+        "wheel": [
+         8
+        ]
+       },
+       {
+        "id": "head",
+        "c": 3,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": true
+       }
+      ]
+     }
+    },
+    {
+     "pointer": "move",
+     "at": [
+      7,
+      4
+     ],
+     "events": []
+    },
+    {
+     "pinch": "begin",
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "mouse"
+       }
+      },
+      {
+       "e": "gesturestart",
+       "s": null,
+       "t": "work",
+       "detail": {
+        "c": 7,
+        "r": 4,
+        "fingers": 2,
+        "pointer": "mouse"
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "update",
+     "scale": 0.75,
+     "angle": 0.0,
+     "events": [
+      {
+       "e": "gesture",
+       "s": null,
+       "t": "work",
+       "detail": {
+        "c": 7,
+        "r": 4,
+        "fingers": 2,
+        "scale": 0.75,
+        "rotation": 0.0
+       }
+      }
+     ]
+    },
+    {
+     "pinch": "end",
+     "events": [
+      {
+       "e": "gestureend",
+       "s": null,
+       "t": "work",
+       "detail": {
+        "c": 7,
+        "r": 4,
+        "fingers": 2,
+        "scale": 0.75,
+        "rotation": 0.0,
+        "translation": [
+         0.0,
+         0.0
+        ],
+        "origin": [
+         7.5,
+         4.5
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "zones: direct touchpad displacement, return to zero, final delta and cancellation (\u00a79.13)",
+   "requires": [
+    "zones",
+    "mouse",
+    "padswipe"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.13"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.13"
+      }
+     }
+    },
+    {
+     "write": "\u001b[?1049h\u001b[?1002h\u001b[?1006h"
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "2"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "zones",
+      "n": "2"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "work",
+        "c": 2,
+        "r": 1,
+        "w": 20,
+        "h": 10,
+        "gesture": true,
+        "wheel": [
+         8
+        ]
+       },
+       {
+        "id": "head",
+        "c": 3,
+        "r": 2,
+        "w": 8,
+        "h": 1,
+        "swipe": true
+       }
+      ]
+     }
+    },
+    {
+     "pointer": "move",
+     "at": [
+      7,
+      2
+     ],
+     "events": []
+    },
+    {
+     "pointer": "wheel",
+     "precise": true,
+     "phase": "begin",
+     "by": [
+      5,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "mouse"
+       }
+      },
+      {
+       "e": "swipestart",
+       "s": null,
+       "t": "head",
+       "detail": {
+        "c": 7,
+        "r": 2,
+        "pointer": "mouse",
+        "translation": [
+         0.0,
+         0.0
+        ]
+       }
+      },
+      {
+       "e": "swipe",
+       "s": null,
+       "t": "head",
+       "detail": {
+        "c": 7,
+        "r": 2,
+        "pointer": "mouse",
+        "translation": [
+         -5.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "precise": true,
+     "phase": "update",
+     "by": [
+      -5,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "swipe",
+       "s": null,
+       "t": "head",
+       "detail": {
+        "c": 7,
+        "r": 2,
+        "pointer": "mouse",
+        "translation": [
+         0.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "precise": true,
+     "phase": "end",
+     "by": [
+      2,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "swipeend",
+       "s": null,
+       "t": "head",
+       "detail": {
+        "c": 7,
+        "r": 2,
+        "pointer": "mouse",
+        "translation": [
+         -2.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "precise": true,
+     "phase": "begin",
+     "by": [
+      3,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "swipestart",
+       "s": null,
+       "t": "head",
+       "detail": {
+        "c": 7,
+        "r": 2,
+        "pointer": "mouse",
+        "translation": [
+         0.0,
+         0.0
+        ]
+       }
+      },
+      {
+       "e": "swipe",
+       "s": null,
+       "t": "head",
+       "detail": {
+        "c": 7,
+        "r": 2,
+        "pointer": "mouse",
+        "translation": [
+         -3.0,
+         0.0
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "pointer": "wheel",
+     "precise": true,
+     "phase": "cancel",
+     "by": [
+      0,
+      0
+     ],
+     "terminal": false,
+     "events": [
+      {
+       "e": "swipeend",
+       "s": null,
+       "t": "head",
+       "detail": {
+        "c": 7,
+        "r": 2,
+        "pointer": "mouse",
+        "translation": [
+         -3.0,
+         0.0
+        ],
+        "cut": true
+       }
+      }
+     ]
+    }
+   ]
   }
  ],
  "wire": [
@@ -47210,6 +48649,110 @@
        ]
       },
       "payload_b64": "gqNyZXYBpXZpZXdzkYOiaWSkcGFuZaFylAAAUCijc3JjpWZyYW1l"
+     }
+    }
+   ]
+  },
+  {
+   "name": "zones: all fields and optional fields in order (\u00a79.13)",
+   "build": "zones",
+   "args": {
+    "areas": [
+     {
+      "id": "work",
+      "c": 2,
+      "r": 1,
+      "w": 20,
+      "h": 10,
+      "gesture": true,
+      "wheel": [
+       8
+      ]
+     },
+     {
+      "id": "head",
+      "c": 3,
+      "r": 2,
+      "w": 8,
+      "h": 1,
+      "swipe": true
+     },
+     {
+      "id": "both",
+      "c": 0,
+      "r": 0,
+      "w": 5,
+      "h": 2,
+      "swipe": true,
+      "gesture": true,
+      "wheel": [
+       4,
+       8
+      ]
+     }
+    ]
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "zones",
+       "q": "2"
+      },
+      "body": {
+       "areas": [
+        {
+         "id": "work",
+         "c": 2,
+         "r": 1,
+         "w": 20,
+         "h": 10,
+         "gesture": true,
+         "wheel": [
+          8
+         ]
+        },
+        {
+         "id": "head",
+         "c": 3,
+         "r": 2,
+         "w": 8,
+         "h": 1,
+         "swipe": true
+        },
+        {
+         "id": "both",
+         "c": 0,
+         "r": 0,
+         "w": 5,
+         "h": 2,
+         "swipe": true,
+         "gesture": true,
+         "wheel": [
+          4,
+          8
+         ]
+        }
+       ]
+      },
+      "payload_b64": "gaVhcmVhc5OHomlkpHdvcmuhYwKhcgGhdxShaAqnZ2VzdHVyZcOld2hlZWyRCIaiaWSkaGVhZKFjA6FyAqF3CKFoAaVzd2lwZcOIomlkpGJvdGihYwChcgChdwWhaAKlc3dpcGXDp2dlc3R1cmXDpXdoZWVskgQI"
+     }
+    }
+   ]
+  },
+  {
+   "name": "zones: no areas clears the screen (\u00a79.13)",
+   "build": "zones",
+   "args": {
+    "areas": []
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "zones",
+       "q": "2"
+      }
      }
     }
    ]
@@ -53498,6 +55041,224 @@
       "travel": null,
       "drop": null,
       "camera": null
+     }
+    }
+   ]
+  },
+  {
+   "name": "swipe from the original screen cell, reversal and cancellation (\u00a79.13)",
+   "seqs": [
+    "\u001b]7279;a=ev:e=swipestart:t=head;hKFjB6FyAqdwb2ludGVypXRvdWNoq3RyYW5zbGF0aW9ukssAAAAAAAAAAMsAAAAAAAAAAA==\u001b\\",
+    "\u001b]7279;a=ev:e=swipe:t=head;hKFjB6FyAqdwb2ludGVypXRvdWNoq3RyYW5zbGF0aW9uksvATsAAAAAAAMtAAAAAAAAAAA==\u001b\\",
+    "\u001b]7279;a=ev:e=swipe:t=head;hKFjB6FyAqdwb2ludGVypXRvdWNoq3RyYW5zbGF0aW9ukssAAAAAAAAAAMsAAAAAAAAAAA==\u001b\\",
+    "\u001b]7279;a=ev:e=swipeend:t=head;haFjB6FyAqdwb2ludGVypXRvdWNoq3RyYW5zbGF0aW9ukstAAAAAAAAAAMsAAAAAAAAAAKNjdXTD\u001b\\"
+   ],
+   "bodies": [
+    {
+     "c": 7,
+     "r": 2,
+     "pointer": "touch",
+     "translation": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "c": 7,
+     "r": 2,
+     "pointer": "touch",
+     "translation": [
+      -61.5,
+      2.0
+     ]
+    },
+    {
+     "c": 7,
+     "r": 2,
+     "pointer": "touch",
+     "translation": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "c": 7,
+     "r": 2,
+     "pointer": "touch",
+     "translation": [
+      2.0,
+      0.0
+     ],
+     "cut": true
+    }
+   ],
+   "results": [
+    "complete",
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "e": "swipestart",
+      "t": "head"
+     },
+     "event": {
+      "kind": "swipestart",
+      "target": "head",
+      "c": 7,
+      "r": 2,
+      "pointer": "touch",
+      "translation": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "e": "swipe",
+      "t": "head"
+     },
+     "event": {
+      "kind": "swipe",
+      "target": "head",
+      "c": 7,
+      "r": 2,
+      "pointer": "touch",
+      "translation": [
+       -61.5,
+       2.0
+      ]
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "e": "swipe",
+      "t": "head"
+     },
+     "event": {
+      "kind": "swipe",
+      "target": "head",
+      "c": 7,
+      "r": 2,
+      "pointer": "touch",
+      "translation": [
+       0.0,
+       0.0
+      ]
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "e": "swipeend",
+      "t": "head"
+     },
+     "event": {
+      "kind": "swipeend",
+      "target": "head",
+      "c": 7,
+      "r": 2,
+      "pointer": "touch",
+      "translation": [
+       2.0,
+       0.0
+      ],
+      "cut": true
+     }
+    }
+   ]
+  },
+  {
+   "name": "zone wheel and interrupted pinch have a target and no surface (\u00a79.13)",
+   "seqs": [
+    "\u001b]7279;a=ev:e=wheel:t=work;h6JkeMsAAAAAAAAAAKJkectAAAAAAAAAAKFjB6FyAqdwb2ludGVypW1vdXNlpG1vZHMIp3ByZWNpc2XC\u001b\\",
+    "\u001b]7279;a=ev:e=gestureend:t=work;iKFjB6FyAqdmaW5nZXJzAqVzY2FsZcs/6AAAAAAAAKhyb3RhdGlvbssAAAAAAAAAAKt0cmFuc2xhdGlvbpLLP/AAAAAAAADLAAAAAAAAAACmb3JpZ2lukstAUYAAAAAAAMtARAAAAAAAAKNjdXTD\u001b\\"
+   ],
+   "bodies": [
+    {
+     "dx": 0.0,
+     "dy": 2.0,
+     "c": 7,
+     "r": 2,
+     "pointer": "mouse",
+     "mods": 8,
+     "precise": false
+    },
+    {
+     "c": 7,
+     "r": 2,
+     "fingers": 2,
+     "scale": 0.75,
+     "rotation": 0.0,
+     "translation": [
+      1.0,
+      0.0
+     ],
+     "origin": [
+      70.0,
+      40.0
+     ],
+     "cut": true
+    }
+   ],
+   "results": [
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "e": "wheel",
+      "t": "work"
+     },
+     "event": {
+      "kind": "wheel",
+      "target": "work",
+      "mods": 8,
+      "pointer": "mouse",
+      "wheel": {
+       "c": 7,
+       "r": 2,
+       "dx": 0.0,
+       "dy": 2.0,
+       "precise": false
+      }
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "e": "gestureend",
+      "t": "work"
+     },
+     "event": {
+      "kind": "gestureend",
+      "target": "work",
+      "cut": true,
+      "translation": [
+       1.0,
+       0.0
+      ],
+      "origin": [
+       70.0,
+       40.0
+      ],
+      "gesture": {
+       "c": 7,
+       "r": 2,
+       "scale": 0.75,
+       "rotation": 0.0,
+       "fingers": 2
+      }
      }
     }
    ]

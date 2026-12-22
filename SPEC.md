@@ -178,8 +178,7 @@ alphabet).
   ([MessagePack](https://github.com/msgpack/msgpack/blob/master/spec.md)).
   The body of a reply (§3.6, §4) or an event (§9) is one msgpack map, with
   nothing after it, and so are a program's motion plans (§5.6),
-  deltas (§6.1), touch areas
-  (§9.6) and menus (§10.7). Documents are text, and resources bytes.
+  deltas (§6.1), touch areas (§9.6), input zones (§9.13) and menus (§10.7). Documents are text, and resources bytes.
 - **Each field has a type.** This document shows a body as JSON with types
   in place of values: `{"c": int, "keys": [str]}` is a map with an int
   `c` and an array of strings `keys`, and `{str: int}` a map from strings
@@ -228,7 +227,7 @@ into chunks of at most 4096 payload bytes each:
 
 | key | meaning |
 | --- | --- |
-| `a` | the action: `q`, `doc`, `place`, `hide`, `delta`, `field`, `res`, `del`, `detach`, `focus`, `blur`, `edit`, `menu`, `touch`, `hit`, `ready` from the program (§4–§10); `ok`, `err`, `ev` from the host |
+| `a` | the action: `q`, `doc`, `place`, `hide`, `delta`, `field`, `res`, `del`, `detach`, `focus`, `blur`, `edit`, `menu`, `touch`, `zones`, `hit`, `ready` from the program (§4–§10); `ok`, `err`, `ev` from the host |
 | `s` | a surface name: `[A-Za-z0-9_-]{1,64}` |
 | `n` | a request number chosen by the program, echoed in the reply |
 | `ack` | on a command that names a surface, or one with none for the terminal's stream: how many of its events the program is done with, which answers a paced one (§9.10) |
@@ -390,7 +389,8 @@ The capabilities, the body of that reply, are a map of these fields (§3.3):
 **MUST** ignore fields they do not know.
 
 **What every host does.** A host of this version does all that this
-document describes: every action, delta op and event kind, scrolling
+document describes except where a feature is required, including
+all other actions, delta ops and events, scrolling
 (§5.3), steps and drops (§9.1), and `view` (§9.5). What a host may lack is
 a **feature**, and `features` lists those it has:
 
@@ -403,6 +403,8 @@ a **feature**, and `features` lists those it has:
 | `backdrop` | draws a placement with `b=1` under the cells, as a backdrop (§5.2). Without it, `b` is ignored and the surface is drawn above the cells, over the text, so a program draws in cells instead |
 | `motion` | retains sources and moves views on a stage (§5.6, §9.12). Without it, use ordinary placements |
 | `cells` | opens a stage onto live terminal cells (§5.6). Requires `motion`. Without it, use document views |
+| `zones` | accepts screen rectangles for cell swipes, gestures and modified wheels (§9.13) |
+| `padswipe` | also reports direct touchpad swipes over those cells. Requires `zones` (§9.13) |
 | `feedback` | shows a paced surface's drags, gestures, coasts and wheel moves itself until the program answers, and settles a release by the element's policy (§9.11). Without it, an element moves only by the program's deltas, a round trip after the hand |
 
 A program **MUST** ignore a feature it does not know: later versions add
@@ -1375,7 +1377,7 @@ are reserved for this specification.
 ## 9. Events
 
 ```
-ESC ] 7279 ; a=ev:s=<name>:e=<kind>[:t=<target>] [; <base64 msgpack detail>] ST
+ESC ] 7279 ; a=ev[:s=<name>]:e=<kind>[:t=<target>] [; <base64 msgpack detail>] ST
 ```
 
 The host reports what the user did. Events are not replies: they are sent
@@ -1402,6 +1404,7 @@ reads hotty messages from its input. A detached surface sends none (§5.5).
 | `wheel` | a wheel or a touchpad's scroll over an element with `data-on~=wheel` (§9.9) | `{"dx": float, "dy": float, "c": int, "r": int, "mods": int, "pointer": str, "precise": bool}`: the CSS pixels it would have scrolled, the pointer's cell, the modifier keys held, the kind of pointer, and whether the device scrolls by pixels, with `"x": int` and `"y": int`, the pointer's step, on an element with `data-steps` (§9.9), and `"offset": [float, float]`, the pointer in the element, on one the wheel moves (§9.11) |
 | `wheelend` | the wheel rested over an element it moves (§9.11) | `{"translation": [float, float]}`: how far the wheel moved it, with `"to": str` on an element with a release policy, or the zoom notch a precise Ctrl wheel settled on (§9.11) |
 | `coastcancel` | something stopped a coast before it rested (§9.11) | `{"translation": [float, float]}`: where it stopped, counted as `dragend`'s (§9.11) |
+| `swipestart`, `swipe`, `swipeend` | a finger or direct touchpad scroll in a swipe zone (§9.13) | the start cell, pointer and signed translation, with `cut` on cancellation |
 | `motion` | a stage action commits (§9.12) | `{"rev": int, "travel": [float, float], "drop": str, "camera": [float, float, float]}` |
 | `camera` | a stage camera changes (§9.12) | `{"rev": int, "camera": [float, float, float]}` |
 | `aim` | while an element is dragged, where its release would settle changed (§9.11) | `{"to": str}`, as `dragend`'s `to` would say now |
@@ -1416,11 +1419,12 @@ reads hotty messages from its input. A detached surface sends none (§5.5).
 | `pointer` | the user pressed, touched or scrolled in the program's screen, surfaces and cells alike, with another kind of pointer than the program last heard of, or for the first time (below) | `{"pointer": str}`: the kind (below) |
 
 - **`t` names an element**, by its id, or a stage action in a `motion`
-  event (§9.12). It is absent from `camera` and where none is meant,
+  event (§9.12), or the area in a zone event (§9.13). It is absent from `camera` and where none is meant,
   in a `blur`, a `fit` and a `view`, a `hover` that says the pointer left,
   and where the element found has no id (below).
 - **Events of the terminal,** `command`, `caps` and `pointer`, belong to
-  no surface, and have neither `s` nor `t`.
+  no surface, and have neither `s` nor `t`. A zone event also belongs
+  to the terminal. It has `t` and no `s` (§9.13).
 - **Modifiers.** `mods` is the modifier keys held, as bits: 1 `shift`,
   2 `alt`, 4 `ctrl` and 8 `super` (§10.4), left out when none is. A press,
   a `contextmenu`, a drag's events, a `gesturestart` and a `wheel` carry
@@ -1451,6 +1455,7 @@ the program asked for it, and as often as this table says:
 | `wheel` | the element: `wheel` in its `data-on` (§9.9) | while it has it | summed, at most one a frame (§9.9) |
 | `wheelend` | the element: `wheel` in its `data-on` and `data-wheel="move"` or `"move hold"`, on a paced surface (§9.11) | while it has them | once the wheel rests |
 | `coastcancel` | the element: `drag` in its `data-on` and `coast` in its `data-release`, on a paced surface (§9.11) | from a release that coasts until it rests | at most once a coast |
+| `swipestart`, `swipe`, `swipeend`, `gesturestart`, `gesture`, `gestureend`, `wheel` with no surface | a matching zone (§9.13) | while registered, subject to capture | updates at most once per frame, every start and end |
 | `motion` | the stage, `t` names the action | on commit | once |
 | `camera` | the stage, no target | while navigating | coalesced (§9.12) |
 | `aim` | the element: `aim` in its `data-on`, with a release policy that says where (§9.11) | from a press to its release | each change, at most one a frame |
@@ -2617,7 +2622,7 @@ browser aligns `pointermove` to its frames and keeps every point in
   precise `dragend` carries in its own `pts` the points since then.
 - **The terminal's stream.** An `a=edit` with `pace=1` (§10.6) paces a
   held key's repeats the same way. The terminal's events, those with no
-  `s` (`command`, `caps`, `pointer`), are one stream, counted from each
+  `s` (`command`, `caps`, `pointer` and zone events), are one stream, counted from each
   reply to a query (§4), paced or not, and from nothing else. Its held kind is a repeated `command`, merged into one with
   `times`, how many key presses it stands for; repeats of two names or two
   keys never merge. It holds only while the screen in use has `pace=1`. A
@@ -3123,6 +3128,97 @@ Never pass a captured sequence on to a preview or replay it to the grid.
   `{"rev":int,"camera":[float,float,float]}`. Neither event clocks
   animation frames. Visit history, Back, pane relationships and the
   preview update schedule belong to the program and its embedding.
+
+### 9.13 Input over cells
+
+A program that reads the mouse can take a swipe, a gesture or a modified
+wheel in a rectangle of terminal cells. The rectangle draws nothing,
+takes no focus and claims only the requested input. This is optional in 0.13.
+Use it only after a query answered in 0.13 with `zones` in `features`.
+A host that supports swipes from direct, phased touchpad scrolling
+also reports `padswipe` with `zones`. Neither follows from the version.
+
+```
+ESC ] 7279 ; a=zones ; <base64 msgpack {"areas": [area]}> ST
+```
+
+- **An area** has `id`, a string with the syntax of a surface name (§3.5),
+  and `c`, `r`, `w`, `h`, integers as in §9.6. The first
+  column and row are nonnegative, the spans positive (§3.3). It asks for one or more
+  of `swipe` or `gesture` (boolean, absent means false), or `wheel` (an
+  array of distinct integer modifier masks from 1 to 15, absent means
+  empty). Give each area a different id. At most 256 areas. A bad list
+  or a command without negotiation is `EINVAL` and changes nothing.
+- **Replacement.** A list replaces the active screen's list atomically.
+  No body or an empty list clears it. Keep the two screens separate,
+  clip at their edges and follow the lifetime and mouse-reporting rules
+  of §9.6. The list is independent of `a=touch`. Clear both on RIS or
+  loss of negotiation. A program clears its list before making way for
+  another on the same screen.
+- **Routing.** First honor platform-reserved input, existing captures and
+  stage actions (§9.12). For a swipe, a surface taking the pointer
+  (§9.3) comes first. For a wheel or gesture, a surface comes first
+  only when the hit element or an ancestor asks for that kind in
+  `data-on`. Otherwise test the areas, even over that surface.
+  Test only areas asking for this kind and, for a wheel, this
+  exact mask. The last matching area wins. A touch in a §9.6 drag area
+  still drags as that section says. Outside a match leave the ordinary
+  path intact, including taps, selection, mouse and pen drags, and
+  unmodified wheel notches. No synthetic mouse report, scrolling or
+  second delivery for an input taken by a zone.
+- **Events** use `a=ev:e=<kind>:t=<id>` with no `s`. They count in the
+  terminal stream (§9.10) and need no acknowledgement to advance. Cells
+  are zero-based screen coordinates. Distances are CSS pixels. The
+  program chooses the axis, threshold and action. The host chooses no
+  command and changes no terminal geometry.
+
+**Swipe.** An unmodified single finger crossing the tap slop, or direct
+unmodified touchpad scrolling on a host with `padswipe`, starts a swipe
+at the original contact or pointer. A tap and long press keep their
+ordinary meaning. A touchpad that gives the host only wheel events has
+no reliable lift. In that case do not infer a swipe from a quiet period.
+
+- Send `swipestart`, then `swipe` on change at most once per frame, then
+  exactly one `swipeend`. Each carries `c`, `r` at the start, `pointer`
+  (`"touch"` for a finger, `"mouse"` for a pad) and
+  `translation: [float, float]`. Start at [0, 0]. Include the motion
+  through slop in the first update. Report signed cumulative displacement,
+  right and down positive, a pad's content motion being [−dx, −dy] as in
+  §9.11. Report reversal through zero. A pause is no end.
+- End on lift or the platform's direct scroll stop. Include the last
+  delta even on a combined move and stop. Consume the momentum of a
+  captured stream without reporting another move or end. On cancellation
+  send `swipeend` with `cut: true`, never an ordinary end.
+
+**Gesture.** Use `gesturestart`, `gesture` and `gestureend` as in §9.8
+for two fingers starting in the same gesture area or a platform pinch
+there. The screen replaces the element for coordinates and `origin`.
+The start cell is the original centre or pointer. Updates and end
+report the current centre. The second finger may arrive while the first
+is still within tap slop. Wait for §9.8's slop before starting.
+A scroll or drag already delivered to the cells may keep its capture.
+Cut a swipe before a gesture takes over. On cancellation add `cut: true` to `gestureend`.
+A program can act once on an uncut end using its final scale and the
+start cell. A platform that reports only Ctrl+wheel supplies a wheel,
+never both events for one input.
+
+**Wheel.** Send `wheel` as in §9.9, with the pointer's screen cell,
+`dx`, `dy`, `precise`, `pointer` and actual `mods` (§9). In particular
+Command is Super (8), and Ctrl is 4. Match before mouse encoding.
+No remapping. Never merge across targets, modifier changes or precision
+changes. Where the platform identifies momentum, discard the momentum
+of a matched wheel stream even if a modifier has since been released
+or the list has changed. A native pinch and wheel notches do not begin a swipe.
+
+**Capture.** Keep the starting owner to the end even outside its area.
+Moving the same id preserves capture. Removing its requested input,
+a screen change, losing mouse reporting, focus loss or platform cancel
+cuts a swipe or gesture once and drains the sequence. On terminal reset
+or loss of negotiation discard outstanding input without sending events
+into a new session. Do not replay a captured sequence into the
+next screen. A multiplexer advertises these features only where it can
+clip the areas, map ids and coordinates both ways, and route each
+sequence to the owner that started it.
 
 ## 10. Keyboard and focus
 
@@ -4206,7 +4302,7 @@ A host conforms to hotty version 0.13 when:
 
 The vectors check replies, error codes, every delta op, morph, context
 parsing, `a=field` and revisions, resources, drags and their steps, precise drags' points, steps on clicks and presses, presses with Alt, context menus, other buttons and their drags, long presses and the drags they start, a drag per finger, gestures, the wheel, the kind of pointer, `fit`, hover, `move`, pacing (`pace`, `ack` and `a=ready`),
-`area`, scrolling and scroll snapping, `reveal`, `scroll` and `view`, motion plans, native cell bindings, local feedback (its holds, release policies, coasts, ink, pan gain, wheel moves and zoom), `hit`, touch in the
+`area`, scrolling and scroll snapping, `reveal`, `scroll` and `view`, motion plans, native cell bindings, local feedback (its holds, release policies, coasts, ink, pan gain, wheel moves and zoom), `hit`, input zones and touch in the
 cells, backdrops, focus fixup, prefixes, edit commands, menus, keymaps and the envelope,
 and their `keys`, `keymap` and `edit` sections a host's key names (§10.4), keymaps and
 actions (§10.2). They inspect documents and events, not pixels. The vectors

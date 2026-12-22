@@ -204,6 +204,7 @@ And these sets, each value under its canonical name:
   `contextmenu` (`EventContextMenu`), `auxclick`, `focus`, `blur`, `fit`,
   `hover`, `move`, `view`, `dragstart`, `drag`, `dragend`, `gesturestart`
   (`EventGestureStart`), `gesture`, `gestureend` (`EventGestureEnd`),
+  `swipestart` (`EventSwipeStart`), `swipe`, `swipeend` (`EventSwipeEnd`),
   `wheel`, `wheelend` (`EventWheelEnd`), `coastcancel`
   (`EventCoastCancel`), `aim`, `motion`, `camera`, `command`, `caps`, `pointer` (SPEC.md §9,
   §9.8, §9.9, §9.11, §9.12);
@@ -211,7 +212,8 @@ And these sets, each value under its canonical name:
   `"mouse"`, `PointerPen` `"pen"`, `PointerTouch` `"touch"` (SPEC.md §9;
   a later kind has no name, and a program takes it as `PointerMouse`);
 - **features**: `passthrough`, `hover`, `count`, `menu`, `backdrop`,
-  `feedback`, `motion`, `cells` (SPEC.md §4);
+  `feedback`, `motion`, `cells`, `zones` (`FeatureZones`), `padswipe`
+  (`FeaturePadSwipe`) (SPEC.md §4);
 - **buttons**, as the DOM numbers them: `ButtonPrimary` 0, `ButtonMiddle` 1,
   `ButtonSecondary` 2, `ButtonBack` 3, `ButtonForward` 4 (SPEC.md §9; a
   later button is 6 or more, and has no name);
@@ -305,6 +307,7 @@ which SPEC.md leaves to the program; these are the levels every SDK uses.
 | `Menu` | `a=menu` and the menu as msgpack (below); with no menu, no payload, which leaves the program none (SPEC.md §10.7) | menu | 2 |
 | `MenuShow` | `a=menu:show=1` and `{"seq": [str]}`, the keys typed; with none, no payload, which shows the top level (SPEC.md §10.7) | keys | 2 |
 | `MenuHide` | `a=menu:show=0` | — | 2 |
+| `Zones` | `a=zones` and `{"areas": [area]}` as msgpack. No areas clears the list with no payload (SPEC.md §9.13) | areas | 2 |
 | `Touch` | `a=touch` and `{"areas": [area]}` as msgpack (below); with no areas, no payload, which leaves none (SPEC.md §9.6) | areas | 2 |
 | `Hit` | `a=hit:s:c:r`: which element is at the surface's cell (c, r), counted from its top left cell, negative above and to its left (SPEC.md §9.7) | surface, c, r | 0 |
 
@@ -336,6 +339,12 @@ which SPEC.md leaves to the program; these are the levels every SDK uses.
   position 0 are sent. It writes one msgpack map of `rev` and the fields
   given, in that order, each value in the smallest of its type's forms.
   It checks none of them: the host does (SPEC.md §6.4).
+- **`Zones`** takes a list of `Zone`. Write `id`, `c`, `r`, `w`, `h`,
+  `swipe`, `gesture`, `wheel` in that order. Omit false flags and an
+  empty wheel list. Keep the order of the areas and wheel masks.
+  Check the negotiated `zones` feature first, even on 0.13 hosts.
+  Check `padswipe` for direct touchpad swipes. The host validates the
+  list (SPEC.md §9.13).
 - **`Touch`** takes a list of `TouchArea`, each with `C`, `R`, `W`, `H`
   and `Drag`: the screen's cells it covers, counted from 0, and `"x"`,
   `"y"` or `"xy"`. It writes each area as a map of all five, in that
@@ -633,8 +642,8 @@ field as its type.
 | `Err` | the reply as an error, carrying `Code` and `Detail`; none when OK |
 
 **`Event`** (SPEC.md §9), when the action is `ev`: `Surface` (absent for
-`command` and `caps`, which belong to no surface), `Kind` (as it came,
-known or not), `Target` (`t`, empty when absent), and what the detail
+`command`, `caps`, `pointer` and events from zones), `Kind` (as it came,
+known or not), `Target` (`t`, a zone's id for §9.13, empty when absent), and what the detail
 carries, each absent when the event does not carry it:
 
 | name | holds | for |
@@ -648,14 +657,14 @@ carries, each absent when the event does not carry it:
 | `Sel` | `sel`: the selection, its anchor and its caret, in bytes of the value's UTF-8 (SPEC.md §6.4) | `input`, `caret` |
 | `Fields` | `fields`: the pairs of a name and a value, in order (SPEC.md §9) | `submit` |
 | `Mods` | `mods`: the modifier bits (§3.1), 0 when absent | `click`, `press`, `contextmenu`, `auxclick`, `dragstart`, `drag`, `dragend`, `gesturestart`, `wheel`, `move` |
-| `Pointer` | `pointer`: the kind of pointer that made the event (§3.1, SPEC.md §9), as it came, a later kind included; empty when absent, as from the keyboard | `click`, `press`, `contextmenu`, `dragstart`, `gesturestart`, `wheel`, `move`, `pointer` |
+| `Pointer` | `pointer`: the kind of pointer that made the event (§3.1, SPEC.md §9), as it came, a later kind included; empty when absent, as from the keyboard | `click`, `press`, `contextmenu`, `dragstart`, `gesturestart`, `wheel`, `move`, `pointer`, `swipestart`, `swipe`, `swipeend` |
 | `Finger` | `finger`: a touch's drag's finger, the lowest number no finger down held when it touched (SPEC.md §9.1); none for a mouse's or a pen's drag (−1 where the language has no absent int, since 0 is the first finger) | `dragstart`, `drag`, `dragend` |
-| `Cut` | `cut`: true when something other than the release or the lift ended the drag, a gesture among them (SPEC.md §9.1); false when absent | `dragend` |
+| `Cut` | `cut`: true for a drag ended early or a cancelled zone swipe or gesture (SPEC.md §9.1, §9.13), false when absent | `dragend`, `swipeend`, `gestureend` |
 | `Gesture` | `C` and `R`, the centre's cell; `X` and `Y`, its steps, each absent when the detail has none; `Scale` and `Rotation`, 1 and 0 when absent, as at the start, `Rotation` from `rotation`, or from `angle` where the detail has no `rotation`, as a 0.11 session's has; `Fingers`, how many are down, 0 when absent (SPEC.md §9.8). Absent when the detail has no `c` or `r` | `gesturestart`, `gesture`, `gestureend` |
 | `Wheel` | `DX` and `DY`, the CSS pixels, 0 when absent; `C` and `R`, the pointer's cell; `X` and `Y`, its steps, each absent when the detail has none; `Precise`, false when absent (SPEC.md §9.9). Absent when the detail has no `c` or `r` | `wheel` |
-| `Translation` | `translation`: how far, across and down, in CSS pixels, a `Vec2` of `X` and `Y`: the pointer's from the press, the gesture's centre's from its start, the wheel's moves, or a coast's to where it stopped (SPEC.md §9.1, §9.8, §9.11) | `dragend`, `gestureend`, `wheelend`, `coastcancel` |
+| `Translation` | `translation`: how far, across and down, in CSS pixels, a `Vec2` of `X` and `Y`: the pointer's from the press, the gesture's centre's from its start, the wheel's moves, a coast's to where it stopped or a swipe's from its start (SPEC.md §9.1, §9.8, §9.11, §9.13) | `dragend`, `gestureend`, `wheelend`, `coastcancel`, `swipestart`, `swipe`, `swipeend` |
 | `Velocity` | `velocity`: how fast the pointer moved when it was let go, in CSS pixels per millisecond, a `Vec2` (SPEC.md §9.1) | `dragend` |
-| `Origin` | `origin`: where the gesture's centre was at its start, in CSS pixels from the top left of the element's border box, a `Vec2` (SPEC.md §9.8) | `gestureend` |
+| `Origin` | `origin`: where the gesture's centre was at its start, in CSS pixels from the top left of the element's border box or of the screen for a zone, a `Vec2` (SPEC.md §9.8, §9.13) | `gestureend` |
 | `Offset` | `offset`: the pointer in the element the wheel moves, in CSS pixels from the top left of its border box, a `Vec2` (SPEC.md §9.11) | `wheel` |
 | `To` | `to`: where a release settles, or where a dragged element is aimed, as the document wrote it (SPEC.md §9.11); empty when absent | `dragend`, `gestureend`, `wheelend`, `aim` |
 | `Link` | `href`, and `url` if present | `click` or `auxclick` on a link |
@@ -666,7 +675,7 @@ carries, each absent when the event does not carry it:
 | `Step` | `x` and `y`: the pointer's step in `t` (SPEC.md §9, *Steps*), each absent when the detail has none | `click`, `press`, `auxclick`, `contextmenu` |
 | `Area` | `area`: `c`, `r`, `w` and `h`, the element's cells | `click`, `press`, `contextmenu`, `auxclick` |
 | `Button` | `button`: the DOM's number for the button (SPEC.md §9), 1, 2, 3, 4, or 6 and up; on an `auxclick`, none when absent (0 where the language has no absent int), and on a `dragstart`, 0 when absent, the primary button's or a touch's. On a `press`, read where present, as an 0.8 host sent it for the secondary button (2), and none when absent | `auxclick`, `dragstart`, `press` |
-| `C`, `R` | `c` and `r`: the pointer's cell on a `contextmenu` and at an `auxclick`'s release, each absent when the detail has none, as on a `contextmenu` from the menu key (SPEC.md §9); on a `press`, read where present, as `Button` is | `contextmenu`, `auxclick`, `press` |
+| `C`, `R` | `c` and `r`: the pointer's cell on a `contextmenu` and at an `auxclick`'s release, each absent when the detail has none, as on a `contextmenu` from the menu key (SPEC.md §9); on a `press`, read where present, as `Button` is. A swipe keeps its original screen cell throughout (§9.13) | `contextmenu`, `auxclick`, `press`, `swipestart`, `swipe`, `swipeend` |
 | `Count` | `count`: the click's place in its run of clicks (SPEC.md §9), 2 for the second click of a double click; 1 for a click whose detail has none | `click` |
 | `View` | `Areas`, from `in`: each id in view to its cells as `Area` holds them, leaving out one whose area lacks a field, and none when `in` is absent; and `AtEnd`, from `end`, false when absent (SPEC.md §9.5) | `view` |
 | `Command` | `Name`, `Key` and `Text`, from `name`, `key` and `text`, each empty when absent, `HasText`, whether `text` is there, and `Times`, from `times`, 1 when absent (SPEC.md §10.6); absent when the detail has no `name` | `command` |
@@ -1421,6 +1430,7 @@ The canonical names, in each language's case.
 | `WithdrawLate` | `hotty.WithdrawLate` | `withdraw_late` | `withdraw_late` | `withdraw_late` | `withdrawLate` |
 | `Edit`, `Menu`, `MenuShow`, `MenuHide` | `hotty.Edit`, `hotty.Menu`, `hotty.MenuShow`, `hotty.MenuHide` | `edit`, `menu`, `menu_show`, `menu_hide` | as Python | as Python | `edit`, `menu`, `menuShow`, `menuHide` |
 | `Hit`, and `Reply`'s `Hit` with its fields | `hotty.Hit`; `Reply.Hit`, a `*hotty.HitCell{T, TX, TY}`, `TX` and `TY` as `*int` | `hit`; `Reply.hit`, a `HitCell(t, tx, ty)`, absent as `None` | `hit`; `reply.hit`, a table with those keys | `hit`; `Reply.hit`, an `Option<HitCell { t, tx, ty }>`, each step an `Option` | `hit`; `reply.hit`, `{ t, tx?, ty? }` |
+| `Zones`, `Zone` and its fields | `hotty.Zones`, `hotty.Zone{ID, C, R, W, H, Swipe, Gesture, Wheel}` | `zones`, `Zone(id, c, r, w, h, swipe, gesture, wheel)` | `zones`, tables with those keys | `zones`, `Zone` | `zones`, `Zone` |
 | `Touch`, `TouchArea` and its fields | `hotty.Touch`, `hotty.TouchArea{C, R, W, H, Drag}` | `touch`, `TouchArea(c, r, w, h, drag)` | `touch`, tables with those keys | `touch`, `TouchArea { c, r, w, h, drag }` | `touch`, `{ c, r, w, h, drag }` |
 | `MenuTree`, `MenuItem` and their fields | `hotty.MenuTree{Label, Items}`, `hotty.MenuItem{Key, Label, Name, Enabled, Items}` | `MenuTree(label, items)`, `MenuItem(key, label, name, enabled, items)` | tables with those keys | `MenuTree { label, items }` | `{ label, items }` |
 | `Placement` and its fields | `Placement{Cols, Rows, Window, Z, Press, Fit, Hover, KeepCursor, Backdrop, Pace}` | `Placement(cols, rows, window, z, press, fit, hover, keep_cursor, backdrop, pace)` | a table with those keys | `Placement { cols, rows, … }` | `{ cols, rows, window, z, press, fit, hover, keepCursor, backdrop, pace }` |

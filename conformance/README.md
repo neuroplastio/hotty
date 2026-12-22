@@ -61,6 +61,11 @@ it. A list names several, all required:
 - a feature (SPEC §4): `"passthrough"` (§9.3), `"hover"` (§9.4),
   `"count"` (§9), `"menu"` (§10.7), `"backdrop"` (§5.2), `"feedback"`
   (§9.11);
+- `"zones"`, a host with input zones (§9.13), and `"padswipe"`, one
+  with direct touchpad swipes too. Zone events have `s: null` and
+  `t` naming the area. A swipe's `translation` uses cells in vectors
+  like a drag's. With no surface, `at` is a screen cell. Feed the
+  screen and mouse mode writes before delivering input.
 - `"touch"`, a host that takes touch (SPEC §9.1, §16);
 - `"commands"`, a host with a terminal that takes edit commands (§10.6);
 - `"mouse"`, a host with a terminal that reports the mouse (§9.6), whose
@@ -150,7 +155,8 @@ checked).
 §9.1, §16).
 - `"move"` puts the pointer on surface `s` at `at`: an element's id, for
   the centre of its box, or `[c, r]`, for the centre of that cell of the
-  surface, counted from its top left cell (§9.1). A cell can lie outside
+  surface, counted from its top left cell (§9.1). Without `s`, `[c, r]`
+  counts from the screen's top left cell, starting at zero. A cell can lie outside
   the window, outside the surface, and over another surface. Moving onto
   another surface `s`, with no button down, takes the pointer off the one
   it was on, as a terminal does: that one is left first (SPEC §9.4).
@@ -179,7 +185,10 @@ checked).
   or Alt is a step too.
 - `"wheel"` turns the wheel where the pointer is, by `"by": [c, r]`, columns
   and rows of the surface (positive: right and down), a cell's pixels each.
-  It is one gesture: a runner may send it as several wheel events (a
+  With `phase` (`begin`, `update`, `end` or `cancel`) a precise step is
+  one part of a direct touchpad scroll (§9.13). Send its `by` with that
+  phase, including a final delta on `end`. Only `end` or `cancel` closes
+  the stream. Without `phase` it is one gesture. A runner may send it as several wheel events (a
   browser scrolls no more than a page for one), lets what it scrolls come
   to rest before the step's events are read, and lets the gesture end
   before the next step, so each wheel step is a gesture of its own. A
@@ -242,7 +251,7 @@ checked).
   when the event has none. A detail key whose value is `null` must be absent
   from the detail (`"to": null`: the event has no `to`). Absent: events are not checked.
   - **Per frame.** How many frames a step spans is the runner's, so a run
-    of `gesture` events of one surface and `t`, with no other event
+    of `gesture` or a run of `swipe` events with the same `s` and `t`, with no other event
     between them, is compared as its last, and a run of `wheel` events of
     one surface, `t`, `mods` and `precise` as one, its `dx` and its `dy`
     summed and the rest its last's.
@@ -253,9 +262,11 @@ checked).
     `dx` and `dy`) match within 1% of the vector's value, or 0.01 of it
     where it is under 1: a host may round them, and fingers move by
     device pixels.
-  - **Where and how fast** (SPEC §9.1, §9.8, §9.11). A `dragend`'s, a
+  - **Where and how fast** (SPEC §9.1, §9.8, §9.11, §9.13). A swipe's
+    `translation` at start, update and end, a `dragend`'s, a
     `gestureend`'s, a `wheelend`'s and a `coastcancel`'s `translation`, a
-    `gestureend`'s `origin` and a `wheel`'s `offset` are written in
+    `gestureend`'s `origin` (from the screen's top left for a zone)
+    and a `wheel`'s `offset` are written in
     cells, as a wheel's pixels are: a runner compares each part times the
     host's `cellcss` `w` or `h`, within a CSS pixel. Every `dragend` and
     `gestureend` of a 0.12 or later session writes its `translation`, and every

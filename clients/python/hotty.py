@@ -65,6 +65,9 @@ EVENT_CAPS = "caps"
 EVENT_GESTURE_START = "gesturestart"
 EVENT_GESTURE = "gesture"
 EVENT_GESTURE_END = "gestureend"
+EVENT_SWIPE_START = "swipestart"
+EVENT_SWIPE = "swipe"
+EVENT_SWIPE_END = "swipeend"
 EVENT_WHEEL = "wheel"
 EVENT_WHEEL_END = "wheelend"
 EVENT_COAST_CANCEL = "coastcancel"
@@ -96,6 +99,8 @@ FEATURE_MENU = "menu"
 FEATURE_BACKDROP = "backdrop"
 FEATURE_FEEDBACK = "feedback"
 FEATURE_MOTION = "motion"
+FEATURE_ZONES = "zones"
+FEATURE_PAD_SWIPE = "padswipe"
 FEATURE_CELLS = "cells"
 
 # Buttons as the DOM numbers them (SPEC §9). An auxclick, and another button's
@@ -321,6 +326,35 @@ def menu_show(seq=(), n=None, q=None):
 def menu_hide(n=None, q=None):
     """Hides the level of the menu shown (SPEC §10.7)."""
     return _command([("a", "menu"), ("show", "0")], b"", NO_REPLY, n, q)
+
+
+@dataclass
+class Zone:
+    """Cell rectangle and requested inputs (SPEC §9.13)."""
+
+    id: str
+    c: int
+    r: int
+    w: int
+    h: int
+    swipe: bool = False
+    gesture: bool = False
+    wheel: tuple = ()
+
+
+def zones(areas=(), n=None, q=None):
+    """Replace the screen's input zones after negotiating the zones feature."""
+    items = []
+    for a in areas:
+        item = {"id": a.id, "c": a.c, "r": a.r, "w": a.w, "h": a.h}
+        if a.swipe:
+            item["swipe"] = True
+        if a.gesture:
+            item["gesture"] = True
+        if a.wheel:
+            item["wheel"] = list(a.wheel)
+        items.append(item)
+    return _command([("a", "zones")], pack({"areas": items}) if items else b"", NO_REPLY, n, q)
 
 
 @dataclass
@@ -943,6 +977,8 @@ _DRAG = {"c": "int", "r": "int", "mods": "int", "x": "int", "y": "int", "tx": "i
 _DRAG_START = dict(_DRAG, button="int", pointer="str")
 _VEC2 = ("float", "float")
 _DRAG_END = dict(_DRAG, cut="bool", translation=_VEC2, velocity=_VEC2, to="str")
+_SWIPES = (EVENT_SWIPE_START, EVENT_SWIPE, EVENT_SWIPE_END)
+_SWIPE = {"c": "int", "r": "int", "pointer": "str", "translation": _VEC2}
 # angle is a 0.11 host's name for rotation (SPEC §9.8).
 _GESTURE = {"c": "int", "r": "int", "x": "int", "y": "int", "fingers": "int", "scale": "float", "rotation": "float", "angle": "float"}
 # Each kind's detail (SPEC §9); a kind not here carries none a program reads.
@@ -974,7 +1010,10 @@ _DETAIL = {
     EVENT_DRAG_END: _DRAG_END,
     EVENT_GESTURE_START: dict(_GESTURE, mods="int", pointer="str"),
     EVENT_GESTURE: _GESTURE,
-    EVENT_GESTURE_END: dict(_GESTURE, translation=_VEC2, origin=_VEC2, to="str"),
+    EVENT_SWIPE_START: _SWIPE,
+    EVENT_SWIPE: _SWIPE,
+    EVENT_SWIPE_END: dict(_SWIPE, cut="bool"),
+    EVENT_GESTURE_END: dict(_GESTURE, cut="bool", translation=_VEC2, origin=_VEC2, to="str"),
     EVENT_WHEEL: {"dx": "float", "dy": "float", "c": "int", "r": "int", "x": "int", "y": "int", "mods": "int", "pointer": "str", "precise": "bool",
                   "offset": _VEC2},
     EVENT_WHEEL_END: {"translation": _VEC2, "to": "str"},
@@ -993,7 +1032,7 @@ _DETAIL = {
 
 _MODS = (EVENT_CLICK, EVENT_PRESS, EVENT_CONTEXTMENU, EVENT_AUXCLICK, EVENT_DRAG_START, EVENT_DRAG, EVENT_DRAG_END, EVENT_GESTURE_START, EVENT_WHEEL,
          EVENT_MOVE)
-_POINTER = (EVENT_CLICK, EVENT_PRESS, EVENT_CONTEXTMENU, EVENT_DRAG_START, EVENT_GESTURE_START, EVENT_WHEEL, EVENT_MOVE, EVENT_POINTER)
+_POINTER = (EVENT_CLICK, EVENT_PRESS, EVENT_CONTEXTMENU, EVENT_DRAG_START, EVENT_GESTURE_START, EVENT_WHEEL, EVENT_MOVE, EVENT_POINTER) + _SWIPES
 _STEPPED = (EVENT_CLICK, EVENT_PRESS, EVENT_AUXCLICK, EVENT_CONTEXTMENU)
 
 
@@ -1073,9 +1112,8 @@ class Event:
         return self._d.get("finger")
 
     def cut(self):
-        """Whether something other than the release or the lift ended the
-        drag (SPEC §9.1): a gesture, a hide, a new document."""
-        return self.kind == EVENT_DRAG_END and self._d.get("cut") is True
+        """Whether a drag, swipe or cell gesture ended early (§9.1, §9.13)."""
+        return self.kind in (EVENT_DRAG_END, EVENT_SWIPE_END, EVENT_GESTURE_END) and self._d.get("cut") is True
 
     def gesture(self):
         """A gesture's centre and transform (SPEC §9.8); None where the
@@ -1094,9 +1132,9 @@ class Event:
 
     def translation(self):
         """How far, in CSS pixels: the pointer's from a drag's press, a
-        gesture's centre's from its start, the wheel's moves, or a coast's
+        swipe's or gesture's from its start, the wheel's moves, or a coast's
         to where it stopped (SPEC §9.1, §9.8, §9.11); None when absent."""
-        return self._vec2("translation", (EVENT_DRAG_END, EVENT_GESTURE_END, EVENT_WHEEL_END, EVENT_COAST_CANCEL))
+        return self._vec2("translation", (EVENT_DRAG_END, EVENT_GESTURE_END, EVENT_WHEEL_END, EVENT_COAST_CANCEL) + _SWIPES)
 
     def velocity(self):
         """How fast the pointer moved when it was let go, in CSS pixels per
@@ -1188,14 +1226,14 @@ class Event:
         return self._d.get("button", 0)
 
     def c(self):
-        """The pointer's column, in a contextmenu and at an auxclick's
+        """The swipe's start column or pointer's column in a contextmenu and at an auxclick's
         release (SPEC §9), and in an 0.8 host's secondary press; None
         where the detail has none, as in a contextmenu from the menu key."""
-        return self._d.get("c") if self.kind in (EVENT_PRESS, EVENT_CONTEXTMENU, EVENT_AUXCLICK) else None
+        return self._d.get("c") if self.kind in (EVENT_PRESS, EVENT_CONTEXTMENU, EVENT_AUXCLICK) + _SWIPES else None
 
     def r(self):
         """The pointer's row, as c is."""
-        return self._d.get("r") if self.kind in (EVENT_PRESS, EVENT_CONTEXTMENU, EVENT_AUXCLICK) else None
+        return self._d.get("r") if self.kind in (EVENT_PRESS, EVENT_CONTEXTMENU, EVENT_AUXCLICK) + _SWIPES else None
 
     def count(self):
         """A click's place in its run of clicks (SPEC §9): 2 for the second
