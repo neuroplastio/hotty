@@ -329,7 +329,10 @@ finger, and the others stay where they are. The host numbers its fingers
 itself (SPEC §9.1), which the events show. `"down"`
 touches surface `s` at `at`, an element's id or a cell `[c, r]` as for a
 pointer step, or, without `s`, the cells: the screen's cell `[c, r]`,
-counted from 0 at its top left. `"move"` moves the finger to
+counted from 0 at its top left. For a surface, count from its current
+placement. Moving a surface does not move a finger on the screen. A zone
+gesture keeps its screen origin through a change of placement.
+`"move"` moves the finger to
 `at`, in moves of a runner's choosing, along the straight line from where
 it was, so it passes the host's tap slop in that line's direction, a move
 as far across as down staying exactly so (the
@@ -388,7 +391,8 @@ bytes that are not hotty's. The vectors write `CSI ? 1002 h` and `CSI ?
 1006 h` together, so that the terminal reports the mouse's buttons and
 drags in the SGR encoding, `CSI ? 1002 l`, so that it reports them no
 longer, `CSI ? 1049 h` and `CSI ? 1049 l`, the alternate screen and
-back, and `ESC c`, a full reset, which ends the program's session (SPEC
+back, `CSI row ; column H`, positioning the cursor for a placement
+(counted from 1), and `ESC c`, a full reset, which ends the program's session (SPEC
 §2) and starts another. A runner whose host has no terminal of its own does to the host what
 a terminal does on these.
 
