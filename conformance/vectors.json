@@ -45949,6 +45949,184 @@
    ]
   },
   {
+   "name": "zones: two fingers over a surface without a gesture listener reach the zone beneath (\u00a79.13)",
+   "requires": [
+    "zones",
+    "mouse",
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "q",
+      "n": "1",
+      "v": "0.13"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "q",
+      "n": "1",
+      "body": {
+       "v": "0.13"
+      }
+     }
+    },
+    {
+     "write": "\u001b[?1049h\u001b[?1002h\u001b[?1006h"
+    },
+    {
+     "send": {
+      "a": "zones",
+      "n": "2"
+     },
+     "reply": {
+      "a": "ok",
+      "re": "zones",
+      "n": "2"
+     },
+     "body": {
+      "areas": [
+       {
+        "id": "work",
+        "c": 2,
+        "r": 1,
+        "w": 20,
+        "h": 10,
+        "gesture": true
+       }
+      ]
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "pane",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}</style><div id=\"article\" data-on=\"click\" style=\"position:absolute;inset:0\">article</div>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "pane",
+      "c": "20",
+      "r": "9",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "finger": 0,
+     "at": [
+      3,
+      4
+     ],
+     "events": [
+      {
+       "e": "pointer",
+       "s": null,
+       "t": null,
+       "detail": {
+        "pointer": "touch"
+       }
+      }
+     ],
+     "mouse": [],
+     "s": "pane"
+    },
+    {
+     "touch": "down",
+     "finger": 1,
+     "at": [
+      11,
+      4
+     ],
+     "events": [],
+     "mouse": [],
+     "s": "pane"
+    },
+    {
+     "touch": "move",
+     "finger": 1,
+     "at": [
+      7,
+      4
+     ],
+     "events": [
+      {
+       "e": "gesturestart",
+       "s": null,
+       "t": "work",
+       "detail": {
+        "c": 7,
+        "r": 4,
+        "fingers": 2,
+        "pointer": "touch"
+       }
+      },
+      {
+       "e": "gesture",
+       "s": null,
+       "t": "work",
+       "detail": {
+        "c": 5,
+        "r": 4,
+        "fingers": 2,
+        "scale": 0.5,
+        "rotation": 0.0
+       }
+      }
+     ],
+     "mouse": [],
+     "s": "pane",
+     "terminal": false
+    },
+    {
+     "touch": "up",
+     "finger": 1,
+     "at": [
+      7,
+      4
+     ],
+     "events": [
+      {
+       "e": "gestureend",
+       "s": null,
+       "t": "work",
+       "detail": {
+        "c": 5,
+        "r": 4,
+        "fingers": 2,
+        "scale": 0.5,
+        "rotation": 0.0,
+        "translation": [
+         -2.0,
+         0.0
+        ],
+        "origin": [
+         7.5,
+         4.5
+        ]
+       }
+      }
+     ],
+     "mouse": [],
+     "s": "pane"
+    },
+    {
+     "touch": "up",
+     "finger": 0,
+     "at": [
+      3,
+      4
+     ],
+     "events": [],
+     "mouse": [],
+     "s": "pane"
+    }
+   ]
+  },
+  {
    "name": "zones: a platform pinch over ordinary cells (\u00a79.13)",
    "requires": [
     "zones",
