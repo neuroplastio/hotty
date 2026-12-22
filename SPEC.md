@@ -3206,9 +3206,15 @@ never both events for one input.
 `dx`, `dy`, `precise`, `pointer` and actual `mods` (§9). In particular
 Command is Super (8), and Ctrl is 4. Match before mouse encoding.
 No remapping. Never merge across targets, modifier changes or precision
-changes. Where the platform identifies momentum, discard the momentum
-of a matched wheel stream even if a modifier has since been released
-or the list has changed. A native pinch and wheel notches do not begin a swipe.
+changes. A native pinch and wheel notches do not begin a swipe.
+
+A wheel stream taken by an area stays with it even if a stage appears
+under the pointer. If the area stops taking that input, consume the rest
+of the stream silently. With platform phases, use the direct stop or
+cancel and discard any momentum, even after a modifier is released or
+the list changes. Without phases, the same modifiers and precision
+continue the stream until 150 ms of quiet (§9.11). A change of either
+starts a new hit test. This timeout applies to wheels only.
 
 **Capture.** Keep the starting owner to the end even outside its area.
 Moving the same id preserves capture. Removing its requested input,
