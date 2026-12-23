@@ -1404,7 +1404,7 @@ reads hotty messages from its input. A detached surface sends none (§5.5).
 | `wheel` | a wheel or a touchpad's scroll over an element with `data-on~=wheel` (§9.9) | `{"dx": float, "dy": float, "c": int, "r": int, "mods": int, "pointer": str, "precise": bool}`: the CSS pixels it would have scrolled, the pointer's cell, the modifier keys held, the kind of pointer, and whether the device scrolls by pixels, with `"x": int` and `"y": int`, the pointer's step, on an element with `data-steps` (§9.9), and `"offset": [float, float]`, the pointer in the element, on one the wheel moves (§9.11) |
 | `wheelend` | the wheel rested over an element it moves (§9.11) | `{"translation": [float, float]}`: how far the wheel moved it, with `"to": str` on an element with a release policy, or the zoom notch a precise Ctrl wheel settled on (§9.11) |
 | `coastcancel` | something stopped a coast before it rested (§9.11) | `{"translation": [float, float]}`: where it stopped, counted as `dragend`'s (§9.11) |
-| `swipestart`, `swipe`, `swipeend` | a finger or direct touchpad scroll in a swipe zone (§9.13) | the start cell, pointer and signed translation, with `cut` on cancellation |
+| `swipestart`, `swipe`, `swipeend` | a finger or direct touchpad scroll in a swipe zone (§9.13) | the start cell, pointer and signed translation, with `cut` on cancellation, and on `swipeend` `velocity` when it isn't cut |
 | `motion` | a stage action commits (§9.12) | `{"rev": int, "travel": [float, float], "drop": str, "camera": [float, float, float]}` |
 | `camera` | a stage camera changes (§9.12) | `{"rev": int, "camera": [float, float, float]}` |
 | `aim` | while an element is dragged, where its release would settle changed (§9.11) | `{"to": str}`, as `dragend`'s `to` would say now |
@@ -3189,6 +3189,13 @@ no reliable lift. In that case do not infer a swipe from a quiet period.
   delta even on a combined move and stop. Consume the momentum of a
   captured stream without reporting another move or end. On cancellation
   send `swipeend` with `cut: true`, never an ordinary end.
+- A `swipeend` that isn't cut also carries `velocity: [float, float]`,
+  how fast the finger moved as it lifted, worked out as a `dragend`'s is
+  (§9.1), by the times the platform gives its input and not by when the
+  host handles it. For a pad it is the platform's or the host's own
+  measure at the stop, with the signs of `translation`. Held still for
+  100 ms before the lift, it is `[0.0, 0.0]`. A host that can't tell
+  leaves it out, and a program then goes by `translation` alone.
 
 **Gesture.** Use `gesturestart`, `gesture` and `gestureend` as in §9.8
 for two fingers starting in the same gesture area or a platform pinch

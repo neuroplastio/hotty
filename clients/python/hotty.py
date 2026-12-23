@@ -1138,8 +1138,8 @@ class Event:
 
     def velocity(self):
         """How fast the pointer moved when it was let go, in CSS pixels per
-        millisecond (SPEC §9.1); None when absent."""
-        return self._vec2("velocity", (EVENT_DRAG_END,))
+        millisecond (SPEC §9.1, §9.13); None when absent."""
+        return self._vec2("velocity", (EVENT_DRAG_END, EVENT_SWIPE_END))
 
     def origin(self):
         """Where a gesture's centre was at its start, in CSS pixels from

@@ -15,6 +15,9 @@ path: changes
   finger swipe, pinch or specific modified wheels while regular clicks,
   selection and scrolling keep working. Check `padswipe` for direct
   touchpad swipes. Earlier 0.13 hosts lack these optional features.
+  A `swipeend` also says how fast the finger was, in `velocity`, so that a
+  short flick can count like a long swipe. Hosts from before it leave it
+  out: go by `translation` alone then.
 - **Move surfaces together.** With `motion`, prepare views of retained
   documents and routes between poses (§5.6). The host projects, clips,
   scrubs, reverses and settles them locally (§9.12). One `motion` event

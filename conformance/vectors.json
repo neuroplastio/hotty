@@ -55439,12 +55439,15 @@
    ]
   },
   {
-   "name": "swipe from the original screen cell, reversal and cancellation (\u00a79.13)",
+   "name": "swipe from the original screen cell, reversal and cancellation; an end carries how fast the finger was, or nothing from a host that can't tell (\u00a79.13)",
    "seqs": [
     "\u001b]7279;a=ev:e=swipestart:t=head;hKFjB6FyAqdwb2ludGVypXRvdWNoq3RyYW5zbGF0aW9ukssAAAAAAAAAAMsAAAAAAAAAAA==\u001b\\",
     "\u001b]7279;a=ev:e=swipe:t=head;hKFjB6FyAqdwb2ludGVypXRvdWNoq3RyYW5zbGF0aW9uksvATsAAAAAAAMtAAAAAAAAAAA==\u001b\\",
     "\u001b]7279;a=ev:e=swipe:t=head;hKFjB6FyAqdwb2ludGVypXRvdWNoq3RyYW5zbGF0aW9ukssAAAAAAAAAAMsAAAAAAAAAAA==\u001b\\",
-    "\u001b]7279;a=ev:e=swipeend:t=head;haFjB6FyAqdwb2ludGVypXRvdWNoq3RyYW5zbGF0aW9ukstAAAAAAAAAAMsAAAAAAAAAAKNjdXTD\u001b\\"
+    "\u001b]7279;a=ev:e=swipeend:t=head;haFjB6FyAqdwb2ludGVypXRvdWNoq3RyYW5zbGF0aW9ukstAAAAAAAAAAMsAAAAAAAAAAKNjdXTD\u001b\\",
+    "\u001b]7279;a=ev:e=swipeend:t=head;haFjB6FyAqdwb2ludGVypXRvdWNoq3RyYW5zbGF0aW9uksvAOIAAAAAAAMsAAAAAAAAAAKh2ZWxvY2l0eZLLv+gAAAAAAADLP8AAAAAAAAA=\u001b\\",
+    "\u001b]7279;a=ev:e=swipeend:t=head;haFjB6FyAqdwb2ludGVypXRvdWNoq3RyYW5zbGF0aW9uksvAOIAAAAAAAMsAAAAAAAAAAKh2ZWxvY2l0eZLLAAAAAAAAAADLAAAAAAAAAAA=\u001b\\",
+    "\u001b]7279;a=ev:e=swipeend:t=head;hKFjB6FyAqdwb2ludGVypXRvdWNoq3RyYW5zbGF0aW9uksvAOIAAAAAAAMsAAAAAAAAAAA==\u001b\\"
    ],
    "bodies": [
     {
@@ -55483,9 +55486,47 @@
       0.0
      ],
      "cut": true
+    },
+    {
+     "c": 7,
+     "r": 2,
+     "pointer": "touch",
+     "translation": [
+      -24.5,
+      0.0
+     ],
+     "velocity": [
+      -0.75,
+      0.125
+     ]
+    },
+    {
+     "c": 7,
+     "r": 2,
+     "pointer": "touch",
+     "translation": [
+      -24.5,
+      0.0
+     ],
+     "velocity": [
+      0.0,
+      0.0
+     ]
+    },
+    {
+     "c": 7,
+     "r": 2,
+     "pointer": "touch",
+     "translation": [
+      -24.5,
+      0.0
+     ]
     }
    ],
    "results": [
+    "complete",
+    "complete",
+    "complete",
     "complete",
     "complete",
     "complete",
@@ -55563,7 +55604,74 @@
        2.0,
        0.0
       ],
-      "cut": true
+      "cut": true,
+      "velocity": null
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "e": "swipeend",
+      "t": "head"
+     },
+     "event": {
+      "kind": "swipeend",
+      "target": "head",
+      "c": 7,
+      "r": 2,
+      "pointer": "touch",
+      "translation": [
+       -24.5,
+       0.0
+      ],
+      "velocity": [
+       -0.75,
+       0.125
+      ],
+      "cut": false
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "e": "swipeend",
+      "t": "head"
+     },
+     "event": {
+      "kind": "swipeend",
+      "target": "head",
+      "c": 7,
+      "r": 2,
+      "pointer": "touch",
+      "translation": [
+       -24.5,
+       0.0
+      ],
+      "velocity": [
+       0.0,
+       0.0
+      ],
+      "cut": false
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "e": "swipeend",
+      "t": "head"
+     },
+     "event": {
+      "kind": "swipeend",
+      "target": "head",
+      "c": 7,
+      "r": 2,
+      "pointer": "touch",
+      "translation": [
+       -24.5,
+       0.0
+      ],
+      "velocity": null,
+      "cut": false
      }
     }
    ]

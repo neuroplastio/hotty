@@ -275,7 +275,10 @@ checked).
     leaves a `dragend`'s `velocity` out, since how fast a runner's moves
     go is its own, but after a release held still (`"moving": false`,
     above), where it is `[0.0, 0.0]`: a runner checks that the event's is
-    two floats and drops it before comparing. A vector that
+    two floats and drops it before comparing. It leaves a `swipeend`'s
+    `velocity` out too: a runner checks that one is two floats where the
+    event has it, that a cut one has none, and drops it, since a host may
+    leave it out (§9.13). A vector that
     leaves out one of the others, where the event carries it, does not
     check it either: the runner checks that it is two floats and drops
     it. `null` for any of them means the event has none, as in a session
