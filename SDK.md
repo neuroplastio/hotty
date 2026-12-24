@@ -206,14 +206,14 @@ And these sets, each value under its canonical name:
   (`EventGestureStart`), `gesture`, `gestureend` (`EventGestureEnd`),
   `swipestart` (`EventSwipeStart`), `swipe`, `swipeend` (`EventSwipeEnd`),
   `wheel`, `wheelend` (`EventWheelEnd`), `coastcancel`
-  (`EventCoastCancel`), `aim`, `motion`, `camera`, `command`, `caps`, `pointer` (SPEC.md §9,
-  §9.8, §9.9, §9.11, §9.12);
+  (`EventCoastCancel`), `aim`, `motion`, `camera`, `landed`, `command`, `caps`, `pointer` (SPEC.md §9,
+  §9.8, §9.9, §9.11, §9.12, §9.14);
 - **kinds of pointer**, as Pointer Events name them: `PointerMouse`
   `"mouse"`, `PointerPen` `"pen"`, `PointerTouch` `"touch"` (SPEC.md §9;
   a later kind has no name, and a program takes it as `PointerMouse`);
 - **features**: `passthrough`, `hover`, `count`, `menu`, `backdrop`,
   `feedback`, `motion`, `cells`, `zones` (`FeatureZones`), `padswipe`
-  (`FeaturePadSwipe`) (SPEC.md §4);
+  (`FeaturePadSwipe`), `parts` (`FeatureParts`) (SPEC.md §4);
 - **buttons**, as the DOM numbers them: `ButtonPrimary` 0, `ButtonMiddle` 1,
   `ButtonSecondary` 2, `ButtonBack` 3, `ButtonForward` 4 (SPEC.md §9; a
   later button is 6 or more, and has no name);
@@ -281,6 +281,9 @@ which SPEC.md leaves to the program; these are the levels every SDK uses.
 | `Source` | `a=doc:s:c:r:source` and the HTML, `source` names the stage | surface, stage, cols, rows, html | 1 |
 | `Cells` | `a=cells:s`, empty body | surface | 1 |
 | `Motion` | `a=place:s:c:r:C=1:motion=1` and the plan as msgpack | surface, cols, rows, plan | 1 |
+| `MotionAt` | `ESC 7`, `ESC [ <y+1> ; <x+1> H`, `a=place:s:c:r:z:C=1:motion=1` and the plan as msgpack, `ESC 8` (SPEC.md §9.14) | surface, x, y, cols, rows, z, plan | 1 |
+| `Live` | `a=live:s`, `t` for a view, empty body (SPEC.md §9.14) | stage, view | 1 |
+| `Scrub` | `a=scrub:s:t` and `at`, `ms` unless 0, `ease` as msgpack (SPEC.md §9.14) | stage, route, to | 1 |
 | `Place` | `a=place` (§3.4.1) | surface, placement | 1 |
 | `PlaceAt` | `ESC 7`, `ESC [ <y+1> ; <x+1> H`, `Place` with `C=1`, `ESC 8` | surface, x, y, placement | 1 |
 | `Hide` | `a=hide:s` | surface | 2 |
@@ -326,6 +329,10 @@ which SPEC.md leaves to the program; these are the levels every SDK uses.
   `ack` is an action name in its body. The command's `Ack` option is
   independently a count in its control (§3.4.2). Use `Place` or
   `PlaceAt` with fixed dimensions for the rectangle of a cells surface.
+- **`MotionAt`, `Live` and `Scrub`** and a plan's `ease` and `via`, and a
+  view's `held`, `part`, `pin`, `fill`, `when` and `from`, are for a host
+  with the feature `parts` (SPEC.md §9.14). It is optional, for an SDK too:
+  one that lacks them still takes a plan as a map.
 - **`Sync`** takes commands already built, and brackets them.
 - **`Menu`** takes a `MenuTree`: `Label` and `Items`, each item a
   `MenuItem` with `Key`, `Label`, `Name`, `Enabled` and `Items`, its own.
@@ -650,7 +657,7 @@ carries, each absent when the event does not carry it:
 | --- | --- | --- |
 | `Value` | `value`, a string | `click`, `auxclick`, `change`, `input` |
 | `Checked` | `checked`, a boolean | `change` |
-| `Rev` | `rev`: the control's revision (SPEC.md §6.4), which `SetField` sends back, or a stage plan's revision (§9.12 of SPEC.md) | `change`, `input`, `caret`, `motion`, `camera` |
+| `Rev` | `rev`: the control's revision (SPEC.md §6.4), which `SetField` sends back, or a stage plan's revision (SPEC.md §9.12, §9.14) | `change`, `input`, `caret`, `motion`, `camera`, `landed` |
 | `Travel` | `travel`, a pair of floats as a `Vec2` in CSS pixels | `motion` |
 | `Drop` | `drop`, the reorder destination name or an empty string | `motion` |
 | `Camera` | `camera`, three floats in order x, y, scale. A wrong length or type here or in `travel` invalidates the entire detail | `motion`, `camera` |
