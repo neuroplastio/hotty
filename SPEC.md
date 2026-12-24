@@ -227,7 +227,7 @@ into chunks of at most 4096 payload bytes each:
 
 | key | meaning |
 | --- | --- |
-| `a` | the action: `q`, `doc`, `place`, `hide`, `delta`, `field`, `res`, `del`, `detach`, `focus`, `blur`, `edit`, `menu`, `touch`, `zones`, `hit`, `ready` from the program (§4–§10); `ok`, `err`, `ev` from the host |
+| `a` | the action: `q`, `doc`, `place`, `hide`, `delta`, `field`, `res`, `del`, `detach`, `focus`, `blur`, `edit`, `menu`, `touch`, `zones`, `live`, `scrub`, `hit`, `ready` from the program (§4–§10); `ok`, `err`, `ev` from the host |
 | `s` | a surface name: `[A-Za-z0-9_-]{1,64}` |
 | `n` | a request number chosen by the program, echoed in the reply |
 | `ack` | on a command that names a surface, or one with none for the terminal's stream: how many of its events the program is done with, which answers a paced one (§9.10) |
@@ -403,6 +403,7 @@ a **feature**, and `features` lists those it has:
 | `backdrop` | draws a placement with `b=1` under the cells, as a backdrop (§5.2). Without it, `b` is ignored and the surface is drawn above the cells, over the text, so a program draws in cells instead |
 | `motion` | retains sources and moves views on a stage (§5.6, §9.12). Without it, use ordinary placements |
 | `cells` | opens a stage onto live terminal cells (§5.6). Requires `motion`. Without it, use document views |
+| `parts` | moves several parts of the live cells and pictures of placed surfaces, on a stage of any place and size (§9.14). Requires `cells`. Without it, a stage follows §5.6 and §9.12 alone |
 | `zones` | accepts screen rectangles for cell swipes, gestures and modified wheels (§9.13) |
 | `padswipe` | also reports direct touchpad swipes over those cells. Requires `zones` (§9.13) |
 | `feedback` | shows a paced surface's drags, gestures, coasts and wheel moves itself until the program answers, and settles a release by the element's policy (§9.11). Without it, an element moves only by the program's deltas, a round trip after the hand |
@@ -903,7 +904,7 @@ Write and update those cells with ordinary terminal output.
   ordinary cursor semantics including optional `C=1`. A missing or
   automatic height or any of `x y w h z b p f v pace motion` gives
   `EINVAL`.
-- At most one current view may bind cells, e.g.
+- At most one current view may bind cells (several with `parts`, §9.14), e.g.
   `{"id":"pane","cells":"grid","src":"frame"}`. Use the placement
   inside the stage, wholly contained, in stage-relative CSS pixels.
   An explicit `r` must agree to within 0.5 CSS pixel per component.
@@ -1407,6 +1408,7 @@ reads hotty messages from its input. A detached surface sends none (§5.5).
 | `swipestart`, `swipe`, `swipeend` | a finger or direct touchpad scroll in a swipe zone (§9.13) | the start cell, pointer and signed translation, with `cut` on cancellation, and on `swipeend` `velocity` when it isn't cut |
 | `motion` | a stage action commits (§9.12) | `{"rev": int, "travel": [float, float], "drop": str, "camera": [float, float, float]}` |
 | `camera` | a stage camera changes (§9.12) | `{"rev": int, "camera": [float, float, float]}` |
+| `landed` | a stage's move is over (§9.14) | `{"rev": int}`: the plan's |
 | `aim` | while an element is dragged, where its release would settle changed (§9.11) | `{"to": str}`, as `dragend`'s `to` would say now |
 | `focus` | the user focuses an element: the surface gains the keyboard, or its focus moves to another of its elements (§10.1); `t` names the element focused | none |
 | `blur` | the surface loses the keyboard (§10) | none |
@@ -1419,7 +1421,7 @@ reads hotty messages from its input. A detached surface sends none (§5.5).
 | `pointer` | the user pressed, touched or scrolled in the program's screen, surfaces and cells alike, with another kind of pointer than the program last heard of, or for the first time (below) | `{"pointer": str}`: the kind (below) |
 
 - **`t` names an element**, by its id, or a stage action in a `motion`
-  event (§9.12), or the area in a zone event (§9.13). It is absent from `camera` and where none is meant,
+  event (§9.12), or the area in a zone event (§9.13). It is absent from `camera` and `landed` and where none is meant,
   in a `blur`, a `fit` and a `view`, a `hover` that says the pointer left,
   and where the element found has no id (below).
 - **Events of the terminal,** `command`, `caps` and `pointer`, belong to
@@ -1458,6 +1460,7 @@ the program asked for it, and as often as this table says:
 | `swipestart`, `swipe`, `swipeend`, `gesturestart`, `gesture`, `gestureend`, `wheel` with no surface | a matching zone (§9.13) | while registered, subject to capture | updates at most once per frame, every start and end |
 | `motion` | the stage, `t` names the action | on commit | once |
 | `camera` | the stage, no target | while navigating | coalesced (§9.12) |
+| `landed` | the stage, no target: a plan that uses §9.14 or comes after a scrub, and a scrub with an `ms` | until its move is over | once, none for a move cut short |
 | `aim` | the element: `aim` in its `data-on`, with a release policy that says where (§9.11) | from a press to its release | each change, at most one a frame |
 | `press` | `p=1` on the surface (§5.2) | until `p=0` | each press |
 | `contextmenu` | the element: `contextmenu` in its `data-on` | while it has it | each gesture |
@@ -3232,6 +3235,208 @@ into a new session. Do not replay a captured sequence into the
 next screen. A multiplexer advertises these features only where it can
 clip the areas, map ids and coordinates both ways, and route each
 sequence to the owner that started it.
+
+### 9.14 Moving what is on the screen
+
+With `parts` (§4) a program can move panes that are already on the screen
+without sending them again, and hand over to live content without a jump.
+This is optional in 0.13. Use it only after a query answered in 0.13 with
+`parts` in `features`. Where this section is silent, §5.6 and §9.12 hold. A
+plan that uses none of it behaves as they say.
+
+**An exchange.** Two panes side by side under a bar of one row, cells of 8 ×
+16 CSS pixels. `heads` is one document with both headers. The stage covers
+rows 2 to 36, and the bar stays live throughout.
+
+```text
+CSI 2;1H
+a=cells:s=grid                         a=place:s=grid:c=120:r=35:C=1
+a=doc:s=heads                          a=place:s=heads:c=120:r=2:z=1:C=1
+a=doc:s=scene
+a=place:s=scene:c=120:r=35:z=20:C=1:motion=1
+{"rev":1,"views":[
+  {"id":"left","cells":"grid","part":[0,2,60,33]},
+  {"id":"right","cells":"grid","part":[60,2,60,33]},
+  {"id":"left-head","held":"heads","part":[0,0,60,2]},
+  {"id":"right-head","held":"heads","part":[60,0,60,2]}]}
+```
+
+A click makes the right pane take the whole width. The program writes the new
+cells and the new header and sends this plan, all in one synchronized output.
+The left pane leaves to the left, and the right one grows.
+
+```text
+a=place:s=scene:c=120:r=35:z=20:C=1:motion=1
+{"rev":2,"ms":175,"shift":[-480,0],"views":[
+  {"id":"right","cells":"grid","part":[0,2,120,33],"pin":"tl"},
+  {"id":"right-head","held":"heads","part":[0,0,120,2],"pin":"tl"}]}
+```
+
+The pane's own program redraws at the new width a little later, usually while
+the move still runs. The program then says so, and the view shows the live
+cells from there on:
+
+```text
+a=live:s=scene:t=right
+```
+
+#### Views
+
+| view field | meaning |
+| --- | --- |
+| `part` | [c, r, w, h], ints: columns and rows counted from the top left of the surface that `cells` or `held` names. Default: all of it |
+| `held` | name of a placed surface with a document, current pose only. The view shows that surface. Not together with `cells` |
+| `pin` | `"tl"` or `"bl"`: keep what the view shows at its own size, with this corner on the view's, clipped to the view. Default: stretch it |
+| `fill` | `"#rrggbb"`: what a view with `pin` shows around that. Default: the terminal's background for `cells`, nothing for `held` |
+| `when` | [a, b] with 0 ≤ a ≤ b ≤ 1: the part of the move's progress in which this view goes from its start to its place here, default [0, 1]. It covers place, clip and opacity, and counts after `ease`. With [0, 0] the view is in place from the start |
+| `from` | {`r`, `clip`, `alpha`}: where this view starts if it arrives without a match, in place of the pose's `shift`. Each defaults to the view's own |
+
+- Several views of the current pose may bind cells. They name the same cells
+  surface, and each has a `part`. Parts may overlap.
+- A view with `held` follows the rules for a view of cells in §5.6: it
+  stands on its part, `r` can be left out, and the current pose gives it no
+  world, scroll group, clip or opacity. The pose also needs a view of cells.
+  The held surface is no backdrop and has a smaller `z` than the stage,
+  whose ground hides it during a move.
+- A part has a positive size and lies inside its surface and inside the
+  stage. The held parts of a pose have at most 16,777,216 device pixels
+  together.
+- `pin`, `fill`, `when` and `from` belong to the pose a move goes to. A
+  plan that turns a move back gives its own.
+- A violation gives `EINVAL` and keeps the previous plan.
+
+#### The work area
+
+With `parts` a stage can be placed at any cell of the alternate screen, if it
+fits on the screen from there. That rectangle is the work area.
+
+- All coordinates of the plan, the camera and events count from the stage's
+  top left.
+- The ground, every view and every picture are clipped to it, during a move
+  too. Cells and surfaces outside stay live and keep their input.
+- At rest, a view of cells or `held` is a hole: everything under the stage
+  shows there and takes its input as if the stage weren't there. A program
+  that wants its stage at rest to change nothing covers the area with such
+  views.
+- An input sequence belongs to the stage only if it starts inside: for a
+  pinch both fingers, for a platform pinch or a wheel the pointer. It stays
+  the stage's when it leaves the area. Input that starts outside never
+  becomes the stage's.
+- Where another placement overlaps the area, the one above takes the pointer
+  (§5.2).
+- A plan that moves or resizes the stage ends any move, and shows its own
+  pose at once, whatever `ms` says. So does a change of the screen's or the
+  cells' size, with the pose the move was going to.
+  Capture is released, and the rest of a captured sequence goes nowhere.
+
+#### What a view shows during a move
+
+A move runs from the first change of pose until every view is in place, which
+is when it **lands**. A plan, a gesture on the stage or `a=scrub` starts one.
+
+- **Pictures.** As a move starts, the host keeps each view as it was last
+  presented, even if the same synchronized output has already replaced its
+  cells or its surface. A change shown before the plan came is not kept.
+  A picture of cells includes the backdrops (`b=1`) under them. Any other
+  surface under the stage is hidden while a move runs, unless a view holds
+  it. The view shows that picture until the move lands or a source
+  takes over (§9.12). The program's output goes on being processed, unseen.
+- **Arriving views.** A view with no match shows its `src` if it has one. A
+  view with a `part` and no `src` shows the live content of that part, moved
+  with the view. So a pane that slides in needs no copy, if the batch that
+  starts the move has written it. The move's first frame already shows
+  everything that the program sent before the plan. The move, also that of a
+  scrub with `ms`, begins when that frame is on the screen: a late one delays
+  it and takes nothing off it.
+- **Turning back.** A plan or a scrub that arrives during a move starts from
+  what is on the screen, with the pictures that are there. A view that showed
+  live content keeps it as it was before that batch.
+- A held surface that is changed, hidden or deleted during a move keeps its
+  picture until the move lands.
+- **Input.** While a plan that uses this section or a scrub moves the stage,
+  the pointer, the wheel and swipe zones (§9.13) go where they will go when
+  it has landed, by the plan's own pose. So a press can end one move and
+  start the next, and a drag over the cells can steer a scrub. Only a gesture
+  of the stage itself (`hit`, `camera`) keeps its input.
+
+#### Another way there: `via`
+
+A plan moves straight to its own pose, and what leaves goes by `shift`. With
+`via`, a pose in the shape of a route, the move runs to that pose first and
+then lands in the plan's. It gives each leaving view its own end, and an
+order among the others. Here the left pane stands until the arriving one
+touches it, and the squares leave to the right:
+
+```text
+{"rev":3,"ms":140,"ease":[0.3333,0.3333,0.6667,1],
+ "via":{"views":[
+   {"id":"left","r":[-480,32,480,528],"when":[0.5,1]},
+   {"id":"squares","r":[960,0,64,560]},
+   {"id":"new","cells":"grid","part":[0,2,120,33],"from":{"r":[960,32,960,528]}}]},
+ "views":[{"id":"new","cells":"grid","part":[0,2,120,33]}]}
+```
+
+A view in `via` may name `cells` or `held` with a part. It then shows its
+picture, or the live content if it arrives, at any `r`, `clip` and `alpha`.
+`r` defaults to where the part is. The program makes `via` end where the
+plan's pose begins, or the landing is a jump.
+
+#### Handing over to live content
+
+A picture gives way to the live content when the move lands, or earlier if
+the program says that the content is ready. The two may differ: a program
+redraws after a resize, or a pane has printed during the move.
+
+| plan field | meaning |
+| --- | --- |
+| `ease` | [x1, y1, x2, y2], the curve of `ms` as in CSS `cubic-bezier()`, x from 0 to 1 and y from −1 to 2. Default: the host's |
+
+- `a=live:s=<stage>:t=<view>` says that a view's live content is ready, and
+  without `t` that every view's is. The view shows it as soon as everything
+  that the program wrote before the command is on the screen, during a move
+  too, moved and pinned as the picture was. Until then it keeps its picture,
+  and the move doesn't land, for a second at most. It counts for the last
+  accepted plan. A view the pose doesn't have, or one that shows live content
+  already, is ignored. Without a plan it gives `EINVAL`.
+- At landing every other view shows its live content.
+- Input is the live content's from landing on, as at rest.
+- A plan or a scrub that comes meanwhile starts from what each view shows.
+- When a move is over, the stage sends `landed` with {`rev`: the plan's}. It
+  does so for a plan that uses this section or comes after a scrub, and for a
+  scrub, if its `ms` isn't 0, also where reduced motion skipped the way. It
+  sends none for a move that another plan or scrub cut short. A program that
+  deletes a source, or sends the next plan, by a clock of its own can cut a
+  late move short. It waits for `landed`.
+
+#### Steering a move: `a=scrub`
+
+A program that follows a drag itself puts a route at a point of its progress:
+
+```text
+a=scrub:s=scene:t=back  {"at":0.42}
+a=scrub:s=scene:t=back  {"at":0,"ms":175}
+```
+
+| field | meaning |
+| --- | --- |
+| `at` | required, 0 to 1: the progress to go to |
+| `ms` | int from 0 to 2000, default 0: how long to take from where the route is now |
+| `ease` | as in the plan |
+
+- `t` names a route of the current plan, else `EINVAL`. A newer scrub
+  replaces an older one at once, and the host shows the newest in each frame.
+  Another route starts from the current pose.
+- At 0 the current pose is at rest again. At 1 the route's pose stays until
+  the next plan.
+- A host **SHOULD** paint the sources of a plan's routes while the stage is at
+  rest, before the first scrub.
+- No `motion` event is sent. To commit, send the new cells and a plan whose
+  `ack` names the route: it runs on from where it is to its end, in the
+  plan's `ms` and `ease`, and lands in the plan's pose. A route that was
+  never scrubbed runs from its start. A steered stage takes no gesture of its
+  own until then.
+- While the user has a gesture on the stage, or the stage waits for an answer
+  to an action (§9.12), a scrub is ignored.
 
 ## 10. Keyboard and focus
 

@@ -26,6 +26,12 @@ path: changes
 - **Keep native terminals live.** With `cells`, declare a cells surface,
   place it at the cursor and name it in a view. During a move the host
   freezes its image while ordinary terminal output continues.
+- **Move what is on the screen.** With `parts`, a plan names parts of the
+  live cells and placed surfaces, and the host moves pictures of them
+  without the program sending them again (§9.14). A stage can cover any
+  area. `a=live` hands a view over to live content during a move, `a=scrub`
+  steers a route, and `landed` says when a move is over. Check `parts`:
+  earlier 0.13 hosts lack it.
 - **Tune local feedback.** On paced surfaces `data-ink="variable"`
   responds to pressure or speed. `data-pan-gain` scales precise plain
   scrolling on elements moved by the host. It defaults to 1 (§9.11).
