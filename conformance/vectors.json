@@ -55626,6 +55626,141 @@
    ]
   },
   {
+   "name": "a camera's report that its input was cancelled says so with cut, one of a lift leaves it out, and a mistyped one loses the entire detail (SPEC \u00a79.12)",
+   "seqs": [
+    "\u001b]7279;a=ev:s=scene:e=camera;hKNyZXYHpmNhbWVyYZPLwEgAAAAAAADLAAAAAAAAAADLP/gAAAAAAAClcGhhc2WkcmVzdKNjdXTD\u001b\\",
+    "\u001b]7279;a=ev:s=scene:e=camera;g6NyZXYHpmNhbWVyYZPLwEgAAAAAAADLAAAAAAAAAADLP/gAAAAAAAClcGhhc2WkcmVzdA==\u001b\\",
+    "\u001b]7279;a=ev:s=scene:e=camera;hKNyZXYHpmNhbWVyYZPLwEgAAAAAAADLAAAAAAAAAADLP/gAAAAAAAClcGhhc2WkcmVzdKNjdXTC\u001b\\",
+    "\u001b]7279;a=ev:s=scene:e=camera;hKNyZXYHpmNhbWVyYZPLwEgAAAAAAADLAAAAAAAAAADLP/gAAAAAAAClcGhhc2WkcmVzdKNjdXQB\u001b\\"
+   ],
+   "bodies": [
+    {
+     "rev": 7,
+     "camera": [
+      -48.0,
+      0.0,
+      1.5
+     ],
+     "phase": "rest",
+     "cut": true
+    },
+    {
+     "rev": 7,
+     "camera": [
+      -48.0,
+      0.0,
+      1.5
+     ],
+     "phase": "rest"
+    },
+    {
+     "rev": 7,
+     "camera": [
+      -48.0,
+      0.0,
+      1.5
+     ],
+     "phase": "rest",
+     "cut": false
+    },
+    {
+     "rev": 7,
+     "camera": [
+      -48.0,
+      0.0,
+      1.5
+     ],
+     "phase": "rest",
+     "cut": 1
+    }
+   ],
+   "results": [
+    "complete",
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "s": "scene",
+      "e": "camera"
+     },
+     "event": {
+      "kind": "camera",
+      "surface": "scene",
+      "target": "",
+      "rev": 7,
+      "camera": [
+       -48.0,
+       0.0,
+       1.5
+      ],
+      "phase": "rest",
+      "cut": true
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "scene",
+      "e": "camera"
+     },
+     "event": {
+      "kind": "camera",
+      "surface": "scene",
+      "target": "",
+      "rev": 7,
+      "camera": [
+       -48.0,
+       0.0,
+       1.5
+      ],
+      "phase": "rest",
+      "cut": false
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "scene",
+      "e": "camera"
+     },
+     "event": {
+      "kind": "camera",
+      "surface": "scene",
+      "target": "",
+      "rev": 7,
+      "camera": [
+       -48.0,
+       0.0,
+       1.5
+      ],
+      "phase": "rest",
+      "cut": false
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "scene",
+      "e": "camera"
+     },
+     "event": {
+      "kind": "camera",
+      "surface": "scene",
+      "target": "",
+      "rev": null,
+      "camera": null,
+      "phase": null,
+      "cut": false
+     }
+    }
+   ]
+  },
+  {
    "name": "swipe from the original screen cell, reversal and cancellation; an end carries how fast the finger was, or nothing from a host that can't tell (\u00a79.13)",
    "seqs": [
     "\u001b]7279;a=ev:e=swipestart:t=head;hKFjB6FyAqdwb2ludGVypXRvdWNoq3RyYW5zbGF0aW9ukssAAAAAAAAAAMsAAAAAAAAAAA==\u001b\\",

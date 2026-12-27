@@ -25,7 +25,9 @@ path: changes
   Camera changes are coalesced. `phase` in a `camera` event says whether
   the user still holds the camera, it coasts or it rests, so that a new
   plan can wait for the lift. Hosts from before it leave it out: go by a
-  pause then.
+  pause then. A pinch that reaches the greatest scale activates no `tap`:
+  act on its lift. With `cut` it was no lift. Earlier 0.13 hosts
+  activate the `tap` while the fingers are down, and send no `cut`.
 - **Keep native terminals live.** With `cells`, declare a cells surface,
   place it at the cursor and name it in a view. During a move the host
   freezes its image while ordinary terminal output continues.

@@ -3085,8 +3085,11 @@ Never pass a captured sequence on to a preview or replay it to the grid.
 
 - A camera lets the user pan the world by dragging or precise scrolling
   and zoom about the pointer or pinch centre by wheel notches, Ctrl with
-  the wheel or pinch. Clamp the scale to §5.6. When zooming in reaches 1.5,
-  activate the `tap` of the world view hit at the zoom centre, if any.
+  the wheel or pinch. Clamp the scale to §5.6. When a wheel's zoom in
+  reaches 1.5, activate the `tap` of the world view hit at the zoom
+  centre, if any. An input that holds the camera (`phase` `"held"`,
+  below) activates nothing at 1.5, neither then nor when it is let go:
+  the program decides at its lift, whose report has the scale.
   A plan's `reveal` can scrub a prepared route by zooming out. In a scroll group with no
   directional action, scroll vertically to reveal the clipped content.
   Bound the offset between zero and the greatest excess of a member's
@@ -3128,7 +3131,7 @@ Never pass a captured sequence on to a preview or replay it to the grid.
   the pose. Use `rev` to discard events from superseded plans.
 - Coalesce changes of camera (about 120 ms between reports) and report
   the final camera with `a=ev:s=scene:e=camera`, no target and detail
-  `{"rev":int,"camera":[float,float,float],"phase":str}`. Neither event
+  `{"rev":int,"camera":[float,float,float],"phase":str,"cut":bool}`. Neither event
   clocks animation frames. Visit history, Back, pane relationships and the
   preview update schedule belong to the program and its embedding.
 - `phase` says what has the camera, so that a program can tell a pause
@@ -3140,7 +3143,9 @@ Never pass a captured sequence on to a preview or replay it to the grid.
     one of two fingers lifting.
   - `"coast"`: the input was let go and the camera moves on by itself.
   - `"rest"`: neither. An input that is cancelled or whose capture is lost
-    ends here as a lift does.
+    ends here too, with `"cut":true` in that report, as a drag's end has it
+    (§9.1): nobody let go, so a program that acts on a lift does nothing.
+    The host leaves `cut` out otherwise.
 
   Report each change of phase at once, even where the camera is as it was
   in the last report, and in place of a report that waits. So a press

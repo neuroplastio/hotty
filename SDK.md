@@ -667,7 +667,7 @@ carries, each absent when the event does not carry it:
 | `Mods` | `mods`: the modifier bits (§3.1), 0 when absent | `click`, `press`, `contextmenu`, `auxclick`, `dragstart`, `drag`, `dragend`, `gesturestart`, `wheel`, `move` |
 | `Pointer` | `pointer`: the kind of pointer that made the event (§3.1, SPEC.md §9), as it came, a later kind included; empty when absent, as from the keyboard | `click`, `press`, `contextmenu`, `dragstart`, `gesturestart`, `wheel`, `move`, `pointer`, `swipestart`, `swipe`, `swipeend` |
 | `Finger` | `finger`: a touch's drag's finger, the lowest number no finger down held when it touched (SPEC.md §9.1); none for a mouse's or a pen's drag (−1 where the language has no absent int, since 0 is the first finger) | `dragstart`, `drag`, `dragend` |
-| `Cut` | `cut`: true for a drag ended early or a cancelled zone swipe or gesture (SPEC.md §9.1, §9.13), false when absent | `dragend`, `swipeend`, `gestureend` |
+| `Cut` | `cut`: true for a drag ended early, a cancelled zone swipe or gesture (SPEC.md §9.1, §9.13), or a camera at rest because its input was cancelled (§9.12), false when absent | `dragend`, `swipeend`, `gestureend`, `camera` |
 | `Gesture` | `C` and `R`, the centre's cell; `X` and `Y`, its steps, each absent when the detail has none; `Scale` and `Rotation`, 1 and 0 when absent, as at the start, `Rotation` from `rotation`, or from `angle` where the detail has no `rotation`, as a 0.11 session's has; `Fingers`, how many are down, 0 when absent (SPEC.md §9.8). Absent when the detail has no `c` or `r` | `gesturestart`, `gesture`, `gestureend` |
 | `Wheel` | `DX` and `DY`, the CSS pixels, 0 when absent; `C` and `R`, the pointer's cell; `X` and `Y`, its steps, each absent when the detail has none; `Precise`, false when absent (SPEC.md §9.9). Absent when the detail has no `c` or `r` | `wheel` |
 | `Translation` | `translation`: how far, across and down, in CSS pixels, a `Vec2` of `X` and `Y`: the pointer's from the press, the gesture's centre's from its start, the wheel's moves, a coast's to where it stopped or a swipe's from its start (SPEC.md §9.1, §9.8, §9.11, §9.13) | `dragend`, `gestureend`, `wheelend`, `coastcancel`, `swipestart`, `swipe`, `swipeend` |
@@ -1809,7 +1809,7 @@ Informative. A 0.13 SDK can still talk to 0.11 and 0.12 hosts.
   Answer with a new revision and that action as the plan's `ack`.
   `EventCamera` reports a coalesced camera change. Answer one with a plan
   when its `Phase` is `rest`, and by a pause where it is empty (SPEC.md
-  §9.12). Keep navigation history
-  in the application and record only committed visits.
+  §9.12); with `Cut` the user let go of nothing, so open nothing. Keep
+  navigation history in the application and record only committed visits.
 - A paced surface with 0.13 feedback can use `data-ink="variable"` or
   `data-pan-gain`. Do not scale reported wheel deltas again.

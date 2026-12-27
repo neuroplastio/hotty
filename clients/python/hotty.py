@@ -1020,7 +1020,7 @@ _DETAIL = {
     EVENT_COAST_CANCEL: {"translation": _VEC2},
     EVENT_AIM: {"to": "str"},
     EVENT_MOTION: {"rev": "int", "travel": _VEC2, "drop": "str", "camera": ("float", "float", "float")},
-    EVENT_CAMERA: {"rev": "int", "camera": ("float", "float", "float"), "phase": "str"},
+    EVENT_CAMERA: {"rev": "int", "camera": ("float", "float", "float"), "phase": "str", "cut": "bool"},
     EVENT_POINTER: {"pointer": "str"},
     EVENT_HOVER: {"c": "int", "r": "int", "out": "bool"},
     EVENT_MOVE: {"c": "int", "r": "int", "x": "int", "y": "int", "mods": "int", "pointer": "str", "out": "bool"},
@@ -1117,8 +1117,9 @@ class Event:
         return self._d.get("finger")
 
     def cut(self):
-        """Whether a drag, swipe or cell gesture ended early (§9.1, §9.13)."""
-        return self.kind in (EVENT_DRAG_END, EVENT_SWIPE_END, EVENT_GESTURE_END) and self._d.get("cut") is True
+        """Whether a drag, swipe or cell gesture ended early (§9.1, §9.13),
+        or a camera rests because its input was cancelled (§9.12)."""
+        return self.kind in (EVENT_DRAG_END, EVENT_SWIPE_END, EVENT_GESTURE_END, EVENT_CAMERA) and self._d.get("cut") is True
 
     def gesture(self):
         """A gesture's centre and transform (SPEC §9.8); None where the
