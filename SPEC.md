@@ -1407,7 +1407,7 @@ reads hotty messages from its input. A detached surface sends none (§5.5).
 | `coastcancel` | something stopped a coast before it rested (§9.11) | `{"translation": [float, float]}`: where it stopped, counted as `dragend`'s (§9.11) |
 | `swipestart`, `swipe`, `swipeend` | a finger or direct touchpad scroll in a swipe zone (§9.13) | the start cell, pointer and signed translation, with `cut` on cancellation, and on `swipeend` `velocity` when it isn't cut |
 | `motion` | a stage action commits (§9.12) | `{"rev": int, "travel": [float, float], "drop": str, "camera": [float, float, float]}` |
-| `camera` | a stage camera changes (§9.12) | `{"rev": int, "camera": [float, float, float]}` |
+| `camera` | a stage camera changes, or an input takes it or lets go of it (§9.12) | `{"rev": int, "camera": [float, float, float], "phase": str}` |
 | `landed` | a stage's move is over (§9.14) | `{"rev": int}`: the plan's |
 | `aim` | while an element is dragged, where its release would settle changed (§9.11) | `{"to": str}`, as `dragend`'s `to` would say now |
 | `focus` | the user focuses an element: the surface gains the keyboard, or its focus moves to another of its elements (§10.1); `t` names the element focused | none |
@@ -1459,7 +1459,7 @@ the program asked for it, and as often as this table says:
 | `coastcancel` | the element: `drag` in its `data-on` and `coast` in its `data-release`, on a paced surface (§9.11) | from a release that coasts until it rests | at most once a coast |
 | `swipestart`, `swipe`, `swipeend`, `gesturestart`, `gesture`, `gestureend`, `wheel` with no surface | a matching zone (§9.13) | while registered, subject to capture | updates at most once per frame, every start and end |
 | `motion` | the stage, `t` names the action | on commit | once |
-| `camera` | the stage, no target | while navigating | coalesced (§9.12) |
+| `camera` | the stage, no target | while navigating | coalesced, a change of `phase` at once (§9.12) |
 | `landed` | the stage, no target: a plan that uses §9.14 or comes after a scrub, and a scrub with an `ms` | until its move is over | once, none for a move cut short |
 | `aim` | the element: `aim` in its `data-on`, with a release policy that says where (§9.11) | from a press to its release | each change, at most one a frame |
 | `press` | `p=1` on the surface (§5.2) | until `p=0` | each press |
@@ -3128,9 +3128,38 @@ Never pass a captured sequence on to a preview or replay it to the grid.
   the pose. Use `rev` to discard events from superseded plans.
 - Coalesce changes of camera (about 120 ms between reports) and report
   the final camera with `a=ev:s=scene:e=camera`, no target and detail
-  `{"rev":int,"camera":[float,float,float]}`. Neither event clocks
-  animation frames. Visit history, Back, pane relationships and the
+  `{"rev":int,"camera":[float,float,float],"phase":str}`. Neither event
+  clocks animation frames. Visit history, Back, pane relationships and the
   preview update schedule belong to the program and its embedding.
+- `phase` says what has the camera, so that a program can tell a pause
+  from the end:
+  - `"held"`: an input that can move the camera is down on the stage, a
+    finger, a button or a touchpad's direct scroll or pinch. It is held
+    until the last finger or button is up, or the platform says that the
+    direct scroll or pinch has stopped. A pause is no end, and neither is
+    one of two fingers lifting.
+  - `"coast"`: the input was let go and the camera moves on by itself.
+  - `"rest"`: neither. An input that is cancelled or whose capture is lost
+    ends here as a lift does.
+
+  Report each change of phase at once, even where the camera is as it was
+  in the last report, and in place of a report that waits. So a press
+  brings `"held"` before anything moves, and a lift `"coast"` or `"rest"`.
+  Where a new plan or a committed action ends an input or a coast, the
+  camera is at rest, no report says so, and that input brings no more
+  reports, though its fingers may still be down. An input that a host takes
+  during a plan's timed move is reported with that plan's revision and
+  camera. For a wheel whose stop the host can't tell, leave `phase` out.
+  A host from before `phase` never sends it.
+- A new plan can end what the user does with the camera. So a program that
+  answers a change of camera with a plan, such as its world drawn again
+  for another scale, **SHOULD** send it at `"rest"`, and not while the
+  last report says `"held"`. It **MAY** send it during a coast, which that
+  can end too. Once it has sent a plan it **SHOULD** take the camera to be
+  at rest until a report with that plan's revision says otherwise. A host
+  may miss a lift, so a program **MAY** stop waiting for `"rest"` after a
+  time of its own. After a report without `phase` it can only go by a
+  pause in the reports.
 
 ### 9.13 Input over cells
 

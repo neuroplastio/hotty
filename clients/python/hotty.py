@@ -1020,7 +1020,7 @@ _DETAIL = {
     EVENT_COAST_CANCEL: {"translation": _VEC2},
     EVENT_AIM: {"to": "str"},
     EVENT_MOTION: {"rev": "int", "travel": _VEC2, "drop": "str", "camera": ("float", "float", "float")},
-    EVENT_CAMERA: {"rev": "int", "camera": ("float", "float", "float")},
+    EVENT_CAMERA: {"rev": "int", "camera": ("float", "float", "float"), "phase": "str"},
     EVENT_POINTER: {"pointer": "str"},
     EVENT_HOVER: {"c": "int", "r": "int", "out": "bool"},
     EVENT_MOVE: {"c": "int", "r": "int", "x": "int", "y": "int", "mods": "int", "pointer": "str", "out": "bool"},
@@ -1074,6 +1074,11 @@ class Event:
         """Stage camera (x, y, scale), or None when absent (§9.12)."""
         c = self._d.get("camera") if self.kind in (EVENT_MOTION, EVENT_CAMERA) else None
         return tuple(c) if c is not None else None
+
+    def phase(self):
+        """What has the stage's camera, "held", "coast" or "rest", as it
+        came; None when absent, as from an earlier host (§9.12)."""
+        return self._d.get("phase") if self.kind == EVENT_CAMERA else None
 
     def sel(self):
         """(anchor, caret) in bytes of the value's UTF-8 (SPEC §6.4), in

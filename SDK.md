@@ -661,6 +661,7 @@ carries, each absent when the event does not carry it:
 | `Travel` | `travel`, a pair of floats as a `Vec2` in CSS pixels | `motion` |
 | `Drop` | `drop`, the reorder destination name or an empty string | `motion` |
 | `Camera` | `camera`, three floats in order x, y, scale. A wrong length or type here or in `travel` invalidates the entire detail | `motion`, `camera` |
+| `Phase` | `phase`: what has the stage's camera, `held`, `coast` or `rest`, as it came, a later value included; empty when absent, as from an earlier host (SPEC.md §9.12) | `camera` |
 | `Sel` | `sel`: the selection, its anchor and its caret, in bytes of the value's UTF-8 (SPEC.md §6.4) | `input`, `caret` |
 | `Fields` | `fields`: the pairs of a name and a value, in order (SPEC.md §9) | `submit` |
 | `Mods` | `mods`: the modifier bits (§3.1), 0 when absent | `click`, `press`, `contextmenu`, `auxclick`, `dragstart`, `drag`, `dragend`, `gesturestart`, `wheel`, `move` |
@@ -1423,7 +1424,7 @@ The canonical names, in each language's case.
 | `Encode` | `hotty.Encode` | `hotty.encode` | `hotty.encode` | `hotty::encode` | `encode` |
 | `Query` | `hotty.Query` | `query` | `query` | `query` | `query` |
 | `Source`, `Cells`, `Motion` | `Source`, `Cells`, `Motion` | `source`, `cells`, `motion` | as Python | as Python | as Python |
-| `Travel`, `Drop`, `Camera` | `Event.Travel`, `.Drop`, `.Camera` | `e.travel()`, `e.drop()`, `e.camera()` | methods | fields | methods |
+| `Travel`, `Drop`, `Camera`, `Phase` | `Event.Travel`, `.Drop`, `.Camera`, `.Phase` | `e.travel()`, `e.drop()`, `e.camera()`, `e.phase()` | methods | fields | methods |
 | `Doc` | `Doc` | `doc` | `doc` | `doc` | `doc` |
 | `Place`, `PlaceAt` | `Place`, `PlaceAt` | `place`, `place_at` | `place`, `place_at` | `place`, `place_at` | `place`, `placeAt` |
 | `Hide`, `Delta` | `Hide`, `Delta` | `hide`, `delta` | `hide`, `delta` | `hide`, `delta` | `hide`, `delta` |
@@ -1806,7 +1807,9 @@ Informative. A 0.13 SDK can still talk to 0.11 and 0.12 hosts.
 - At home on the alternate screen use `Motion` to install a plan. For
   `EventMotion`, check `Rev` and use the event target as the action.
   Answer with a new revision and that action as the plan's `ack`.
-  `EventCamera` reports a coalesced camera change. Keep navigation history
+  `EventCamera` reports a coalesced camera change. Answer one with a plan
+  when its `Phase` is `rest`, and by a pause where it is empty (SPEC.md
+  §9.12). Keep navigation history
   in the application and record only committed visits.
 - A paced surface with 0.13 feedback can use `data-ink="variable"` or
   `data-pan-gain`. Do not scale reported wheel deltas again.

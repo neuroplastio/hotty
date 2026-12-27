@@ -274,6 +274,7 @@ def event_view(e):
         "travel": list(e.travel()) if e.travel() else None,
         "drop": e.drop(),
         "camera": list(e.camera()) if e.camera() else None,
+        "phase": e.phase(),
         "sel": list(e.sel()) if e.sel() is not None else None,
         "fields": [list(p) for p in e.fields()] if e.fields() is not None else None,
         "mods": e.mods(),

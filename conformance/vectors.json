@@ -55439,6 +55439,193 @@
    ]
   },
   {
+   "name": "a camera report says what has the camera, held, coast or rest, nothing from a host or a wheel that can't tell, a later value as it came, and a mistyped one loses the entire detail (SPEC \u00a79.12)",
+   "seqs": [
+    "\u001b]7279;a=ev:s=scene:e=camera;g6NyZXYHpmNhbWVyYZPLwFaAAAAAAADLQCkAAAAAAADLP/AAAAAAAAClcGhhc2WkaGVsZA==\u001b\\",
+    "\u001b]7279;a=ev:s=scene:e=camera;g6NyZXYHpmNhbWVyYZPLwE4AAAAAAADLQCkAAAAAAADLP/AAAAAAAAClcGhhc2WlY29hc3Q=\u001b\\",
+    "\u001b]7279;a=ev:s=scene:e=camera;g6NyZXYHpmNhbWVyYZPLwEgAAAAAAADLQCkAAAAAAADLP/AAAAAAAAClcGhhc2WkcmVzdA==\u001b\\",
+    "\u001b]7279;a=ev:s=scene:e=camera;gqNyZXYHpmNhbWVyYZPLwEgAAAAAAADLAAAAAAAAAADLP/AAAAAAAAA=\u001b\\",
+    "\u001b]7279;a=ev:s=scene:e=camera;g6NyZXYHpmNhbWVyYZPLwEgAAAAAAADLAAAAAAAAAADLP/AAAAAAAAClcGhhc2WlbGF0ZXI=\u001b\\",
+    "\u001b]7279;a=ev:s=scene:e=camera;g6NyZXYHpmNhbWVyYZPLwEgAAAAAAADLAAAAAAAAAADLP/AAAAAAAAClcGhhc2UB\u001b\\"
+   ],
+   "bodies": [
+    {
+     "rev": 7,
+     "camera": [
+      -90.0,
+      12.5,
+      1.0
+     ],
+     "phase": "held"
+    },
+    {
+     "rev": 7,
+     "camera": [
+      -60.0,
+      12.5,
+      1.0
+     ],
+     "phase": "coast"
+    },
+    {
+     "rev": 7,
+     "camera": [
+      -48.0,
+      12.5,
+      1.0
+     ],
+     "phase": "rest"
+    },
+    {
+     "rev": 7,
+     "camera": [
+      -48.0,
+      0.0,
+      1.0
+     ]
+    },
+    {
+     "rev": 7,
+     "camera": [
+      -48.0,
+      0.0,
+      1.0
+     ],
+     "phase": "later"
+    },
+    {
+     "rev": 7,
+     "camera": [
+      -48.0,
+      0.0,
+      1.0
+     ],
+     "phase": 1
+    }
+   ],
+   "results": [
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete",
+    "complete"
+   ],
+   "invalid": 0,
+   "messages": [
+    {
+     "control": {
+      "a": "ev",
+      "s": "scene",
+      "e": "camera"
+     },
+     "event": {
+      "kind": "camera",
+      "surface": "scene",
+      "target": "",
+      "rev": 7,
+      "camera": [
+       -90.0,
+       12.5,
+       1.0
+      ],
+      "phase": "held"
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "scene",
+      "e": "camera"
+     },
+     "event": {
+      "kind": "camera",
+      "surface": "scene",
+      "target": "",
+      "rev": 7,
+      "camera": [
+       -60.0,
+       12.5,
+       1.0
+      ],
+      "phase": "coast"
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "scene",
+      "e": "camera"
+     },
+     "event": {
+      "kind": "camera",
+      "surface": "scene",
+      "target": "",
+      "rev": 7,
+      "camera": [
+       -48.0,
+       12.5,
+       1.0
+      ],
+      "phase": "rest"
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "scene",
+      "e": "camera"
+     },
+     "event": {
+      "kind": "camera",
+      "surface": "scene",
+      "target": "",
+      "rev": 7,
+      "camera": [
+       -48.0,
+       0.0,
+       1.0
+      ],
+      "phase": null
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "scene",
+      "e": "camera"
+     },
+     "event": {
+      "kind": "camera",
+      "surface": "scene",
+      "target": "",
+      "rev": 7,
+      "camera": [
+       -48.0,
+       0.0,
+       1.0
+      ],
+      "phase": "later"
+     }
+    },
+    {
+     "control": {
+      "a": "ev",
+      "s": "scene",
+      "e": "camera"
+     },
+     "event": {
+      "kind": "camera",
+      "surface": "scene",
+      "target": "",
+      "rev": null,
+      "camera": null,
+      "phase": null
+     }
+    }
+   ]
+  },
+  {
    "name": "swipe from the original screen cell, reversal and cancellation; an end carries how fast the finger was, or nothing from a host that can't tell (\u00a79.13)",
    "seqs": [
     "\u001b]7279;a=ev:e=swipestart:t=head;hKFjB6FyAqdwb2ludGVypXRvdWNoq3RyYW5zbGF0aW9ukssAAAAAAAAAAMsAAAAAAAAAAA==\u001b\\",

@@ -22,7 +22,10 @@ path: changes
   documents and routes between poses (§5.6). The host projects, clips,
   scrubs, reverses and settles them locally (§9.12). One `motion` event
   commits the action. The program confirms it with the next plan.
-  Camera changes are coalesced.
+  Camera changes are coalesced. `phase` in a `camera` event says whether
+  the user still holds the camera, it coasts or it rests, so that a new
+  plan can wait for the lift. Hosts from before it leave it out: go by a
+  pause then.
 - **Keep native terminals live.** With `cells`, declare a cells surface,
   place it at the cursor and name it in a view. During a move the host
   freezes its image while ordinary terminal output continues.
