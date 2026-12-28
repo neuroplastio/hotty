@@ -3088,8 +3088,9 @@ Never pass a captured sequence on to a preview or replay it to the grid.
   the wheel or pinch. Clamp the scale to §5.6. When a wheel's zoom in
   reaches 1.5, activate the `tap` of the world view hit at the zoom
   centre, if any. An input that holds the camera (`phase` `"held"`,
-  below) activates nothing at 1.5, neither then nor when it is let go:
-  the program decides at its lift, whose report has the scale.
+  below) activates nothing at 1.5, neither then nor when it is let go,
+  and neither does a wheel meanwhile: the program decides at the lift,
+  whose report has the scale.
   A plan's `reveal` can scrub a prepared route by zooming out. In a scroll group with no
   directional action, scroll vertically to reveal the clipped content.
   Bound the offset between zero and the greatest excess of a member's
