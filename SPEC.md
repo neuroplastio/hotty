@@ -3145,7 +3145,8 @@ Never pass a captured sequence on to a preview or replay it to the grid.
   - `"rest"`: neither. An input that is cancelled or whose capture is lost
     ends here too, with `"cut":true` in that report, as a drag's end has it
     (§9.1): nobody let go, so a program that acts on a lift does nothing.
-    The host leaves `cut` out otherwise.
+    With several fingers down the last to end decides, lifted or
+    cancelled. The host leaves `cut` out otherwise.
 
   Report each change of phase at once, even where the camera is as it was
   in the last report, and in place of a report that waits. So a press
