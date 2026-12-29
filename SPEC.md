@@ -407,6 +407,7 @@ a **feature**, and `features` lists those it has:
 | `zones` | accepts screen rectangles for cell swipes, gestures and modified wheels (§9.13) |
 | `padswipe` | also reports direct touchpad swipes over those cells. Requires `zones` (§9.13) |
 | `keep` | lets a placement with `keep=1` hold the keyboard through a finger's or a pen's press elsewhere (§5.2, §10.1). Without it, `keep` is ignored and every click elsewhere takes the keyboard |
+| `smoothscroll` | moves a scroll over a short time where the document's CSS asks for it: `scroll-behavior`, and `--hotty-wheel-behavior` for the wheel's notches (§5.3). Without it, both go there at once |
 | `feedback` | shows a paced surface's drags, gestures, coasts and wheel moves itself until the program answers, and settles a release by the element's policy (§9.11). Without it, an element moves only by the program's deltas, a round trip after the hand |
 
 A program **MUST** ignore a feature it does not know: later versions add
@@ -682,10 +683,33 @@ ESC ] 7279 ; a=place:s=<name>:c=<cols>[:r=<rows>|auto][:x=<col>][:y=<row>][:w=<c
     as it goes, as browsers on touch devices do. A notched wheel neither
     bounces nor coasts. `overscroll-behavior` holds: `none` gives its box
     no bounce, and `contain` keeps a bounce or a coast from chaining
-    outward. Under `prefers-reduced-motion: reduce` (§8) there is neither.
+    outward. The document's CSS decides, and the host does not turn them
+    off under `prefers-reduced-motion: reduce` (§8): they follow the user's
+    own hand. A document that wants less asks for it there, with
+    `overscroll-behavior: none` and `scroll-behavior: auto`.
     The host sends nothing of the bounce: no offset the program hears of
     (§9.5) is past the edge, and a coast is a scroll like any other, whose
     `view` comes once it rests.
+  - **A smooth scroll.** CSS `scroll-behavior` applies: under `smooth`, a
+    scroll that no gesture makes, such as `reveal`'s, a `scroll` op's
+    (§6.1) or the one that brings a focused element into view, moves there
+    over a short time, as in a browser, and the user's next scroll takes
+    over from where it is. Under `auto`, the default, it goes there at once.
+    - **The wheel's notches** move a box at once, unless the document asks
+      otherwise with the custom property `--hotty-wheel-behavior`. Under
+      `smooth` each notch moves there over a short time, and one that comes
+      meanwhile adds to it; `auto`, any other value and none are the
+      default. The property inherits, the value on the box that scrolls
+      decides (the root element's for the document), and it is read as each
+      notch comes, so a program can let its user choose with one `var` op
+      on the root (§6.1). It is apart from `scroll-behavior`, which in CSS
+      never touches a scroll of the user's own. A touchpad's or a finger's
+      scroll follows the hand under any value.
+    - **What the program hears** is what any scroll sends: `view` while it
+      moves and once it rests, the last from its resting place (§9.5).
+    - **Detection:** a host that moves them so lists the feature
+      `smoothscroll` (§4). One without it goes to every place at once and
+      ignores the property.
   - Scrolling is local: the program hears of it only where it asks, which
     elements are in view (§9.5), and moves it only by focus (§10.1), by
     bringing an element into view (`reveal`, §6.1), or by the steps a

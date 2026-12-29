@@ -448,7 +448,8 @@ A host may let a touchpad's or a finger's scroll go a little past the edge of a
 scrolling document and spring back, and let a fling coast after the fingers
 lift, as on a phone ([§5.3](../../SPEC.md#53-geometry)). A wheel's notches do
 neither. `overscroll-behavior: none` turns the bounce off for a box, and
-`contain` keeps it from chaining outward; reduced motion turns both off.
+`contain` keeps it from chaining outward. Reduced motion does not turn them off
+by itself: a document that wants less says so in its own media query.
 Your program hears nothing of the bounce: a coast is a scroll like any other,
 and `view` comes as elements come into view or leave it, and once it rests
 ([§9.5](../../SPEC.md#95-view)).

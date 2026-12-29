@@ -42,6 +42,12 @@ path: changes
   leaves the focus and the caret in the field, and a phone's on-screen
   keyboard in place (§10.1). Send `a=blur` where a press should take it.
   Check `keep`: earlier 0.13 hosts lack it.
+- **Your CSS decides how scrolling moves.** A host no longer drops a
+  bounce or a coast under `prefers-reduced-motion`; use `overscroll-behavior`
+  in that media query where you want none. With `smoothscroll`,
+  `scroll-behavior: smooth` applies to scrolls the program makes, and
+  `--hotty-wheel-behavior: smooth` to the wheel's notches (§5.3). Without
+  either, a scroll goes there at once, as before.
 - **Tune local feedback.** On paced surfaces `data-ink="variable"`
   responds to pressure or speed. `data-pan-gain` scales precise plain
   scrolling on elements moved by the host. It defaults to 1 (§9.11).
