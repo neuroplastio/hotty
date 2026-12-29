@@ -213,7 +213,8 @@ And these sets, each value under its canonical name:
   a later kind has no name, and a program takes it as `PointerMouse`);
 - **features**: `passthrough`, `hover`, `count`, `menu`, `backdrop`,
   `feedback`, `motion`, `cells`, `zones` (`FeatureZones`), `padswipe`
-  (`FeaturePadSwipe`), `parts` (`FeatureParts`) (SPEC.md §4);
+  (`FeaturePadSwipe`), `parts` (`FeatureParts`), `keep` (`FeatureKeep`)
+  (SPEC.md §4);
 - **buttons**, as the DOM numbers them: `ButtonPrimary` 0, `ButtonMiddle` 1,
   `ButtonSecondary` 2, `ButtonBack` 3, `ButtonForward` 4 (SPEC.md §9; a
   later button is 6 or more, and has no name);
@@ -375,6 +376,7 @@ A `Placement` says where and how a surface is shown (SPEC.md §5.2):
 | `Hover` | `v` | absent | as `Press` |
 | `KeepCursor` | `C=1` | false | when true |
 | `Pace` | `pace` | absent | as `Press`, after `v` |
+| `KeepKeyboard` | `keep=1` | false | when true, after `pace` |
 
 `Press`, `Fit`, `Hover` and `Pace` belong to the surface (SPEC.md §5.2), so each is
 absent, on or off: a placement that leaves them absent leaves them as they
@@ -386,8 +388,13 @@ every time. It goes out whatever the host: a program sets it only where
 `Has(backdrop)` (§3.9; SPEC.md §5.2), since a host without the feature
 ignores `b` and draws the surface over the text.
 
-`Backdrop` is the last of the fields but `Pace` (Appendix A), though `b`
-goes out after `z`, and `pace` after `v`. A language that takes the fields by position, as Python's
+`KeepKeyboard` belongs to the placement too, and goes out whatever the
+host: one without the feature `keep` ignores it. It holds off a finger's and
+a pen's press, not a mouse's (SPEC.md §5.2, §10.1).
+
+`Backdrop`, `Pace` and `KeepKeyboard` are the last of the fields, in that
+order (Appendix A), though `b` goes out after `z`, and `pace` and `keep`
+after `v`. A language that takes the fields by position, as Python's
 constructor does, then gives a caller's arguments the meaning they had
 before 0.6.
 
@@ -1441,7 +1448,7 @@ The canonical names, in each language's case.
 | `Zones`, `Zone` and its fields | `hotty.Zones`, `hotty.Zone{ID, C, R, W, H, Swipe, Gesture, Wheel}` | `zones`, `Zone(id, c, r, w, h, swipe, gesture, wheel)` | `zones`, tables with those keys | `zones`, `Zone` | `zones`, `Zone` |
 | `Touch`, `TouchArea` and its fields | `hotty.Touch`, `hotty.TouchArea{C, R, W, H, Drag}` | `touch`, `TouchArea(c, r, w, h, drag)` | `touch`, tables with those keys | `touch`, `TouchArea { c, r, w, h, drag }` | `touch`, `{ c, r, w, h, drag }` |
 | `MenuTree`, `MenuItem` and their fields | `hotty.MenuTree{Label, Items}`, `hotty.MenuItem{Key, Label, Name, Enabled, Items}` | `MenuTree(label, items)`, `MenuItem(key, label, name, enabled, items)` | tables with those keys | `MenuTree { label, items }` | `{ label, items }` |
-| `Placement` and its fields | `Placement{Cols, Rows, Window, Z, Press, Fit, Hover, KeepCursor, Backdrop, Pace}` | `Placement(cols, rows, window, z, press, fit, hover, keep_cursor, backdrop, pace)` | a table with those keys | `Placement { cols, rows, … }` | `{ cols, rows, window, z, press, fit, hover, keepCursor, backdrop, pace }` |
+| `Placement` and its fields | `Placement{Cols, Rows, Window, Z, Press, Fit, Hover, KeepCursor, Backdrop, Pace, KeepKeyboard}` | `Placement(cols, rows, window, z, press, fit, hover, keep_cursor, backdrop, pace, keep_keyboard)` | a table with those keys | `Placement { cols, rows, … }` | `{ cols, rows, window, z, press, fit, hover, keepCursor, backdrop, pace, keepKeyboard }` |
 | a flag on, off or absent (`Press`, `Fit`, `Hover`, `Pace`) | `hotty.On`, `hotty.Off`, the zero value | `True`, `False`, `None` | `true`, `false`, `nil` | `Option<bool>` | `true`, `false`, `undefined` |
 | `N`, `Q`, `Detached`, `Scroll`, `Plain`, `Late`, `Ack`, `Pace` (`Edit`'s) | `hotty.N(n)`, `hotty.Q(q)`, `hotty.Detached()`, `hotty.Scroll(axes)`, `hotty.Plain()`, `hotty.Late()`, `hotty.Ack(n)`, `hotty.Pace()` | `n=`, `q=`, `detached=`, `scroll=`, `plain=`, `late=`, `ack=`, `pace=` | `{ n = …, q = …, detached = …, scroll = …, plain = …, late = …, ack = …, pace = … }` | builder methods | `{ n, q, detached, scroll, plain, late, ack, pace }` |
 | `Ready` | `hotty.Ready` | `ready` | `ready` | `ready` | `ready` |

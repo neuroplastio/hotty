@@ -406,6 +406,7 @@ a **feature**, and `features` lists those it has:
 | `parts` | moves several parts of the live cells and pictures of placed surfaces, on a stage of any place and size (§9.14). Requires `cells`. Without it, a stage follows §5.6 and §9.12 alone |
 | `zones` | accepts screen rectangles for cell swipes, gestures and modified wheels (§9.13) |
 | `padswipe` | also reports direct touchpad swipes over those cells. Requires `zones` (§9.13) |
+| `keep` | lets a placement with `keep=1` hold the keyboard through a finger's or a pen's press elsewhere (§5.2, §10.1). Without it, `keep` is ignored and every click elsewhere takes the keyboard |
 | `feedback` | shows a paced surface's drags, gestures, coasts and wheel moves itself until the program answers, and settles a release by the element's policy (§9.11). Without it, an element moves only by the program's deltas, a round trip after the hand |
 
 A program **MUST** ignore a feature it does not know: later versions add
@@ -455,7 +456,7 @@ ESC ] 7279 ; a=doc:s=<name>[:d=1][:scroll=<axes>] ; <HTML> ST
 ### 5.2 Placement: `a=place`
 
 ```
-ESC ] 7279 ; a=place:s=<name>:c=<cols>[:r=<rows>|auto][:x=<col>][:y=<row>][:w=<cols>][:h=<rows>][:z=<n>][:b=1][:p=0|1][:f=0|1][:v=0|1][:pace=0|1][:C=1] ST
+ESC ] 7279 ; a=place:s=<name>:c=<cols>[:r=<rows>|auto][:x=<col>][:y=<row>][:w=<cols>][:h=<rows>][:z=<n>][:b=1][:p=0|1][:f=0|1][:v=0|1][:pace=0|1][:keep=1][:C=1] ST
 ```
 
 - **Size:** the surface is `c` columns wide and `r` rows tall, and its
@@ -571,6 +572,13 @@ ESC ] 7279 ; a=place:s=<name>:c=<cols>[:r=<rows>|auto][:x=<col>][:y=<row>][:w=<c
     surface's drags itself until the program answers (§9.11).
 
   How often each is sent, and when a surface sends none, is in §9.
+- **Keeping the keyboard:** on a host with the feature `keep` (§4),
+  `keep=1` lets the surface keep the keyboard through a finger's or a
+  pen's press elsewhere, while a control in it that takes text has the
+  focus (§10.1). Like `z`,
+  and unlike `p`, `f`, `v` and `pace`, it belongs to the placement: placing
+  the surface again without it ends it. Any other value is as if absent. A
+  host without the feature ignores the key.
 - **Moving and removing:** placing a surface that is already placed moves
   it, or shows another window of it: the old placement is removed. A program
   scrolling a region of the screen that holds a surface places it again with
@@ -3522,6 +3530,35 @@ ESC ] 7279 ; a=focus:s=<name>[:t=<element id>] ST
 - **A click elsewhere gives the keyboard back** to the terminal: on the
   cells, on another surface, or inside this one on an element that does not
   take focus. The host sends `blur`.
+- **A surface placed with `keep=1`** (§5.2) keeps the keyboard while one of
+  its controls that take text has the focus: a text field or an editing
+  host. A press of a finger or a pen on the cells, on another surface, or
+  in this one on what takes no focus moves no focus, commits nothing and
+  sends no `blur`, and the control keeps its caret and what is selected in
+  it. So a phone's on-screen keyboard stays as it is. The press is
+  otherwise what it is without `keep`: a mouse report, `press`, `click` or
+  any other event. A program that wants the keyboard to go on such a press
+  sends `a=blur`.
+  - **What such a press focuses.** In every surface, a button, a link, a
+    `summary`, a checkbox, a radio button and an element that takes focus
+    only by its `tabindex` do what a click on them does, and the focus
+    stays where it is. Any other control takes the focus as without `keep`:
+    another text field, a `select`, a slider.
+  - **Only a finger's and a pen's press is held off.** A mouse's takes the
+    keyboard as without `keep`: in a browser the same step gives the focus
+    and begins a selection, and a user marks text elsewhere while a field
+    has the focus. `tab` and `shift+tab` (§10.2), `a=focus` and an
+    assistive technology that moves the focus move it as ever.
+  - **It ends with the placement.** A surface that is hidden, deleted,
+    detached or placed without `keep=1` holds nothing from then on.
+    Whatever else takes the focus from the control does so as ever, and so
+    do the terminal's own ways to take the keyboard, such as its window
+    losing the focus.
+  - **A keyboard put away stays away.** A press that is held off **MUST
+    NOT** bring back an on-screen keyboard that the user has put away.
+  - **A multiplexer** decides for the programs in its panes: it **MAY**
+    leave `keep` out of their placements, and then **MUST NOT** list the
+    feature to them.
 - **The focused element goes away.** When the focused element leaves the
   document, or stops taking focus, it loses focus, as in HTML's focus
   fixup. The surface keeps the keyboard with nothing focused (§10.2).
@@ -4362,7 +4399,8 @@ document, and therefore its text.
   browsers do.
 - **There is one selection,** the terminal's on its cells or a surface's.
   A press anywhere else, on the cells or on another surface, drops a
-  surface's, and a press on a surface drops the terminal's.
+  surface's, and a press on a surface drops the terminal's. A field that
+  keeps the keyboard through the press keeps its own (`keep`, §10.1).
 - **Copying** is the `copy` action (§10.2), by the keymap, as cutting and
   pasting are. A focused text field's selection is copied by a key its
   keymap binds to `copy`, and a password field's never is.

@@ -60,7 +60,7 @@ the events listed before the step. A vector with
 it. A list names several, all required:
 - a feature (SPEC §4): `"passthrough"` (§9.3), `"hover"` (§9.4),
   `"count"` (§9), `"menu"` (§10.7), `"backdrop"` (§5.2), `"feedback"`
-  (§9.11);
+  (§9.11), `"keep"` (§10.1);
 - `"zones"`, a host with input zones (§9.13), and `"padswipe"`, one
   with direct touchpad swipes too. Zone events have `s: null` and
   `t` naming the area. A swipe's `translation` uses cells in vectors

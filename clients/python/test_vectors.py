@@ -89,6 +89,7 @@ def placement(p):
         keep_cursor=p.get("keep_cursor", False),
         backdrop=p.get("backdrop", False),
         pace=p.get("pace"),
+        keep_keyboard=p.get("keep_keyboard", False),
     )
 
 

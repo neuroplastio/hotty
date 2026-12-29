@@ -101,6 +101,7 @@ FEATURE_FEEDBACK = "feedback"
 FEATURE_MOTION = "motion"
 FEATURE_ZONES = "zones"
 FEATURE_PAD_SWIPE = "padswipe"
+FEATURE_KEEP = "keep"
 FEATURE_CELLS = "cells"
 
 # Buttons as the DOM numbers them (SPEC §9). An auxclick, and another button's
@@ -428,8 +429,9 @@ class Placement:
     `fit`, `hover` and `pace` belong to the surface and hold until sent
     again: None leaves the key out, True sends 1 and False sends 0 (SDK.md
     §3.4.1). `backdrop`, like `z`, is the placement's: True sends b=1, under
-    the cells, which a host without the feature ignores (SPEC §5.2). It and
-    `pace` come last, so a caller that gives the other fields by position
+    the cells, which a host without the feature ignores (SPEC §5.2), and so
+    is `keep_keyboard`: keep=1, through a press elsewhere (SPEC §10.1).
+    These two and `pace` come last, so a caller that gives the other fields by position
     keeps their meaning."""
 
     cols: int
@@ -442,6 +444,7 @@ class Placement:
     keep_cursor: bool = False
     backdrop: bool = False
     pace: bool = None
+    keep_keyboard: bool = False
 
     def control(self, surface):
         pairs = [("a", "place"), ("s", surface), ("c", str(self.cols)), ("r", str(self.rows) if self.rows > 0 else "auto")]
@@ -456,6 +459,8 @@ class Placement:
         for key, flag in (("p", self.press), ("f", self.fit), ("v", self.hover), ("pace", self.pace)):
             if flag is not None:
                 pairs.append((key, "1" if flag else "0"))
+        if self.keep_keyboard:
+            pairs.append(("keep", "1"))
         if self.keep_cursor:
             pairs.append(("C", "1"))
         return pairs

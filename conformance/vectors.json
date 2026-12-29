@@ -46715,6 +46715,451 @@
      ]
     }
    ]
+  },
+  {
+   "name": "a surface placed with keep=1 keeps the keyboard and its text field the focus through a finger's press on another surface's button, on its own button and on what takes no focus: each click is heard, no focus or blur is sent, and the next key is the field's; placed again without keep, a press elsewhere takes the keyboard, with the change the field owes and then blur (SPEC §5.2, §10.1)",
+   "requires": [
+    "keep",
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}input,b,button{position:absolute;display:block;box-sizing:border-box;margin:0;padding:0;border:0;font:inherit;height:var(--hotty-cell-h);width:calc(4*var(--hotty-cell-w));top:0}#i{left:0}#k,#m{left:calc(6*var(--hotty-cell-w))}#n{left:calc(12*var(--hotty-cell-w))}</style><input id=i data-on=input><button id=k data-on=click>k</button><b id=n>n</b>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "1",
+      "keep": "1",
+      "q": "2"
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "y",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}input,b,button{position:absolute;display:block;box-sizing:border-box;margin:0;padding:0;border:0;font:inherit;height:var(--hotty-cell-h);width:calc(4*var(--hotty-cell-w));top:0}#i{left:0}#k,#m{left:calc(6*var(--hotty-cell-w))}#n{left:calc(12*var(--hotty-cell-w))}</style><button id=m data-on=click>m</button>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "y",
+      "c": "20",
+      "r": "1",
+      "q": "2"
+     }
+    },
+    {
+     "send": {
+      "a": "focus",
+      "s": "x",
+      "t": "i",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "key": "a",
+     "terminal": false,
+     "events": [
+      {
+       "e": "input",
+       "s": "x",
+       "t": "i",
+       "detail": {
+        "value": "a",
+        "rev": 1
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "s": "y",
+     "at": "m",
+     "events": []
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "click",
+       "s": "y",
+       "t": "m"
+      }
+     ]
+    },
+    {
+     "key": "b",
+     "terminal": false,
+     "events": [
+      {
+       "e": "input",
+       "s": "x",
+       "t": "i",
+       "detail": {
+        "value": "ab",
+        "rev": 2
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": "k",
+     "events": []
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "click",
+       "s": "x",
+       "t": "k"
+      }
+     ]
+    },
+    {
+     "key": "c",
+     "terminal": false,
+     "events": [
+      {
+       "e": "input",
+       "s": "x",
+       "t": "i",
+       "detail": {
+        "value": "abc",
+        "rev": 3
+       }
+      }
+     ]
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": "n",
+     "events": []
+    },
+    {
+     "touch": "up",
+     "events": []
+    },
+    {
+     "key": "d",
+     "terminal": false,
+     "events": [
+      {
+       "e": "input",
+       "s": "x",
+       "t": "i",
+       "detail": {
+        "value": "abcd",
+        "rev": 4
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "1",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": "n",
+     "events": []
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "change",
+       "s": "x",
+       "t": "i",
+       "detail": {
+        "value": "abcd",
+        "rev": 4
+       }
+      },
+      {
+       "e": "blur",
+       "s": "x"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "with keep=1 a finger's tap on another text field takes the focus as without it, and a focused button is not held: a tap on what takes no focus gives the keyboard back (SPEC §10.1)",
+   "requires": [
+    "keep",
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}input,b,button{position:absolute;display:block;box-sizing:border-box;margin:0;padding:0;border:0;font:inherit;height:var(--hotty-cell-h);width:calc(4*var(--hotty-cell-w));top:0}#i{left:0}#k,#m{left:calc(6*var(--hotty-cell-w))}#n{left:calc(12*var(--hotty-cell-w))}</style><input id=i data-on=input><input id=k data-on=input><b id=n>n</b>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "1",
+      "keep": "1",
+      "q": "2"
+     }
+    },
+    {
+     "send": {
+      "a": "focus",
+      "s": "x",
+      "t": "i",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": "k",
+     "events": []
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "focus",
+       "s": "x",
+       "t": "k"
+      }
+     ]
+    },
+    {
+     "key": "a",
+     "terminal": false,
+     "events": [
+      {
+       "e": "input",
+       "s": "x",
+       "t": "k",
+       "detail": {
+        "value": "a",
+        "rev": 1
+       }
+      }
+     ]
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "y",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}input,b,button{position:absolute;display:block;box-sizing:border-box;margin:0;padding:0;border:0;font:inherit;height:var(--hotty-cell-h);width:calc(4*var(--hotty-cell-w));top:0}#i{left:0}#k,#m{left:calc(6*var(--hotty-cell-w))}#n{left:calc(12*var(--hotty-cell-w))}</style><button id=m data-on=click>m</button>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "y",
+      "c": "20",
+      "r": "1",
+      "keep": "1",
+      "q": "2"
+     }
+    },
+    {
+     "send": {
+      "a": "focus",
+      "s": "y",
+      "t": "m",
+      "q": "2"
+     }
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": "n",
+     "events": []
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "blur",
+       "s": "y"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "keep with any value but 1 is as if absent (SPEC §5.2)",
+   "requires": [
+    "keep",
+    "touch"
+   ],
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}input,b,button{position:absolute;display:block;box-sizing:border-box;margin:0;padding:0;border:0;font:inherit;height:var(--hotty-cell-h);width:calc(4*var(--hotty-cell-w));top:0}#i{left:0}#k,#m{left:calc(6*var(--hotty-cell-w))}#n{left:calc(12*var(--hotty-cell-w))}</style><input id=i data-on=input><button id=k data-on=click>k</button><b id=n>n</b>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "1",
+      "keep": "yes",
+      "q": "2"
+     }
+    },
+    {
+     "send": {
+      "a": "focus",
+      "s": "x",
+      "t": "i",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "touch": "down",
+     "s": "x",
+     "at": "n",
+     "events": []
+    },
+    {
+     "touch": "up",
+     "events": [
+      {
+       "e": "blur",
+       "s": "x"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "keep=1 holds off no press of a mouse: on what takes no focus, in another surface or in its own, it takes the keyboard as without keep, with blur (SPEC §10.1)",
+   "requires": "keep",
+   "steps": [
+    {
+     "send": {
+      "a": "doc",
+      "s": "x",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}input,b,button{position:absolute;display:block;box-sizing:border-box;margin:0;padding:0;border:0;font:inherit;height:var(--hotty-cell-h);width:calc(4*var(--hotty-cell-w));top:0}#i{left:0}#k,#m{left:calc(6*var(--hotty-cell-w))}#n{left:calc(12*var(--hotty-cell-w))}</style><input id=i data-on=input><button id=k data-on=click>k</button><b id=n>n</b>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "x",
+      "c": "20",
+      "r": "1",
+      "keep": "1",
+      "q": "2"
+     }
+    },
+    {
+     "send": {
+      "a": "doc",
+      "s": "y",
+      "q": "2"
+     },
+     "payload": "<style>body{margin:0}input,b,button{position:absolute;display:block;box-sizing:border-box;margin:0;padding:0;border:0;font:inherit;height:var(--hotty-cell-h);width:calc(4*var(--hotty-cell-w));top:0}#i{left:0}#k,#m{left:calc(6*var(--hotty-cell-w))}#n{left:calc(12*var(--hotty-cell-w))}</style><b id=n>n</b>"
+    },
+    {
+     "send": {
+      "a": "place",
+      "s": "y",
+      "c": "20",
+      "r": "1",
+      "q": "2"
+     }
+    },
+    {
+     "send": {
+      "a": "focus",
+      "s": "x",
+      "t": "i",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "y",
+     "at": "n",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "blur",
+       "s": "x"
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": []
+    },
+    {
+     "send": {
+      "a": "focus",
+      "s": "x",
+      "t": "i",
+      "q": "2"
+     },
+     "events": []
+    },
+    {
+     "pointer": "move",
+     "s": "x",
+     "at": "n",
+     "events": []
+    },
+    {
+     "pointer": "down",
+     "events": [
+      {
+       "e": "blur",
+       "s": "x"
+      }
+     ]
+    },
+    {
+     "pointer": "up",
+     "events": []
+    }
+   ]
   }
  ],
  "wire": [
@@ -48693,6 +49138,59 @@
        "r": "2",
        "v": "1",
        "pace": "1"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "place with keep_keyboard: keep=1 after pace, and nothing when it is false (SPEC \u00a75.2, \u00a710.1)",
+   "build": "place",
+   "args": {
+    "surface": "card",
+    "placement": {
+     "cols": 40,
+     "rows": 2,
+     "pace": true,
+     "keep_cursor": true,
+     "keep_keyboard": true
+    }
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "place",
+       "s": "card",
+       "c": "40",
+       "r": "2",
+       "pace": "1",
+       "keep": "1",
+       "C": "1"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "name": "place with keep_keyboard false sends no keep (SPEC \u00a75.2)",
+   "build": "place",
+   "args": {
+    "surface": "card",
+    "placement": {
+     "cols": 40,
+     "rows": 2,
+     "keep_keyboard": false
+    }
+   },
+   "out": [
+    {
+     "cmd": {
+      "control": {
+       "a": "place",
+       "s": "card",
+       "c": "40",
+       "r": "2"
       }
      }
     }

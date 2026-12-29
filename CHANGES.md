@@ -37,6 +37,11 @@ path: changes
   area. `a=live` hands a view over to live content during a move, `a=scrub`
   steers a route, and `landed` says when a move is over. Check `parts`:
   earlier 0.13 hosts lack it.
+- **Keep the keyboard while a menu is tapped.** With `keep`, place the
+  surface that holds a text field with `keep=1`. A finger's press elsewhere then
+  leaves the focus and the caret in the field, and a phone's on-screen
+  keyboard in place (§10.1). Send `a=blur` where a press should take it.
+  Check `keep`: earlier 0.13 hosts lack it.
 - **Tune local feedback.** On paced surfaces `data-ink="variable"`
   responds to pressure or speed. `data-pan-gain` scales precise plain
   scrolling on elements moved by the host. It defaults to 1 (§9.11).
