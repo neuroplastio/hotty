@@ -43,7 +43,7 @@ Two independent host implementations pass the conformance suite:
 
 ## Quick start
 
-Install [**hottyterm**](https://github.com/neuroplastio/hottyterm), a Ghostty fork with native hotty support:
+Install [**hottyterm**](https://github.com/neuroplastio/hottyterm), a modified Ghostty with native hotty support:
 
 ```sh
 brew install --cask neuroplastio/tap/hottyterm   # macOS (Apple silicon)
